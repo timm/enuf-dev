@@ -406,4 +406,4 @@ def cli(args):
     elif k in vars(the): setattr(the, k, coerce(args.pop(0)))
     else: print("unknown?", k)
 
-if __name__ == "__main__": cli(sys.argv[1:])
+cli(sys.argv[1:])
