@@ -294,9 +294,9 @@ def planner(tbl, lab=None):
   # below zero. Balanced, the passes cancel, so a column's bins sum to
   # zero and `s > 0` means "better than this column's average row".
   for rows, others in [(best, rest), (rest, best)]:
-    mu = mean(map(y, others))
+    mu, balance = mean(map(y, others)), 1 / len(rows)
     for r in rows:
-      gain = (mu - y(r)) / len(rows)
+      gain = (mu - y(r)) * balance
       for at in xbins:
         if r[at] != "?":
           k = (at, bin(xbins[at], r[at]))
