@@ -149,11 +149,12 @@ def yOfNearestX(tbl, rows=None):
 # -- Binned rows ----------------------------------------------------------
 # `binned` labels each x value by its bin (16 quantiles, commonest
 # 15 symbols) and gives each column a scale; `distb` is `distx` over
-# those labels (`dist1b` per column). Why not just `distx`? Speed: rows
-# are binned once, so the trees' many compares skip `norm`'s exp (same
-# accuracy, ~35% faster). `distb` takes its columns (and weights) as
-# an argument, so trees can use sqrt(|x|) of them. One difference:
-# two "?"s are 0 apart here (no evidence), 1 apart in `dist1`.
+# those labels (`dist1b` per column). `distb` is a speed special case,
+# not a new idea: profiling shows `norm` (its exp) is the hotspot, so
+# rows are binned once and the trees' many compares skip it (same
+# accuracy as `distx`, ~35% faster). Columns (and weights) are passed
+# in, so trees can use sqrt(|x|) of them. One difference: two "?"s
+# are 0 apart here (no evidence), 1 apart in `dist1`.
 MISSING = -1   # bin label for "?" (all real labels are >= 0)
 
 def binned(tbl):
