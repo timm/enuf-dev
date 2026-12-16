@@ -289,10 +289,14 @@ def planner(tbl, lab=None):
   xbins = {at: borders(t.cols.all[at], [r[at] for r in lab], the.bins)
            for at in t.cols.x}
   W = {}
+  # Each group speaks with its mean row, not its row count: else the 39
+  # `rest` rows out-vote the 6 `best` ones and nearly every bin falls
+  # below zero. Balanced, the passes cancel, so a column's bins sum to
+  # zero and `s > 0` means "better than this column's average row".
   for rows, others in [(best, rest), (rest, best)]:
     mu = mean(map(y, others))
     for r in rows:
-      gain = len(others) * (mu - y(r))
+      gain = (mu - y(r)) / len(rows)
       for at in xbins:
         if r[at] != "?":
           k = (at, bin(xbins[at], r[at]))
