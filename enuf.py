@@ -292,11 +292,11 @@ def gains(best, rest, y, xbins):
   W = {}
   def vote(us, them):
     mu = mean(map(y, them))
-    for r in us:
-      w = (mu - y(r)) / len(us)
+    for row in us:
+      w = (mu - y(row)) / len(us)
       for at in xbins:
-        if r[at] != "?":
-          k = (at, bin(xbins[at], r[at]))
+        if row[at] != "?":
+          k = (at, bin(xbins[at], row[at]))
           W[k] = W.get(k, 0) + w
   vote(best, rest)         # best rows add to the bins they hold
   vote(rest, best)         # rest rows subtract from theirs
