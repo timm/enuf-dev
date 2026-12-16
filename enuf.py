@@ -287,10 +287,11 @@ def planner(tbl, lab=None):
   for rows, others in [(best, rest), (rest, best)]:
     mu = mean(map(y, others))
     for r in rows:
+      gain = len(others) * (mu - y(r))
       for at in xbins:
         if r[at] != "?":
           k = (at, bin(xbins[at], r[at]))
-          W[k] = W.get(k, 0) + len(others) * (mu - y(r))
+          W[k] = W.get(k, 0) + gain
   rules = sorted(((s, at, v) for (at, v), s in W.items() if s > 0),
                  key=lambda rule: -rule[0])
   def plan(row, k):
