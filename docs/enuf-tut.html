@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>enuf.py — a field guide</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{
+ --bg:#fbfaf7; --card:#fff; --ink:#1d2321; --soft:#5d6a65; --line:#dcd9d1;
+ --accent:#0b6e5c; --warm:#a85d1f; --pill:#eef3f1;
+ --kw:#0033b3; --str:#a31515; --com:#6a737d; --num:#098658; --fun:#795e26;
+ --mono:"JetBrains Mono",ui-monospace,Menlo,Monaco,monospace;
+ --body:system-ui,-apple-system,"Segoe UI",sans-serif;}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+ --bg:#14181a; --card:#1b2124; --ink:#e2e8e5; --soft:#94a39d;
+ --line:#2b3336; --accent:#4fd1a5; --warm:#e8a35e; --pill:#222b2e;
+ --kw:#96cbfe; --str:#a8ff60; --com:#7c7c7c; --num:#ff73fd; --fun:#f9ee98;
+ color-scheme:dark;}}
+:root[data-theme=dark]{
+ --bg:#14181a; --card:#1b2124; --ink:#e2e8e5; --soft:#94a39d;
+ --line:#2b3336; --accent:#4fd1a5; --warm:#e8a35e; --pill:#222b2e;
+ --kw:#96cbfe; --str:#a8ff60; --com:#7c7c7c; --num:#ff73fd; --fun:#f9ee98;
+ color-scheme:dark;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);
+ overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+code,pre{font-family:var(--mono)}
+pre{background:var(--card);border:1px solid var(--line);border-radius:8px;
+ padding:.7em .9em;overflow-x:auto;font-size:12.5px;line-height:1.5;margin:.6em 0}
+pre code{white-space:pre}
+p code,li code,td code{background:var(--pill);border-radius:4px;padding:0 .3em;
+ font-size:.88em}
+a{color:var(--accent)}
+header.top{padding:34px 0 10px}
+h1{font-size:2.1rem;margin:0 0 .25em;letter-spacing:-.02em}
+h1 code{font-size:.85em;background:none;color:var(--accent)}
+.lede{color:var(--soft);max-width:66ch;margin:0 0 1em}
+.counts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 1em;padding:0;list-style:none}
+.counts li{background:var(--pill);border:1px solid var(--line);border-radius:99px;
+ padding:3px 12px;font:600 12px var(--mono)}
+nav.bar{position:sticky;top:0;z-index:9;background:var(--bg);
+ border-bottom:1px solid var(--line);padding:8px 0;margin-bottom:18px}
+nav.bar .wrap{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+nav.bar a{text-decoration:none;font:600 13px var(--body);color:var(--soft)}
+nav.bar a:hover{color:var(--accent)}
+#theme{margin-left:auto;background:var(--card);border:1px solid var(--line);
+ color:var(--ink);border-radius:99px;padding:3px 12px;cursor:pointer;font:600 12px var(--body)}
+section{padding:26px 0;border-top:1px solid var(--line)}
+.kicker{font:700 11px var(--mono);letter-spacing:.12em;color:var(--accent);
+ text-transform:uppercase}
+h2{font-size:1.5rem;margin:.15em 0 .5em;letter-spacing:-.01em}
+h3{font-size:1.06rem;margin:0}
+h4{font-size:.95rem;margin:0 0 .4em}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:14px}
+.cards.two{grid-template-columns:repeat(auto-fit,minmax(470px,1fr))}
+.cards.two pre{font-size:11.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card.wide{grid-column:1/-1}
+.step{font:700 11px var(--mono);letter-spacing:.08em;color:var(--warm)}
+/* graph */
+.bench{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;align-items:start}
+@media(max-width:860px){.bench{grid-template-columns:1fr}}
+.gbox{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
+.gbox svg{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.legend button{border:1px solid var(--line);background:var(--card);color:var(--ink);
+ border-radius:99px;padding:2px 10px;font:600 11px var(--body);cursor:pointer}
+.legend button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.node rect{fill:var(--pill);stroke:var(--line);stroke-width:1}
+.node text{font:600 19px var(--mono);fill:var(--ink)}
+.node{cursor:pointer}
+.node:hover rect{stroke:var(--accent);stroke-width:2}
+.node.sel rect{fill:var(--accent);stroke:var(--accent)}
+.node.sel text{fill:var(--card);font-weight:700}
+.node.dim{opacity:.25}
+.edge{stroke:var(--line);fill:none;stroke-width:1}
+.edge.out{stroke:var(--accent);stroke-width:1.8}
+.edge.in{stroke:var(--warm);stroke-width:1.8;stroke-dasharray:4 3}
+.edge.dim{opacity:.08}
+.rowlab{font:600 15px var(--mono);fill:var(--soft)}
+#insp{position:sticky;top:60px;background:var(--card);border:1px solid var(--line);
+ border-radius:10px;padding:14px 16px}
+#insp .where{font:11px var(--mono);color:var(--soft);float:right}
+#insp h3{font-family:var(--mono);color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:.2em 0 .6em}
+.pill{background:var(--pill);border:1px solid var(--line);color:var(--ink);
+ border-radius:5px;padding:1px 7px;font:12px var(--mono);cursor:pointer}
+.pill:hover{border-color:var(--accent);color:var(--accent)}
+.lab{font:700 11px var(--mono);color:var(--soft);letter-spacing:.06em}
+/* lessons */
+.lesson{background:var(--card);border:1px solid var(--line);border-radius:10px;
+ padding:14px 18px;margin:0 0 14px}
+.lesson header{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.badge{font:700 10px var(--mono);letter-spacing:.08em;color:var(--soft);white-space:nowrap}
+.try{border-left:3px solid var(--accent);padding:2px 0 2px 14px;margin-top:12px}
+.try h4{color:var(--accent);font:700 12px var(--mono);letter-spacing:.06em;
+ text-transform:uppercase}
+.try p{margin:.35em 0;font-size:14.5px}
+.trap{color:var(--warm)}
+.pillrow{margin:.4em 0;font-size:13px;color:var(--soft)}
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 11px var(--mono);letter-spacing:.07em;color:var(--soft);text-transform:uppercase}
+td.where{font:12px var(--mono);color:var(--soft);white-space:nowrap}
+.far{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.farcol ul{list-style:none;margin:0;padding:0}
+.farcol li{border-bottom:1px solid var(--line);padding:9px 0;font-size:14px}
+.acr{display:inline-block;background:var(--accent);color:var(--card);
+ font:700 10px var(--mono);border-radius:4px;padding:1px 6px;margin-right:7px}
+footer{border-top:1px solid var(--line);padding:18px 0 50px;color:var(--soft);font-size:12px}
+footer pre{font-size:10.5px;max-height:230px;overflow:auto}
+</style></head><body>
+
+<nav class="bar"><div class="wrap">
+ <a href="#aha">1 · Aha!</a><a href="#map">2 · Call graph</a>
+ <a href="#walk">3 · Lessons</a><a href="#idioms">4 · Idioms</a>
+ <a href="#far">5 · Further</a><a href="#refs">6 · References</a>
+ <button id="theme">◐ theme</button>
+</div></nav>
+
+<div class="wrap">
+<header class="top">
+ <h1>One file, many lessons: <code>enuf.py</code></h1>
+ <p class="lede">Regression, classification, optimization, planning and
+ explanation, in 429 lines of standard-library Python. Read it in a
+ sitting; change it in five minutes.</p>
+ <ul class="counts">
+  <li>429 lines</li><li>53 definitions</li>
+  <li>103 internal calls</li><li>9 dependency layers</li>
+  <li>0 dependencies</li>
+ </ul>
+ <pre><code># --depth 1 skips moot's 197MB of git history, not its data
+git clone --depth 1 https://github.com/timm/moot ~/gits/moot
+git clone https://github.com/timm/enuf &amp;&amp; cd enuf
+python3 -B enuf.py -all      # every test: 7.8s here, 2.3s under pypy3</code></pre>
+</header>
+
+<section id="aha">
+ <div class="kicker">01 · Destination before the journey</div>
+ <h2>Rank 398 cars on three fighting goals</h2>
+ <p>Lighter cars accelerate better and go further, but carry less. No
+ weights are supplied and no solver is used.</p>
+ <div class="cards two">
+  <div class="card"><div class="step">Step 1 · the schema is the header</div>
+   <p>Uppercase starts a number. <code>+</code> and <code>-</code> mark goals.
+   <code>X</code> means ignore.</p>
+   <pre><code>Clndrs,Volume,HpX,Model,origin,Lbs-,Acc+,Mpg+
+8,304,193,70,1,4732,18.5,10</code></pre></div>
+  <div class="card"><div class="step">Step 2 · four lines</div>
+   <p><code>disty</code> folds every goal into one distance to the ideal
+   corner. Smaller is better.</p>
+   <pre><code>from enuf import *
+t = data("~/gits/moot/optimize/misc/auto93.csv")
+for r in sorted(t.rows, key=lambda r: disty(t, r))[:3]:
+  print(round(disty(t, r), 2), r)</code></pre></div>
+  <div class="card wide"><div class="step">Step 3 · output</div>
+   <p>The top rows are the compromises: light, brisk and frugal at once.</p>
+   <pre><code>0.21  [4, 90, 48, 80, 2, 2085, 21.7, 44.3]
+0.22  [4, 91, 67, 80, 3, 1850, 13.8, 44.6]
+0.24  [4, 86, 65, 80, 3, 2110, 17.9, 46.6]</code></pre></div>
+ </div>
+</section>
+
+<section id="map">
+ <div class="kicker">02 · Architectural map</div>
+ <h2>Call graph &amp; live inspector</h2>
+ <p>Extracted with Python's <code>ast</code>. Callers sit above their callees.
+ Click a node, or any <span class="pill">pill</span> further down.</p>
+ <div class="legend" id="legend"></div>
+ <div class="bench">
+  <div class="gbox"><svg id="g" preserveAspectRatio="xMidYMin meet"></svg></div>
+  <div id="insp"></div>
+ </div>
+</section>
+
+<section id="walk">
+ <div class="kicker">03 · Bottom-up walkthrough</div>
+ <h2>Seven lessons, each with five minutes of homework</h2>
+ <p>Every lesson ends in a change you can make and measure. First:
+ <code>cp my.py mine.py</code> — that file already imports everything.</p>
+ 
+<article class="lesson" id="L1">
+  <header><h3>1. The header is the schema</h3><span class="badge">DATA · Layer 0</span></header>
+  <p>Nothing configures <code>enuf</code>. The csv header does it.
+   <code>Tbl</code> reads each name and decides everything from its
+   spelling: an uppercase first letter means a number, so the column gets
+   a <code>Num</code>; anything else gets a <code>Sym</code>. A trailing
+   <code>+</code> or <code>-</code> marks a goal to maximize or minimize,
+   <code>!</code> marks the class, <code>X</code> says ignore me. Those
+   four characters replace a schema file, a config parser, and a class
+   hierarchy.</p>
+  <pre><code>def Tbl(src):
+  src = iter(src); names = next(src)
+  i = o(rows=[], cols=o(names=names, all=[], x=[], y={}, klass=None))
+  for at, s in enumerate(names):
+    i.cols.all += [Num() if s[0].isupper() else Sym()]
+    if s[-1] not in &quot;+-!X&quot;: i.cols.x += [at]
+    if s[-1] in &quot;+-&quot;: i.cols.y[at] = s[-1] != &quot;-&quot; # 0,1 for (min,max)imize
+    if s[-1] == &quot;!&quot;: i.cols.klass = at</code></pre>
+  <p class="pillrow">Open in the graph: <button class="pill" data-go="Tbl">Tbl</button></p>
+  <div class="try">
+    <h4>Try it &middot; 5 minutes</h4>
+    <pre><code>python3 -B my.py --rows</code></pre>
+    <p><b>You should see:</b> 398 rows, 4 x columns, 3 goals</p>
+    <p><b>Now change it:</b> Copy <code>auto93.csv</code> to <code>mine.csv</code> and rename
+     <code>Mpg+</code> to <code>Mpg-</code>. Run
+     <code>python3 -B my.py --file mine.csv --rows</code>. The counts do
+     not move — but now you are asking for the <em>worst</em> mileage.
+     Run <code>--mine</code> and watch the plan rules invert.</p>
+    <p class="trap"><b>If it looks wrong:</b> If you rename it to <code>mpg-</code> the count of x columns
+     changes too: lowercase made it a <code>Sym</code>, so the goal is now
+     scored over symbols, not numbers.</p>
+  </div>
+</article>
+<article class="lesson" id="L2">
+  <header><h3>2. Summaries that never store rows</h3><span class="badge">STATS · Layer 0</span></header>
+  <p>A column is never kept. It is summarized as it streams past.
+   A <code>Num</code> is the plain tuple <code>(n, mu, m2)</code> and
+   <code>welford</code> rolls the next value into it in one pass, so mean
+   and variance cost no memory and no second look. A <code>Sym</code> is
+   just a <code>dict</code> of counts, and <code>entropy</code> reads its
+   diversity. Two primitives, no classes, and the rest of the file is
+   built on them.</p>
+  <pre><code>def welford(num,v):
+  n,mu,m2=num
+  n += 1; d = v - mu; mu += d / n
+  return n, mu, m2 + d * (v - mu)</code></pre>
+  <p class="pillrow">Open in the graph: <button class="pill" data-go="welford">welford</button> <button class="pill" data-go="entropy">entropy</button></p>
+  <div class="try">
+    <h4>Try it &middot; 5 minutes</h4>
+    <pre><code>python3 -B my.py --tbl</code></pre>
+    <p><b>You should see:</b> mid() prints one summary per column; the assertions pass</p>
+    <p><b>Now change it:</b> In <code>my.py</code>, write
+     <code>print(div(adds([1,2,3,4,5])))</code>. You should get
+     <code>1.58</code>. Now feed it <code>[1,2,3,4,500]</code> and watch the
+     spread explode — that is why <code>norm</code> later clamps at three
+     standard deviations.</p>
+    <p class="trap"><b>If it looks wrong:</b> <code>adds([])</code> raises: <code>mean</code> divides by
+     <code>len(xs)</code>. Empty columns are a caller's problem, not
+     <code>Num</code>'s.</p>
+  </div>
+</article>
+<article class="lesson" id="L3">
+  <header><h3>3. Clone is how you avoid leaking</h3><span class="badge">TABLES · Layer 3</span></header>
+  <p><code>clone</code> is one line and it carries the whole
+   experimental method. It builds a fresh table from the same header and
+   <em>some</em> of the rows, so every summary is recomputed from only
+   those rows. When the planner calls <code>clone(tbl, lab)</code> it is
+   saying: normalize using the 45 rows I paid to label, not the 398 I can
+   see. Skip that, and your means and bin edges quietly carry knowledge
+   of the hold-out.</p>
+  <pre><code>def clone(tbl, rows=[]): return Tbl([tbl.cols.names] + rows)</code></pre>
+  <p class="pillrow">Open in the graph: <button class="pill" data-go="clone">clone</button> <button class="pill" data-go="trainTest">trainTest</button></p>
+  <div class="try">
+    <h4>Try it &middot; 5 minutes</h4>
+    <pre><code>python3 -B my.py --mine</code></pre>
+    <p><b>You should see:</b> five rules, strongest first</p>
+    <p><b>Now change it:</b> In your copy, change <code>planner(t, ...)</code> so the
+     planner builds from the whole table instead of the labels. The top
+     rules change — I measured only 2 of the top 4 surviving. That gap is
+     the leak.</p>
+    <p class="trap"><b>If it looks wrong:</b> It will not crash, and the win gain often goes <em>up</em>.
+     That is exactly what makes leakage dangerous: the cheat looks like
+     an improvement.</p>
+  </div>
+</article>
+<article class="lesson" id="L4">
+  <header><h3>4. Many goals, one number</h3><span class="badge">GEOMETRY · Layer 3</span></header>
+  <p>Goals disagree: light cars accelerate well but carry less.
+   <code>disty</code> refuses to weight them by hand. It normalizes each
+   goal to 0..1, measures how far the row sits from the ideal corner
+   (1 for every <code>+</code>, 0 for every <code>-</code>), and folds
+   that into one Minkowski distance. Smaller is better. Everything
+   downstream — ranking, acquiring, planning — sorts on this single
+   number, which is why none of it needs a solver.</p>
+  <pre><code>def disty(tbl, row):
+  return minkowski(abs(norm(tbl.cols.all[at], row[at]) - goal)
+                   for at, goal in tbl.cols.y.items())</code></pre>
+  <p class="pillrow">Open in the graph: <button class="pill" data-go="disty">disty</button> <button class="pill" data-go="norm">norm</button> <button class="pill" data-go="minkowski">minkowski</button></p>
+  <div class="try">
+    <h4>Try it &middot; 5 minutes</h4>
+    <pre><code>python3 -B my.py --dist</code></pre>
+    <p><b>You should see:</b> distx(r,r) is 0; all distances fall in 0..1</p>
+    <p><b>Now change it:</b> Set <code>the.p</code> to 1 (Manhattan) and rerun, then 4.
+     At <code>p=1</code> a row trades its goals freely; at
+     <code>p=4</code> one bad goal dominates. Which ranking would you
+     defend to a manager?</p>
+    <p class="trap"><b>If it looks wrong:</b> <code>p</code> is read inside <code>minkowski</code> at call
+     time, so setting <code>--p 1</code> changes distances already used
+     to pick the labels. Change it before you acquire, not after.</p>
+  </div>
+</article>
+<article class="lesson" id="L5">
+  <header><h3>5. Round the world into bins</h3><span class="badge">BINS · Layer 1</span></header>
+  <p><code>borders</code> samples the sorted values at quantile
+   positions, then <code>dict.fromkeys</code> drops repeats, so a column
+   of few distinct values keeps few bins. <code>bin</code> maps a value to
+   the largest border at or below it. This is the whole of
+   <code>enuf</code>'s discretization: no entropy search, no tree
+   induction. Ranges become comparable, and a plan can say
+   <em>Volume = 70</em> meaning the bin that starts at 70. The planner
+   cuts five; the trees cut sixteen, because they are comparing rows
+   rather than explaining them.</p>
+  <pre><code>def borders(col, xs, n):
+  xs = [] if type(col) is dict else sorted(x for x in xs if x != &quot;?&quot;)
+  m = len(xs)
+  return list(dict.fromkeys(xs[j * m // n] for j in range(n) if m))</code></pre>
+  <p class="pillrow">Open in the graph: <button class="pill" data-go="borders">borders</button> <button class="pill" data-go="bin">bin</button></p>
+  <div class="try">
+    <h4>Try it &middot; 5 minutes</h4>
+    <pre><code>python3 -B my.py --bins 2 --mine</code></pre>
+    <p><b>You should see:</b> fewer, blunter rules than the default 5 bins</p>
+    <p><b>Now change it:</b> Walk <code>--bins</code> through 2, 5, 10, 20. Few bins give
+     advice too coarse to act on; many give rules backed by one or two
+     rows. Find the point where the top rule stops changing.</p>
+    <p class="trap"><b>If it looks wrong:</b> Past about 16 bins most columns stop changing at all: with 45
+     labels there are not enough distinct values left to cut.</p>
+  </div>
+</article>
+<article class="lesson" id="L6">
+  <header><h3>6. Thirty cheap trees beat one good one</h3><span class="badge">ENSEMBLE · Layer 2</span></header>
+  <p><code>indexTree</code> picks a random row as a pole, sorts the
+   rest by distance to it, and splits at the median — no entropy, no
+   information gain, no tuning. One such tree is weak. <code>some</code>
+   builds thirty, each on half the rows and the square root of the
+   columns, then lets their leaves vote. Randomness plus voting buys
+   accuracy that a single carefully-grown tree would need far more code
+   to reach.</p>
+  <pre><code>def indexTree(binnedRows, dist, stop, leaf):
+  pole = random.choice(binnedRows)[0]
+  d = lambda it: dist(pole, it[0])
+  rows = sorted(binnedRows, key=d); cut = d(rows[len(rows) // 2])
+  if len(rows) &lt;= stop or cut == d(rows[0]): return leaf(rows)</code></pre>
+  <p class="pillrow">Open in the graph: <button class="pill" data-go="indexTree">indexTree</button> <button class="pill" data-go="some">some</button></p>
+  <div class="try">
+    <h4>Try it &middot; 5 minutes</h4>
+    <pre><code>python3 -B my.py --classify</code></pre>
+    <p><b>You should see:</b> `some` beats `one` (1nn) on most of the three data sets</p>
+    <p><b>Now change it:</b> Drop <code>--voters</code> from 30 to 1, then 3, then 10.
+     Plot accuracy against voters in your head: most of the gain arrives
+     by about ten, which is why 30 is a safe default rather than a tuned
+     one.</p>
+    <p class="trap"><b>If it looks wrong:</b> With <code>--voters 1</code> results swing wildly between
+     seeds. Try <code>--seed</code> 1, 2, 3 and watch a single tree make
+     and lose its case.</p>
+  </div>
+</article>
+<article class="lesson" id="L7">
+  <header><h3>7. Contrast, then act</h3><span class="badge">PLAN · Layer 4</span></header>
+  <p>Sort the labels by <code>disty</code>, call the best
+   <code>sqrt(n)</code> of them <em>best</em> and the remainder
+   <em>rest</em>. Each row votes for the bins it holds, by how far it
+   beats the other group's mean, divided by its own group's size so the
+   many <em>rest</em> rows cannot out-shout the few <em>best</em> ones.
+   Positive bins survive. The ranked list that falls out is both the
+   explanation and the plan. No model is trained and no search is run:
+   the advice is just an arithmetic contrast between two groups of rows
+   you already paid to look at.</p>
+  <pre><code>def gains(best, rest, y, xbins):
+  W = {}
+  def vote(us, them):
+    mu = mean(map(y, them))
+    for row in us:
+      w = (mu - y(row)) / len(us)
+      for at in xbins:
+        if row[at] != &quot;?&quot;:</code></pre>
+  <p class="pillrow">Open in the graph: <button class="pill" data-go="gains">gains</button> <button class="pill" data-go="planner">planner</button></p>
+  <div class="try">
+    <h4>Try it &middot; 5 minutes</h4>
+    <pre><code>python3 -B my.py --budget 10 --mine</code></pre>
+    <p><b>You should see:</b> rules still sensible, but scores much smaller</p>
+    <p><b>Now change it:</b> Compare <code>--budget</code> 10, 20, 45, 100. The top rule
+     usually appears by 20 labels. Everything after that is buying
+     confidence, not discovery — which is the paper's whole argument,
+     reproduced in a minute.</p>
+    <p class="trap"><b>If it looks wrong:</b> Delete the <code>/ len(us)</code> in <code>vote</code> and
+     almost every bin goes negative: the 39 rest rows out-vote the 6 best
+     ones, and you keep 3 rules instead of 12.</p>
+  </div>
+</article>
+</section>
+
+<section id="idioms">
+ <div class="kicker">04 · Python idioms decoder</div>
+ <h2>Constructs you will meet in this file</h2>
+ <table><thead><tr><th>Idiom</th><th>Where</th><th>What it does here</th></tr>
+ </thead><tbody><tr><td><code>o = SimpleNamespace</code></td><td class='where'>the, Tbl, cols</td><td>Dotted access without writing a class. <code>o(rows=[], cols=...)</code> is a record, made on the spot.</td></tr><tr><td><code>match</code> / <code>case</code></td><td class='where'>add, mid, div</td><td>Structural polymorphism: one function serves Num, Sym and Tbl by matching their <em>shape</em>, not their type name.</td></tr><tr><td><code>A if cond else B</code></td><td class='where'>bin, borders, norm</td><td>Ternary. <code>bin</code> returns <code>x</code> unchanged when there are no borders, else the border below it.</td></tr><tr><td><code>sorted(xs, key=fn)</code></td><td class='where'>planner, acquire, someCols</td><td>Higher-order hook (OCP): change the ranking by passing a different function, not by editing the sort.</td></tr><tr><td><code>lambda</code> closures</td><td class='where'>win, yOfNearestX, regress</td><td>A function that remembers a table. <code>win(tbl)</code> returns a scorer with <code>tbl</code> already baked in.</td></tr><tr><td><code>:=</code> walrus</td><td class='where'>csv</td><td>Assign and test at once: <code>if line := line.strip()</code> skips blanks without a second variable.</td></tr><tr><td><code>*k</code> unpacking</td><td class='where'>gains</td><td><code>(s, *k)</code> splices a dict key into a tuple, so <code>(at, v), s</code> never has to be taken apart.</td></tr><tr><td><code>globals()</code> dispatch</td><td class='where'>cli</td><td>The CLI is the test list. <code>-x</code> looks up <code>test_x</code>, so adding a test adds a flag.</td></tr></tbody></table>
+</section>
+
+<section id="far">
+ <div class="kicker">05 · Further reading</div>
+ <h2>Acronym &amp; concept index</h2>
+ <div class="far"><div class='farcol'><h4>Guru Lessons</h4><ul><li><span class='acr'>DSL</span><b>Domain-Specific Language</b><br>Four characters in a header replace a config format.<br><span class='pillrow'><button class="pill" data-go="Tbl">Tbl</button></span></li><li><span class='acr'>SSOT</span><b>Single Source of Truth</b><br><code>the</code> holds every setting; the CLI writes to it and nothing else.<br><span class='pillrow'><button class="pill" data-go="cli">cli</button></span></li><li><span class='acr'>OCP</span><b>Open-Closed Principle</b><br><code>key=</code> and <code>score=</code> extend behaviour without edits.<br><span class='pillrow'><button class="pill" data-go="acquire">acquire</button> <button class="pill" data-go="someCols">someCols</button></span></li><li><span class='acr'>TDD</span><b>Test-Driven Documentation</b><br>Every <code>test_x</code> is a worked example and a regression test.<br><span class='pillrow'><button class="pill" data-go="test_all">test_all</button></span></li><li><span class='acr'>CLI</span><b>Command-Line Interface</b><br>Twelve lines turn a module into a tool.<br><span class='pillrow'><button class="pill" data-go="cli">cli</button></span></li></ul></div><div class='farcol'><h4>Theory Notes</h4><ul><li><span class='acr'>z</span><b>Standard Score</b><br><code>norm</code> squashes z through a logistic, clamped at three sd.<br><span class='pillrow'><button class="pill" data-go="norm">norm</button></span></li><li><span class='acr'>H</span><b>Shannon Entropy</b><br>Diversity of a symbol column, in bits.<br><span class='pillrow'><button class="pill" data-go="entropy">entropy</button></span></li><li><span class='acr'>Lp</span><b>Minkowski Distance</b><br>One formula spanning Manhattan, Euclidean and beyond.<br><span class='pillrow'><button class="pill" data-go="minkowski">minkowski</button></span></li><li><span class='acr'>D2h</span><b>Distance to Heaven</b><br>Many goals collapsed to one comparable number.<br><span class='pillrow'><button class="pill" data-go="disty">disty</button></span></li><li><span class='acr'>[1]</span><b>Welford's Online Variance</b><br>Mean and variance in one pass, numerically stable.<br><span class='pillrow'><button class="pill" data-go="welford">welford</button></span></li></ul></div><div class='farcol'><h4>AI Notes</h4><ul><li><span class='acr'>k-NN</span><b>Nearest Neighbours</b><br>Row-to-row distance gives inference you can point at.<br><span class='pillrow'><button class="pill" data-go="distx">distx</button> <button class="pill" data-go="yOfNearestX">yOfNearestX</button></span></li><li><span class='acr'>xval</span><b>Cross-Validation</b><br>5x2 splits keep training away from the hold-out.<br><span class='pillrow'><button class="pill" data-go="trainTest">trainTest</button></span></li><li><span class='acr'>[2]</span><b>Active Learning</b><br>Label the row that best separates good from bad, not a random one.<br><span class='pillrow'><button class="pill" data-go="acquire">acquire</button> <button class="pill" data-go="moreBestThanRest">moreBestThanRest</button></span></li><li><span class='acr'>[3]</span><b>Contrast Set Mining</b><br>Rules come from what best rows do that rest rows do not.<br><span class='pillrow'><button class="pill" data-go="gains">gains</button></span></li><li><span class='acr'>[4]</span><b>Random Projection Forests</b><br>Random poles, median splits, thirty votes.<br><span class='pillrow'><button class="pill" data-go="indexTree">indexTree</button> <button class="pill" data-go="some">some</button></span></li></ul></div></div>
+</section>
+
+<section id="refs">
+ <div class="kicker">06 · References</div>
+ <h2>Where this comes from</h2>
+ <div class="cards">
+  <div class="card"><h4>What inference does <code>enuf</code> support?</h4>
+   <p>Instance-based reasoning over mixed tables: <code>distx</code> for
+   row-to-row similarity, <code>disty</code> for ranking against goals, and
+   bins for explanation.</p></div>
+  <div class="card"><h4>Foundations</h4>
+   <p>Cover &amp; Hart (1967) on nearest-neighbour error bounds; Welford
+   (1962) on streaming variance; Barbara Liskov,
+   <a href="https://www.youtube.com/watch?v=qAKrMdUycb8&amp;t=4150s">The Power
+   of Abstraction</a> (2008 Turing lecture) — see 1:09:10 on modularity.</p></div>
+  <div class="card"><h4>Applied in SE</h4>
+   <p>Shepperd &amp; Schofield (1997) estimating effort by analogy; Turhan et
+   al. (2009) the Burak filter for cross-project defects; Menzies et al. on
+   few-label configuration tuning.</p></div>
+ </div>
+</section>
+</div>
+
+<footer><div class="wrap">
+ <p>Built from an <code>ast</code> parse of <code>enuf.py</code>. Nothing on
+ this page is hand-copied source.</p>
+ <details><summary>Generating prompt</summary><pre><code>Parameterized generating prompt for docs/enuf-tut.html.
+Run: python3 ast_enuf.py enuf.py &gt; enuf.json
+     python3 build_tut.py enuf.json docs/enuf-tut.html \
+             docs/enuf-tut.prompt.txt tut.tmpl.html
+
+PARAMETERS:
+  SOURCE_URL      = &quot;https://github.com/timm/enuf/blob/main/enuf.py&quot;
+  DATA_REPO_URL   = &quot;https://github.com/timm/moot&quot;
+  DATA_LOCAL_PATH = &quot;~/gits/moot&quot;
+  EXAMPLE_CSV     = &quot;optimize/misc/auto93.csv&quot;
+  SCRATCH_FILE    = &quot;my.py&quot;
+  COURSE_NAME     = &quot;How to Be a Software Guru&quot;
+  TARGET_MINUTES  = 30
+
+PROMPT:
+Build one self-contained, offline HTML file: a {TARGET_MINUTES}-minute
+visual field guide to {SOURCE_URL}. Not a textbook. A scannable map that
+hooks a reader in two minutes, walks the architecture in fifteen, and
+leaves them with homework they can run.
+
+1. Hard budgets. Count them before you hand the page over; a build that
+   cannot prove these numbers is not finished.
+   - Each lesson: 70-120 words of prose. Not &quot;about&quot;; count them.
+   - Any other paragraph: 45 words maximum.
+   - Any code excerpt: 8 lines maximum. Needs more? Link to the
+     inspector instead of pasting it.
+   - Whole page, all examples added up: 90 lines of code maximum.
+   - Every example line: 76 columns maximum, and every box holding one
+     must be wide enough to show 76 columns WITHOUT horizontal
+     scrolling. No example may scroll sideways, at any viewport.
+   - At least 7 lesson-level headings, so the page can be skimmed.
+   Rationale: unconstrained, the writer pads. Measured against the same
+   page built by another model, the failure is never total word count
+   (2450 vs 2085) but chunk size: paragraphs twice as long (median 55 vs
+   22 words), three times the code (176 vs 56 lines), and a thirteenth
+   of the subheadings. Budgets, not adjectives, fix that.
+
+2. Fact-grounded. Parse the target with Python&#x27;s `ast`: definitions,
+   line numbers, signatures, docstrings, callers, callees, transitive
+   reach, topological layers. Every excerpt on the page is sliced from
+   that parse. Never retype code, never invent output.
+
+3. Structure.
+   - Header: hook, exact AST counts, and a copyable setup. Shallow-clone
+     the DATA repo (`--depth 1` skips ~200MB of history); clone the code
+     repo in full, since a student may want to branch it.
+   - 1 Aha!: the destination before the journey, on {EXAMPLE_CSV}.
+     Problem, input, runnable four-line program, output, why it is clever.
+   - 2 Call graph and live inspector: inline SVG, callers above callees,
+     over-wide layers wrapped, isolated definitions in a foot strip,
+     section filter, keyboard reachable, beside a sticky source panel
+     with clickable caller/callee chips.
+   - 3 Walkthrough: 7 lessons climbing from the CSV header to the CLI.
+     Every function name is a pill that selects its node in the graph.
+     EVERY LESSON ENDS IN A FIVE-MINUTE EXERCISE with three parts: the
+     command to run, what correct output looks like, and one change to
+     make. Add a fourth, &quot;if it looks wrong&quot;, naming the most likely
+     mistake and what it proves. Prefer exercises driven by existing
+     `-flag`s and `test_x` functions over ones needing new code; the
+     student edits {SCRATCH_FILE}, which already imports everything and
+     ends with the same `cli(globals())` line as the source file.
+   - 4 Idioms: 3-column table, 6-10 constructs genuinely in the file.
+   - 5 Further reading: 3 columns (Guru / Theory / AI), 5-6 entries
+     each, acronym-first badges, numbered [1],[2],[3] when no acronym
+     exists, one sentence per entry, function pills.
+   - 6 References: three cards. What inference this supports; the
+     foundational papers; recent refereed SE work applying it. Include
+     Liskov&#x27;s 2008 Turing lecture &quot;The Power of Abstraction&quot; at 1:09:10.
+   - Footer: this prompt, collapsed.
+
+4. Mechanics: zero external dependencies, zero horizontal scrolling
+   anywhere, light and dark via prefers-color-scheme plus a toggle.
+</code></pre></details>
+</div></footer>
+
+<script>
+const D = {"coerce":{"name":"coerce","line":15,"end":19,"sig":"def coerce(s)","doc":"","section":"Setup","kind":"def","calls":[],"callers":["cli","csv"],"layer":0,"reach":[],"src":"def coerce(s):\n  for f in [int, float]:\n    try: return f(s)\n    except ValueError: pass\n  return {\"True\": True, \"False\": False}.get(s, s.strip())"},"csv":{"name":"csv","line":21,"end":24,"sig":"def csv(f)","doc":"","section":"Setup","kind":"def","calls":["coerce"],"callers":["data"],"layer":1,"reach":["coerce"],"src":"def csv(f):\n  with open(os.path.expanduser(f), encoding=\"utf-8\") as fp:\n    for line in fp:\n      if line := line.strip(): yield [coerce(x) for x in line.split(\",\")]"},"mean":{"name":"mean","line":26,"end":26,"sig":"def mean(xs)","doc":"","section":"Setup","kind":"def","calls":[],"callers":["gains","regress","test_classify","test_planner","test_planners","test_regress","win"],"layer":0,"reach":[],"src":"def mean(xs): xs = list(xs); return sum(xs) / len(xs)"},"shuffle":{"name":"shuffle","line":27,"end":27,"sig":"def shuffle(xs)","doc":"","section":"Setup","kind":"def","calls":[],"callers":["acquire","someRowsPerClass","test_regress","trainTest"],"layer":0,"reach":[],"src":"def shuffle(xs): xs = xs[:]; random.shuffle(xs); return xs"},"Sym":{"name":"Sym","line":32,"end":32,"sig":"Sym = dict","doc":"","section":"Columns","kind":"alias","calls":[],"callers":["Tbl","test_tbl"],"layer":0,"reach":[],"src":"Sym = dict"},"Num":{"name":"Num","line":33,"end":33,"sig":"Num = lambda : ...","doc":"","section":"Columns","kind":"lambda","calls":[],"callers":["Tbl","adds","correlationRatio"],"layer":0,"reach":[],"src":"Num = lambda: (0, 0, 0)"},"welford":{"name":"welford","line":35,"end":38,"sig":"def welford(num, v)","doc":"","section":"Columns","kind":"def","calls":[],"callers":["add"],"layer":0,"reach":[],"src":"def welford(num,v):\n  n,mu,m2=num\n  n += 1; d = v - mu; mu += d / n\n  return n, mu, m2 + d * (v - mu)"},"entropy":{"name":"entropy","line":40,"end":42,"sig":"def entropy(d)","doc":"","section":"Columns","kind":"def","calls":[],"callers":["div"],"layer":0,"reach":[],"src":"def entropy(d):\n  N = sum(d.values())\n  return sum(n / N * math.log2(N / n) for n in d.values() if n > 0)"},"add":{"name":"add","line":47,"end":55,"sig":"def add(i, v)","doc":"","section":"Data","kind":"def","calls":["welford"],"callers":["Tbl","adds","correlationRatio"],"layer":1,"reach":["welford"],"src":"def add(i, v):\n  if v == \"?\": return i\n  match i:\n    case dict()      : i[v] = i.get(v, 0) + 1\n    case (n, mu, m2) : return welford(i, v)\n    case o(rows=_)   :\n      i.rows += [v]\n      i.cols.all = [add(c, x) for c, x in zip(i.cols.all, v)]\n  return i"},"adds":{"name":"adds","line":57,"end":60,"sig":"def adds(xs, i=None)","doc":"","section":"Data","kind":"def","calls":["Num","add"],"callers":["correlationRatio","test_tbl"],"layer":2,"reach":["Num","add","welford"],"src":"def adds(xs, i=None):\n  i = Num() if i is None else i\n  for x in xs: i = add(i, x)\n  return i"},"mid":{"name":"mid","line":62,"end":66,"sig":"def mid(i)","doc":"","section":"Data","kind":"def","calls":[],"callers":["moreBestThanRest","norm","test_tbl"],"layer":0,"reach":[],"src":"def mid(i):\n  match i:\n    case (_, mu, _) : return mu\n    case dict()     : return \"?\" if not i else max(i, key=i.get)\n    case o(cols=_)  : return [mid(c) for c in i.cols.all]"},"div":{"name":"div","line":68,"end":72,"sig":"def div(i)","doc":"","section":"Data","kind":"def","calls":["entropy"],"callers":["norm","test_tbl"],"layer":1,"reach":["entropy"],"src":"def div(i):\n  match i:\n    case (n, _, m2) : return 0 if n < 2 else (m2 / (n - 1)) ** .5\n    case dict()     : return entropy(i)\n    case o(cols=_)  : return [div(c) for c in i.cols.all]"},"Tbl":{"name":"Tbl","line":74,"end":83,"sig":"def Tbl(src)","doc":"","section":"Data","kind":"def","calls":["Num","Sym","add"],"callers":["clone","data"],"layer":2,"reach":["Num","Sym","add","welford"],"src":"def Tbl(src):\n  src = iter(src); names = next(src)\n  i = o(rows=[], cols=o(names=names, all=[], x=[], y={}, klass=None))\n  for at, s in enumerate(names):\n    i.cols.all += [Num() if s[0].isupper() else Sym()]\n    if s[-1] not in \"+-!X\": i.cols.x += [at]\n    if s[-1] in \"+-\": i.cols.y[at] = s[-1] != \"-\" # 0,1 for (min,max)imize\n    if s[-1] == \"!\": i.cols.klass = at\n  for row in src: add(i, row)\n  return i"},"data":{"name":"data","line":85,"end":85,"sig":"def data(f=None)","doc":"","section":"Data","kind":"def","calls":["Tbl","csv"],"callers":["test_acquire","test_classify","test_dist","test_planner","test_planners","test_regress","test_tbl"],"layer":3,"reach":["Num","Sym","Tbl","add","coerce","csv","welford"],"src":"def data(f=None): return Tbl(csv(f or the.file))"},"clone":{"name":"clone","line":86,"end":86,"sig":"def clone(tbl, rows=[])","doc":"","section":"Data","kind":"def","calls":["Tbl"],"callers":["acquire","planner","test_regress","validate"],"layer":3,"reach":["Num","Sym","Tbl","add","welford"],"src":"def clone(tbl, rows=[]): return Tbl([tbl.cols.names] + rows)"},"trainTest":{"name":"trainTest","line":88,"end":90,"sig":"def trainTest(rows, n=0.5)","doc":"","section":"Data","kind":"def","calls":["shuffle"],"callers":["test_classify","test_planner","test_planners","test_regress","validate"],"layer":1,"reach":["shuffle"],"src":"def trainTest(rows, n=.5):\n  rows = shuffle(rows); cut = int(len(rows) * (1 - n))\n  return rows[:cut], rows[cut:]"},"someRowsPerClass":{"name":"someRowsPerClass","line":92,"end":97,"sig":"def someRowsPerClass(rows, n, key=lambda r: 0)","doc":"","section":"Data","kind":"def","calls":["shuffle"],"callers":["capAndBin","test_planner"],"layer":1,"reach":["shuffle"],"src":"def someRowsPerClass(rows, n, key=lambda r: 0):\n  seen, out = {}, []\n  for r in shuffle(rows):\n    k = key(r); seen[k] = seen.get(k, 0) + 1\n    if seen[k] <= n: out += [r]\n  return out"},"norm":{"name":"norm","line":103,"end":106,"sig":"def norm(num, v)","doc":"","section":"Distance","kind":"def","calls":["div","mid"],"callers":["dist1","disty"],"layer":2,"reach":["div","entropy","mid"],"src":"def norm(num, v):\n  if v == \"?\": return v\n  z = (v - mid(num)) / (div(num) + 1e-32)\n  return 1 / (1 + math.exp(-1.7 * max(-3, min(3, z))))"},"minkowski":{"name":"minkowski","line":108,"end":111,"sig":"def minkowski(xs)","doc":"","section":"Distance","kind":"def","calls":[],"callers":["distb","distx","disty"],"layer":0,"reach":[],"src":"def minkowski(xs):\n  n, d = 0, 0\n  for x in xs: n += 1; d += x ** the.p\n  return (d / n) ** (1 / the.p)"},"disty":{"name":"disty","line":113,"end":115,"sig":"def disty(tbl, row)","doc":"","section":"Distance","kind":"def","calls":["minkowski","norm"],"callers":["acquire","planner","test_dist","test_planner","test_regress","validate","win","yOfNearestX"],"layer":3,"reach":["div","entropy","mid","minkowski","norm"],"src":"def disty(tbl, row):\n  return minkowski(abs(norm(tbl.cols.all[at], row[at]) - goal)\n                   for at, goal in tbl.cols.y.items())"},"distx":{"name":"distx","line":117,"end":119,"sig":"def distx(tbl, r1, r2)","doc":"","section":"Distance","kind":"def","calls":["dist1","minkowski"],"callers":["moreBestThanRest","test_classify","test_dist","test_regress","yOfNearestX"],"layer":4,"reach":["dist1","div","entropy","mid","minkowski","norm"],"src":"def distx(tbl, r1, r2):\n  return minkowski(dist1(tbl.cols.all[at], r1[at], r2[at])\n                   for at in tbl.cols.x)"},"dist1":{"name":"dist1","line":121,"end":127,"sig":"def dist1(col, a, b)","doc":"","section":"Distance","kind":"def","calls":["norm"],"callers":["distx"],"layer":3,"reach":["div","entropy","mid","norm"],"src":"def dist1(col, a, b):\n  if a == b == \"?\": return 1\n  if type(col) is dict: return a != b\n  a, b = norm(col, a), norm(col, b)\n  a = a if a != \"?\" else (0 if b > .5 else 1)\n  b = b if b != \"?\" else (0 if a > .5 else 1)\n  return abs(a - b)"},"borders":{"name":"borders","line":133,"end":136,"sig":"def borders(col, xs, n)","doc":"","section":"Bins, scores","kind":"def","calls":[],"callers":["binned","planner"],"layer":0,"reach":[],"src":"def borders(col, xs, n):\n  xs = [] if type(col) is dict else sorted(x for x in xs if x != \"?\")\n  m = len(xs)\n  return list(dict.fromkeys(xs[j * m // n] for j in range(n) if m))"},"bin":{"name":"bin","line":138,"end":139,"sig":"def bin(bs, x)","doc":"","section":"Bins, scores","kind":"def","calls":[],"callers":["gains","planner"],"layer":0,"reach":[],"src":"def bin(bs, x):\n  return x if (x == \"?\" or not bs) else bs[max(0, bisect_right(bs, x) - 1)]"},"win":{"name":"win","line":141,"end":143,"sig":"def win(tbl)","doc":"","section":"Bins, scores","kind":"def","calls":["disty","mean"],"callers":["test_acquire"],"layer":4,"reach":["disty","div","entropy","mean","mid","minkowski","norm"],"src":"def win(tbl):\n  ys = [disty(tbl, r) for r in tbl.rows]; lo, mu = min(ys), mean(ys)\n  return lambda r: round(100 * (mu - disty(tbl, r)) / (mu - lo + 1e-32))"},"yOfNearestX":{"name":"yOfNearestX","line":145,"end":147,"sig":"def yOfNearestX(tbl, rows=None)","doc":"","section":"Bins, scores","kind":"def","calls":["distx","disty"],"callers":["test_planner","validate"],"layer":5,"reach":["dist1","distx","disty","div","entropy","mid","minkowski","norm"],"src":"def yOfNearestX(tbl, rows=None):\n  rows = rows or tbl.rows\n  return lambda r: disty(tbl, min(rows, key=lambda s: distx(tbl,r,s)))"},"binned":{"name":"binned","line":160,"end":180,"sig":"def binned(tbl)","doc":"","section":"Binned rows","kind":"def","calls":["borders"],"callers":["capAndBin"],"layer":1,"reach":["borders"],"src":"def binned(tbl):\n  n, cols = the.cuts, {at: tbl.cols.all[at] for at in tbl.cols.x}\n  def labels(at, c):\n    if type(c) is dict:\n      return sorted(c, key=lambda v: (-c[v], str(v)))[:n - 1]\n    return borders(c, [r[at] for r in tbl.rows], n)\n  def label(c, b, v):\n    if v == \"?\": return MISSING\n    if type(c) is dict: return b.index(v) if v in b else len(b)\n    return max(0, bisect_right(b, v) - 1)\n  cut = {at: labels(at, c) for at, c in cols.items()}\n  # symbol labels are ranks, so their order means nothing: scale 1 makes\n  # any mismatch hit `dist1b`'s cap of 1, i.e. 0/1 Hamming distance.\n  # Numbers scale by the bins they got, not the `n` asked for: `borders`\n  # drops repeats, so a column of few distinct values keeps few bins and\n  # 1/(n-1) would shrink its whole range (a 0/1 Num would move 1/15 as\n  # far as the same column held as a Sym; a constant one, not at all).\n  z = {at: 1 if type(c) is dict else 1 / max(1, len(cut[at]) - 1)\n       for at, c in cols.items()}\n  return z, lambda r: {at: label(cols[at], b, r[at])\n                       for at, b in cut.items()}"},"dist1b":{"name":"dist1b","line":182,"end":185,"sig":"def dist1b(s, a, b)","doc":"","section":"Binned rows","kind":"def","calls":[],"callers":["distb"],"layer":0,"reach":[],"src":"def dist1b(s, a, b):\n  if a == b == MISSING: return 0              # both unknown: no evidence\n  if a == MISSING or b == MISSING: return 1   # one unknown: far\n  return min(1, abs(a - b) * s)"},"distb":{"name":"distb","line":187,"end":188,"sig":"def distb(cols)","doc":"","section":"Binned rows","kind":"def","calls":["dist1b","minkowski"],"callers":["regress","some"],"layer":1,"reach":["dist1b","minkowski"],"src":"def distb(cols):\n  return lambda u, v: minkowski(dist1b(s, u[at], v[at]) for at, s in cols)"},"byRandom":{"name":"byRandom","line":194,"end":194,"sig":"def byRandom(at)","doc":"","section":"Index trees","kind":"def","calls":[],"callers":["some","someCols"],"layer":0,"reach":[],"src":"def byRandom(at): return random.random()"},"byWeights":{"name":"byWeights","line":195,"end":195,"sig":"def byWeights(w)","doc":"","section":"Index trees","kind":"def","calls":[],"callers":["regress"],"layer":0,"reach":[],"src":"def byWeights(w): return lambda at: random.random() ** (1 / w[at])"},"someCols":{"name":"someCols","line":197,"end":198,"sig":"def someCols(cols, key=byRandom)","doc":"","section":"Index trees","kind":"def","calls":["byRandom"],"callers":["some"],"layer":1,"reach":["byRandom"],"src":"def someCols(cols, key=byRandom):\n  return sorted(cols, key=key)[-ceil(sqrt(len(cols))):]"},"indexTree":{"name":"indexTree","line":200,"end":207,"sig":"def indexTree(binnedRows, dist, stop, leaf)","doc":"","section":"Index trees","kind":"def","calls":[],"callers":["some"],"layer":0,"reach":[],"src":"def indexTree(binnedRows, dist, stop, leaf):\n  pole = random.choice(binnedRows)[0]\n  d = lambda it: dist(pole, it[0])\n  rows = sorted(binnedRows, key=d); cut = d(rows[len(rows) // 2])\n  if len(rows) <= stop or cut == d(rows[0]): return leaf(rows)\n  i = bisect_left(rows, cut, key=d)\n  return (pole, cut, indexTree(rows[:i], dist, stop, leaf),\n                     indexTree(rows[i:], dist, stop, leaf))"},"some":{"name":"some","line":209,"end":220,"sig":"def some(z, binnedRows, stop, leaf, key=byRandom)","doc":"","section":"Index trees","kind":"def","calls":["byRandom","distb","indexTree","someCols"],"callers":["classify","regress"],"layer":2,"reach":["byRandom","dist1b","distb","indexTree","minkowski","someCols"],"src":"def some(z, binnedRows, stop, leaf, key=byRandom):\n  def view():\n    dist = distb([(at, z[at]) for at in someCols(z, key)])\n    half = random.sample(binnedRows, max(1, len(binnedRows) // 2))\n    return dist, indexTree(half, dist, stop, leaf)\n  views = [view() for _ in range(the.voters)]\n  def leaves(u):\n    for dist, node in views:\n      while type(node) is tuple:\n        node = node[2] if dist(node[0], u) < node[1] else node[3]\n      yield node\n  return leaves"},"capAndBin":{"name":"capAndBin","line":226,"end":229,"sig":"def capAndBin(tbl, y, rows, n, key=lambda r: 0)","doc":"","section":"Learners","kind":"def","calls":["binned","someRowsPerClass"],"callers":["classify","regress"],"layer":2,"reach":["binned","borders","shuffle","someRowsPerClass"],"src":"def capAndBin(tbl, y, rows, n, key=lambda r: 0):\n  rows = someRowsPerClass([r for r in rows if y(r) != \"?\"], n, key)\n  z, bins = binned(tbl)\n  return z, bins, [(bins(r), y(r)) for r in rows]"},"correlationRatio":{"name":"correlationRatio","line":231,"end":235,"sig":"def correlationRatio(binnedRows, at)","doc":"","section":"Learners","kind":"def","calls":["Num","add","adds"],"callers":["regress"],"layer":3,"reach":["Num","add","adds","welford"],"src":"def correlationRatio(binnedRows, at):\n  g = {}\n  for u, y in binnedRows: g[u[at]] = add(g.get(u[at], Num()), y)\n  return max(0, 1 - sum(m2 for _, _, m2 in g.values())\n                    / (adds(y for _, y in binnedRows)[2] + 1e-32))"},"regress":{"name":"regress","line":237,"end":248,"sig":"def regress(tbl, y, rows=None)","doc":"","section":"Learners","kind":"def","calls":["byWeights","capAndBin","correlationRatio","distb","mean","some"],"callers":["test_regress"],"layer":4,"reach":["Num","add","adds","binned","borders","byRandom","byWeights","capAndBin","correlationRatio","dist1b","distb","indexTree","mean","minkowski","shuffle","some","someCols","someRowsPerClass","welford"],"src":"def regress(tbl, y, rows=None):\n  z, bins, binnedRows = capAndBin(tbl, y, rows or tbl.rows, the.rcap)\n  w = {c: correlationRatio(binnedRows, c) + 1e-3 for c in z}\n  top = max(w.values())\n  near = distb([(c, z[c] * sqrt(w[c] / top)) for c in z])\n  few = lambda its: random.sample(its, min(16, len(its)))\n  ensemble = some(z, binnedRows, 16, few, byWeights(w))\n  def guess(row):\n    u = bins(row)\n    return mean(min(leaf, key=lambda it: near(it[0], u))[1]\n                for leaf in ensemble(u))\n  return guess"},"classify":{"name":"classify","line":250,"end":261,"sig":"def classify(tbl, y=None, rows=None)","doc":"","section":"Learners","kind":"def","calls":["capAndBin","some"],"callers":["test_classify"],"layer":3,"reach":["binned","borders","byRandom","capAndBin","dist1b","distb","indexTree","minkowski","shuffle","some","someCols","someRowsPerClass"],"src":"def classify(tbl, y=None, rows=None):\n  y = y or (lambda r: r[tbl.cols.klass])\n  z, bins, binnedRows = capAndBin(tbl, y, rows or tbl.rows, the.cap, y)\n  share = lambda its: {k: n / len(its)\n                       for k, n in Counter(k for _, k in its).items()}\n  ensemble = some(z, binnedRows, 4, share)\n  def guess(row):\n    votes = {}\n    for leaf in ensemble(bins(row)):\n      for k, v in leaf.items(): votes[k] = votes.get(k, 0) + v\n    return max(votes, key=votes.get)\n  return guess"},"moreBestThanRest":{"name":"moreBestThanRest","line":268,"end":270,"sig":"def moreBestThanRest(lab, best, rest)","doc":"","section":"Acquire","kind":"def","calls":["distx","mid"],"callers":["acquire"],"layer":5,"reach":["dist1","distx","div","entropy","mid","minkowski","norm"],"src":"def moreBestThanRest(lab, best, rest):\n  b, r = mid(best), mid(rest)\n  return lambda x: distx(lab, x, r) - distx(lab, x, b)"},"acquire":{"name":"acquire","line":272,"end":283,"sig":"def acquire(tbl, rows=None, score=moreBestThanRest)","doc":"","section":"Acquire","kind":"def","calls":["clone","disty","moreBestThanRest","shuffle"],"callers":["test_acquire","test_planner","validate"],"layer":6,"reach":["Num","Sym","Tbl","add","clone","dist1","distx","disty","div","entropy","mid","minkowski","moreBestThanRest","norm","shuffle","welford"],"src":"def acquire(tbl, rows=None, score=moreBestThanRest):\n  rows      = shuffle(rows or tbl.rows)\n  lab, pool = rows[:the.start], rows[the.start:][:the.pool]\n  def ranked():\n    t = clone(tbl, lab); lab.sort(key=lambda r: disty(t, r)); return t\n  while pool and len(lab) < the.budget:\n    t = ranked()\n    n = int(sqrt(len(lab)))\n    pool.sort(key=score(t, clone(tbl, lab[:n]), clone(tbl, lab[n:])))\n    lab += [pool.pop()]\n  ranked()\n  return lab"},"gains":{"name":"gains","line":291,"end":303,"sig":"def gains(best, rest, y, xbins)","doc":"","section":"Planner","kind":"def","calls":["bin","mean"],"callers":["planner","test_planner","test_planners"],"layer":1,"reach":["bin","mean"],"src":"def gains(best, rest, y, xbins):\n  W = {}\n  def vote(us, them):\n    mu = mean(map(y, them))\n    for row in us:\n      w = (mu - y(row)) / len(us)\n      for at in xbins:\n        if row[at] != \"?\":\n          k = (at, bin(xbins[at], row[at]))\n          W[k] = W.get(k, 0) + w\n  vote(best, rest)         # best rows add to the bins they hold\n  vote(rest, best)         # rest rows subtract from theirs\n  return sorted(((s, *k) for k, s in W.items() if s > 0), reverse=True)"},"planner":{"name":"planner","line":305,"end":320,"sig":"def planner(tbl, lab=None)","doc":"","section":"Planner","kind":"def","calls":["bin","borders","clone","disty","gains"],"callers":["test_planner"],"layer":4,"reach":["Num","Sym","Tbl","add","bin","borders","clone","disty","div","entropy","gains","mean","mid","minkowski","norm","welford"],"src":"def planner(tbl, lab=None):\n  lab = lab or tbl.rows\n  t = clone(tbl, lab); y = lambda r: disty(t, r)\n  lab = sorted(lab, key=y); n = int(sqrt(len(lab)))\n  xbins = {at: borders(t.cols.all[at], [r[at] for r in lab], the.bins)\n           for at in t.cols.x}\n  rules = gains(lab[:n], lab[n:], y, xbins)\n  def plan(row, k):\n    new, done = row[:], set()\n    for _, at, v in rules:\n      if len(done) == k: break\n      if at in done: continue\n      done.add(at)\n      if bin(xbins[at], new[at]) != v: new[at] = v\n    return new\n  return rules, plan"},"validate":{"name":"validate","line":325,"end":330,"sig":"def validate(tbl, model=yOfNearestX)","doc":"","section":"Tests","kind":"def","calls":["acquire","clone","disty","trainTest","yOfNearestX"],"callers":["test_acquire"],"layer":7,"reach":["Num","Sym","Tbl","acquire","add","clone","dist1","distx","disty","div","entropy","mid","minkowski","moreBestThanRest","norm","shuffle","trainTest","welford","yOfNearestX"],"src":"def validate(tbl, model=yOfNearestX):\n  train, test = trainTest(tbl.rows, the.testRatio)\n  lab = clone(tbl, acquire(tbl, train))\n  top = sorted(test, key=model(lab))[:the.check]\n  lab = clone(tbl, lab.rows + top)\n  return min(top, key=lambda r: disty(lab, r))"},"test_the":{"name":"test_the","line":332,"end":332,"sig":"def test_the()","doc":"","section":"Tests","kind":"def","calls":[],"callers":[],"layer":0,"reach":[],"src":"def test_the(): print(the)"},"test_tbl":{"name":"test_tbl","line":334,"end":340,"sig":"def test_tbl()","doc":"","section":"Tests","kind":"def","calls":["Sym","adds","data","div","mid"],"callers":[],"layer":4,"reach":["Num","Sym","Tbl","add","adds","coerce","csv","data","div","entropy","mid","welford"],"src":"def test_tbl():\n  t = data()\n  print(len(t.rows), \"rows;\", len(t.cols.x), \"x;\", len(t.cols.y), \"y\")\n  print([x if type(x) is str else round(x, 2) for x in mid(t)])\n  num = adds([1, 2, 3, 4, 5])\n  assert mid(num) == 3 and abs(div(num) - 1.58) < .01\n  assert mid(adds(\"aaabbc\", Sym())) == \"a\""},"test_dist":{"name":"test_dist","line":342,"end":348,"sig":"def test_dist()","doc":"","section":"Tests","kind":"def","calls":["data","distx","disty"],"callers":[],"layer":5,"reach":["Num","Sym","Tbl","add","coerce","csv","data","dist1","distx","disty","div","entropy","mid","minkowski","norm","welford"],"src":"def test_dist():\n  t = data(); r = t.rows[0]\n  near = sorted(t.rows, key=lambda s: distx(t, r, s))\n  assert distx(t, r, r) == 0 and near[0] is r\n  assert all(0 <= distx(t, r, s) <= 1 for s in t.rows)\n  assert all(0 <= disty(t, s) <= 1 for s in t.rows)\n  for s in near[:3] + near[-3:]: print(round(distx(t, r, s), 2), s)"},"test_classify":{"name":"test_classify","line":350,"end":358,"sig":"def test_classify()","doc":"","section":"Tests","kind":"def","calls":["classify","data","distx","mean","trainTest"],"callers":[],"layer":5,"reach":["Num","Sym","Tbl","add","binned","borders","byRandom","capAndBin","classify","coerce","csv","data","dist1","dist1b","distb","distx","div","entropy","indexTree","mean","mid","minkowski","norm","shuffle","some","someCols","someRowsPerClass","trainTest","welford"],"src":"def test_classify():\n  for f in [\"iris\", \"diabetes\", \"soybean\"]:\n    t = data(f\"~/gits/moot/classify/{f}.csv\"); at = t.cols.klass\n    train, test = trainTest(t.rows, the.testRatio)\n    f1 = classify(t, rows=train)\n    one = lambda r: min(train, key=lambda q: distx(t, r, q))[at]\n    s = mean(f1(r) == r[at] for r in test)\n    n = mean(one(r) == r[at] for r in test)\n    print(f\"some {s:.2f}  one {n:.2f}  {f}\")"},"test_regress":{"name":"test_regress","line":360,"end":371,"sig":"def test_regress()","doc":"","section":"Tests","kind":"def","calls":["clone","data","distx","disty","mean","regress","shuffle","trainTest"],"callers":[],"layer":5,"reach":["Num","Sym","Tbl","add","adds","binned","borders","byRandom","byWeights","capAndBin","clone","coerce","correlationRatio","csv","data","dist1","dist1b","distb","distx","disty","div","entropy","indexTree","mean","mid","minkowski","norm","regress","shuffle","some","someCols","someRowsPerClass","trainTest","welford"],"src":"def test_regress():\n  for f in [\"misc/auto93\", \"config/SS-M\", \"process/pom3a\"]:\n    t = data(f\"~/gits/moot/optimize/{f}.csv\")\n    t = clone(t, shuffle(t.rows)[:1000]); y = lambda r: disty(t, r)\n    train, test = trainTest(t.rows, the.testRatio)\n    mu = mean(map(y, train))\n    err = lambda g: (mean(abs(g(r) - y(r)) for r in test)\n                     / mean(abs(mu - y(r)) for r in test))\n    s = err(regress(t, y, train))\n    n = err(lambda r: y(min(train, key=lambda q: distx(t, r, q))))\n    print(f\"some {s:.2f}  one {n:.2f}  (mean = 1.00)  {f}\")\n    assert s < 1"},"test_acquire":{"name":"test_acquire","line":373,"end":378,"sig":"def test_acquire()","doc":"","section":"Tests","kind":"def","calls":["acquire","data","validate","win"],"callers":[],"layer":8,"reach":["Num","Sym","Tbl","acquire","add","clone","coerce","csv","data","dist1","distx","disty","div","entropy","mean","mid","minkowski","moreBestThanRest","norm","shuffle","trainTest","validate","welford","win","yOfNearestX"],"src":"def test_acquire():\n  t = data(); w = win(t); n = the.budget + the.check\n  ours = sorted(w(validate(t)) for _ in range(20))\n  rand = sorted(w(max(random.sample(t.rows, n), key=w)) for _ in range(20))\n  print(f\"win: validate {ours[10]}, random {rand[10]}  ({n} labels)\")\n  assert len(acquire(t)) == the.budget"},"test_planner":{"name":"test_planner","line":387,"end":401,"sig":"def test_planner(t=None, fold=None)","doc":"","section":"Tests","kind":"def","calls":["acquire","data","disty","gains","mean","planner","someRowsPerClass","trainTest","yOfNearestX"],"callers":["test_planners"],"layer":7,"reach":["Num","Sym","Tbl","acquire","add","bin","borders","clone","coerce","csv","data","dist1","distx","disty","div","entropy","gains","mean","mid","minkowski","moreBestThanRest","norm","planner","shuffle","someRowsPerClass","trainTest","welford","yOfNearestX"],"src":"def test_planner(t=None, fold=None):\n  inPlanners = t is not None\n  if not inPlanners: t = data(); fold = trainTest(t.rows, the.testRatio)\n  train, test = fold\n  k = 4 if len(t.cols.x) <= 11 else 8\n  ys = [disty(t, r) for r in t.rows]; mu, lo = mean(ys), min(ys)\n  rules, plan = planner(t, acquire(t, train))\n  gains = []\n  for r in someRowsPerClass(test, 100):\n    ref = yOfNearestX(t, someRowsPerClass(\n            [s for s in test if s is not r], 128))\n    gains += [(ref(r) - ref(plan(r, k))) / (mu - lo + 1e-32)]\n  if inPlanners: return gains\n  for s, at, v in rules[:6]: print(f\"{s:8.2f} {t.cols.names[at]} = {v}\")\n  print(f\"win gain {mean(gains):.2f}\")"},"test_planners":{"name":"test_planners","line":403,"end":408,"sig":"def test_planners()","doc":"","section":"Tests","kind":"def","calls":["data","gains","mean","test_planner","trainTest"],"callers":[],"layer":8,"reach":["Num","Sym","Tbl","acquire","add","bin","borders","clone","coerce","csv","data","dist1","distx","disty","div","entropy","gains","mean","mid","minkowski","moreBestThanRest","norm","planner","shuffle","someRowsPerClass","test_planner","trainTest","welford","yOfNearestX"],"src":"def test_planners():\n  t = data(); gains = []\n  for _ in range(5):\n    a, b = trainTest(t.rows, .5)\n    gains += test_planner(t, (a, b)) + test_planner(t, (b, a))\n  print(round(100 * mean(gains)))"},"test_all":{"name":"test_all","line":414,"end":417,"sig":"def test_all()","doc":"","section":"Main","kind":"def","calls":[],"callers":[],"layer":0,"reach":[],"src":"def test_all():\n  for k, fn in list(globals().items()):\n    if k.startswith(\"test_\") and k != \"test_all\":\n      print(\"\\n#\", k); random.seed(the.seed); fn()"},"cli":{"name":"cli","line":419,"end":426,"sig":"def cli(here)","doc":"","section":"Main","kind":"def","calls":["coerce"],"callers":[],"layer":1,"reach":["coerce"],"src":"def cli(here):\n  args = sys.argv[1:]\n  while args:\n    random.seed(the.seed)\n    k = args.pop(0).lstrip(\"-\")\n    if fn := here.get(\"test_\" + k): fn()\n    elif k in vars(the): setattr(the, k, coerce(args.pop(0)))\n    else: print(\"unknown?\", k)"}};
+const NAMES = Object.keys(D);
+const SECTS = [...new Set(NAMES.map(n => D[n].section))];
+let sel = null, filter = null;
+
+/* ---- layout: one row per dependency layer, isolated defs at the foot ---- */
+const WRAPLATER = [];
+const linked = n => D[n].calls.length || D[n].callers.length;
+const live = NAMES.filter(linked), lone = NAMES.filter(n => !linked(n));
+const maxL = Math.max(...live.map(n => D[n].layer));
+const rows = [], rowLab = [];
+for (let l = maxL; l >= 0; l--) {
+  const band = live.filter(n => D[n].layer === l);
+  if (!band.length) continue;
+  WRAPLATER.push([l, band]);
+}
+const W = 1000, RH = 58, PAD = 30, NW = 118, NH = 30;
+const PERROW = Math.floor(W / (NW + 8));          // 7 boxes fit across
+const wrap = list => {                            // split a fat layer
+  const out = [];
+  for (let i = 0; i < list.length; i += PERROW) out.push(list.slice(i, i + PERROW));
+  return out.length ? out : [[]];
+};
+const loneRows = wrap(lone);
+
+const pos = {};
+const place = (list, y) => list.forEach((n, i) => {
+  const gap = W / (list.length + 1);
+  pos[n] = {x: gap * (i + 1), y};
+});
+WRAPLATER.forEach(([l, band]) => wrap(band).forEach(sub => {
+  rows.push(sub); rowLab.push(rows.length === 1 || rowLab[rowLab.length-1] !== "L"+l
+    ? "L" + l : ""); }));
+rows.forEach((r, i) => place(r, PAD + i * RH));
+loneRows.forEach((r, i) => place(r, PAD + rows.length * RH + 26 + i * RH));
+
+const svg = document.getElementById("g");
+const H = PAD + rows.length * RH + 26 + loneRows.length * RH;
+svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+let s = "";
+rows.forEach((r, i) => {
+  if (rowLab[i]) s += `<text class="rowlab" x="2" y="${PAD + i * RH + 5}">${rowLab[i]}</text>`;
+});
+if (lone.length)
+  s += `<text class="rowlab" x="2" y="${PAD + rows.length * RH + 24}">alone</text>`;
+NAMES.forEach(n => D[n].calls.forEach(c => {
+  const a = pos[n], b = pos[c];
+  if (!a || !b) return;
+  const my = (a.y + b.y) / 2;
+  s += `<path class="edge" data-from="${n}" data-to="${c}"
+    d="M${a.x} ${a.y + NH / 2} C${a.x} ${my},${b.x} ${my},${b.x} ${b.y - NH / 2}"/>`;
+}));
+NAMES.forEach(n => {
+  const p = pos[n]; if (!p) return;
+  s += `<g class="node" data-n="${n}" tabindex="0">
+   <rect x="${p.x - NW / 2}" y="${p.y - NH / 2}" width="${NW}" height="${NH}" rx="5"/>
+   <text x="${p.x}" y="${p.y + 4}" text-anchor="middle">${n.length > 13 ? n.slice(0, 12) + '\u2026' : n}</text></g>`;
+});
+svg.innerHTML = s;
+
+/* ---- inspector ---- */
+const kw = /\b(def|lambda|return|if|else|elif|for|while|in|not|and|or|is|None|True|False|import|from|match|case|yield|break|continue|pass)\b/g;
+function hl(t) {
+  return t.replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/(#.*)$/gm, '<i style="color:var(--com)">$1</i>')
+    .replace(/("(?:[^"\\]|\\.)*")/g, '<i style="color:var(--str)">$1</i>')
+    .replace(kw, '<i style="color:var(--kw)">$&</i>')
+    .replace(/\b(\d+\.?\d*)\b/g, '<i style="color:var(--num)">$1</i>');
+}
+function chips(list, lab) {
+  return list.length
+    ? `<div><span class="lab">${lab}</span><div class="chips">` +
+      list.map(c => `<button class="pill" data-go="${c}">${c}</button>`).join("") +
+      `</div></div>`
+    : `<div><span class="lab">${lab}</span> <span style="color:var(--soft)">none</span></div>`;
+}
+function show(n) {
+  sel = n; const d = D[n];
+  document.getElementById("insp").innerHTML =
+    `<span class="where">${d.section} · line ${d.line}</span>
+     <h3>${n}</h3>
+     <pre><code>${hl(d.sig)}</code></pre>
+     ${d.doc ? `<p>${d.doc}</p>` : ""}
+     ${chips(d.calls, "calls")}
+     ${chips(d.callers, "called by")}
+     <span class="lab">reaches</span>
+     <p style="color:var(--soft);font-size:13px">${d.reach.length} definitions</p>
+     <pre><code>${hl(d.src)}</code></pre>`;
+  paint();
+}
+function paint() {
+  svg.querySelectorAll(".node").forEach(g => {
+    const n = g.dataset.n, d = D[n];
+    g.classList.toggle("sel", n === sel);
+    const off = filter && d.section !== filter;
+    g.classList.toggle("dim", !!off ||
+      (!!sel && n !== sel && !D[sel].calls.includes(n) && !D[sel].callers.includes(n)));
+  });
+  svg.querySelectorAll(".edge").forEach(e => {
+    const {from, to} = e.dataset;
+    e.classList.toggle("out", sel === from);
+    e.classList.toggle("in", sel === to);
+    e.classList.toggle("dim", !!sel && sel !== from && sel !== to);
+  });
+}
+svg.addEventListener("click", e => {
+  const g = e.target.closest(".node"); if (g) show(g.dataset.n);
+});
+svg.addEventListener("keydown", e => {
+  const g = e.target.closest(".node");
+  if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); show(g.dataset.n); }
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-go]");
+  if (!b) return;
+  show(b.dataset.go);
+  document.getElementById("map").scrollIntoView({behavior: "smooth", block: "start"});
+});
+const leg = document.getElementById("legend");
+leg.innerHTML = `<button data-s="" aria-pressed="true">all (${NAMES.length})</button>` +
+  SECTS.map(x => `<button data-s="${x}" aria-pressed="false">${x}</button>`).join("");
+leg.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  filter = b.dataset.s || null;
+  [...leg.children].forEach(c => c.setAttribute("aria-pressed", c === b));
+  paint();
+});
+const th = document.getElementById("theme");
+th.onclick = () => {
+  const dark = document.documentElement.dataset.theme === "dark";
+  document.documentElement.dataset.theme = dark ? "light" : "dark";
+};
+show("disty");
+</script>
+</body></html>

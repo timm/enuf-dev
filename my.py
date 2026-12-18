@@ -6,7 +6,6 @@
 #   python3 -B my.py --mine                 # run test_mine, below
 #   python3 -B my.py --budget 20 --mine     # same, with 20 labels
 #   python3 -B my.py --file some.csv --rows # any -key or --key sets `the`
-import sys, random
 from enuf import *
 
 def test_rows():
@@ -23,4 +22,4 @@ def test_mine():
   for s, at, v in rules[:5]:
     print(f"{s:8.2f} {t.cols.names[at]} = {v}")
 
-if __name__ == "__main__": cli(sys.argv[1:], globals())
+if __name__ == "__main__": cli(globals())

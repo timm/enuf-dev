@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>enuf.py — a field guide</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{
+ --bg:#fbfaf7; --card:#fff; --ink:#1d2321; --soft:#5d6a65; --line:#dcd9d1;
+ --accent:#0b6e5c; --warm:#a85d1f; --pill:#eef3f1;
+ --kw:#0033b3; --str:#a31515; --com:#6a737d; --num:#098658; --fun:#795e26;
+ --mono:"JetBrains Mono",ui-monospace,Menlo,Monaco,monospace;
+ --body:system-ui,-apple-system,"Segoe UI",sans-serif;}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+ --bg:#14181a; --card:#1b2124; --ink:#e2e8e5; --soft:#94a39d;
+ --line:#2b3336; --accent:#4fd1a5; --warm:#e8a35e; --pill:#222b2e;
+ --kw:#96cbfe; --str:#a8ff60; --com:#7c7c7c; --num:#ff73fd; --fun:#f9ee98;
+ color-scheme:dark;}}
+:root[data-theme=dark]{
+ --bg:#14181a; --card:#1b2124; --ink:#e2e8e5; --soft:#94a39d;
+ --line:#2b3336; --accent:#4fd1a5; --warm:#e8a35e; --pill:#222b2e;
+ --kw:#96cbfe; --str:#a8ff60; --com:#7c7c7c; --num:#ff73fd; --fun:#f9ee98;
+ color-scheme:dark;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);
+ overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+code,pre{font-family:var(--mono)}
+pre{background:var(--card);border:1px solid var(--line);border-radius:8px;
+ padding:.7em .9em;overflow-x:auto;font-size:12.5px;line-height:1.5;margin:.6em 0}
+pre code{white-space:pre}
+p code,li code,td code{background:var(--pill);border-radius:4px;padding:0 .3em;
+ font-size:.88em}
+a{color:var(--accent)}
+header.top{padding:34px 0 10px}
+h1{font-size:2.1rem;margin:0 0 .25em;letter-spacing:-.02em}
+h1 code{font-size:.85em;background:none;color:var(--accent)}
+.lede{color:var(--soft);max-width:66ch;margin:0 0 1em}
+.counts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 1em;padding:0;list-style:none}
+.counts li{background:var(--pill);border:1px solid var(--line);border-radius:99px;
+ padding:3px 12px;font:600 12px var(--mono)}
+nav.bar{position:sticky;top:0;z-index:9;background:var(--bg);
+ border-bottom:1px solid var(--line);padding:8px 0;margin-bottom:18px}
+nav.bar .wrap{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+nav.bar a{text-decoration:none;font:600 13px var(--body);color:var(--soft)}
+nav.bar a:hover{color:var(--accent)}
+#theme{margin-left:auto;background:var(--card);border:1px solid var(--line);
+ color:var(--ink);border-radius:99px;padding:3px 12px;cursor:pointer;font:600 12px var(--body)}
+section{padding:26px 0;border-top:1px solid var(--line)}
+.kicker{font:700 11px var(--mono);letter-spacing:.12em;color:var(--accent);
+ text-transform:uppercase}
+h2{font-size:1.5rem;margin:.15em 0 .5em;letter-spacing:-.01em}
+h3{font-size:1.06rem;margin:0}
+h4{font-size:.95rem;margin:0 0 .4em}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:14px}
+.cards.two{grid-template-columns:repeat(auto-fit,minmax(470px,1fr))}
+.cards.two pre{font-size:11.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card.wide{grid-column:1/-1}
+.step{font:700 11px var(--mono);letter-spacing:.08em;color:var(--warm)}
+/* graph */
+.bench{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;align-items:start}
+@media(max-width:860px){.bench{grid-template-columns:1fr}}
+.gbox{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
+.gbox svg{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.legend button{border:1px solid var(--line);background:var(--card);color:var(--ink);
+ border-radius:99px;padding:2px 10px;font:600 11px var(--body);cursor:pointer}
+.legend button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.node rect{fill:var(--pill);stroke:var(--line);stroke-width:1}
+.node text{font:600 19px var(--mono);fill:var(--ink)}
+.node{cursor:pointer}
+.node:hover rect{stroke:var(--accent);stroke-width:2}
+.node.sel rect{fill:var(--accent);stroke:var(--accent)}
+.node.sel text{fill:var(--card);font-weight:700}
+.node.dim{opacity:.25}
+.edge{stroke:var(--line);fill:none;stroke-width:1}
+.edge.out{stroke:var(--accent);stroke-width:1.8}
+.edge.in{stroke:var(--warm);stroke-width:1.8;stroke-dasharray:4 3}
+.edge.dim{opacity:.08}
+.rowlab{font:600 15px var(--mono);fill:var(--soft)}
+#insp{position:sticky;top:60px;background:var(--card);border:1px solid var(--line);
+ border-radius:10px;padding:14px 16px}
+#insp .where{font:11px var(--mono);color:var(--soft);float:right}
+#insp h3{font-family:var(--mono);color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:.2em 0 .6em}
+.pill{background:var(--pill);border:1px solid var(--line);color:var(--ink);
+ border-radius:5px;padding:1px 7px;font:12px var(--mono);cursor:pointer}
+.pill:hover{border-color:var(--accent);color:var(--accent)}
+.lab{font:700 11px var(--mono);color:var(--soft);letter-spacing:.06em}
+/* lessons */
+.lesson{background:var(--card);border:1px solid var(--line);border-radius:10px;
+ padding:14px 18px;margin:0 0 14px}
+.lesson header{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.badge{font:700 10px var(--mono);letter-spacing:.08em;color:var(--soft);white-space:nowrap}
+.try{border-left:3px solid var(--accent);padding:2px 0 2px 14px;margin-top:12px}
+.try h4{color:var(--accent);font:700 12px var(--mono);letter-spacing:.06em;
+ text-transform:uppercase}
+.try p{margin:.35em 0;font-size:14.5px}
+.trap{color:var(--warm)}
+.pillrow{margin:.4em 0;font-size:13px;color:var(--soft)}
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 11px var(--mono);letter-spacing:.07em;color:var(--soft);text-transform:uppercase}
+td.where{font:12px var(--mono);color:var(--soft);white-space:nowrap}
+.far{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.farcol ul{list-style:none;margin:0;padding:0}
+.farcol li{border-bottom:1px solid var(--line);padding:9px 0;font-size:14px}
+.acr{display:inline-block;background:var(--accent);color:var(--card);
+ font:700 10px var(--mono);border-radius:4px;padding:1px 6px;margin-right:7px}
+footer{border-top:1px solid var(--line);padding:18px 0 50px;color:var(--soft);font-size:12px}
+footer pre{font-size:10.5px;max-height:230px;overflow:auto}
+</style></head><body>
+
+<nav class="bar"><div class="wrap">
+ <a href="#aha">1 · Aha!</a><a href="#map">2 · Call graph</a>
+ <a href="#walk">3 · Lessons</a><a href="#idioms">4 · Idioms</a>
+ <a href="#far">5 · Further</a><a href="#refs">6 · References</a>
+ <button id="theme">◐ theme</button>
+</div></nav>
+
+<div class="wrap">
+<header class="top">
+ <h1>One file, many lessons: <code>enuf.py</code></h1>
+ <p class="lede">Regression, classification, optimization, planning and
+ explanation, in @@NLINES@@ lines of standard-library Python. Read it in a
+ sitting; change it in five minutes.</p>
+ <ul class="counts">
+  <li>@@NLINES@@ lines</li><li>@@NDEFS@@ definitions</li>
+  <li>@@NEDGES@@ internal calls</li><li>@@NLAYERS@@ dependency layers</li>
+  <li>0 dependencies</li>
+ </ul>
+ <pre><code># --depth 1 skips moot's 197MB of git history, not its data
+git clone --depth 1 https://github.com/timm/moot ~/gits/moot
+git clone https://github.com/timm/enuf &amp;&amp; cd enuf
+python3 -B enuf.py -all      # every test: 7.8s here, 2.3s under pypy3</code></pre>
+</header>
+
+<section id="aha">
+ <div class="kicker">01 · Destination before the journey</div>
+ <h2>Rank 398 cars on three fighting goals</h2>
+ <p>Lighter cars accelerate better and go further, but carry less. No
+ weights are supplied and no solver is used.</p>
+ <div class="cards two">
+  <div class="card"><div class="step">Step 1 · the schema is the header</div>
+   <p>Uppercase starts a number. <code>+</code> and <code>-</code> mark goals.
+   <code>X</code> means ignore.</p>
+   <pre><code>Clndrs,Volume,HpX,Model,origin,Lbs-,Acc+,Mpg+
+8,304,193,70,1,4732,18.5,10</code></pre></div>
+  <div class="card"><div class="step">Step 2 · four lines</div>
+   <p><code>disty</code> folds every goal into one distance to the ideal
+   corner. Smaller is better.</p>
+   <pre><code>from enuf import *
+t = data("~/gits/moot/optimize/misc/auto93.csv")
+for r in sorted(t.rows, key=lambda r: disty(t, r))[:3]:
+  print(round(disty(t, r), 2), r)</code></pre></div>
+  <div class="card wide"><div class="step">Step 3 · output</div>
+   <p>The top rows are the compromises: light, brisk and frugal at once.</p>
+   <pre><code>0.21  [4, 90, 48, 80, 2, 2085, 21.7, 44.3]
+0.22  [4, 91, 67, 80, 3, 1850, 13.8, 44.6]
+0.24  [4, 86, 65, 80, 3, 2110, 17.9, 46.6]</code></pre></div>
+ </div>
+</section>
+
+<section id="map">
+ <div class="kicker">02 · Architectural map</div>
+ <h2>Call graph &amp; live inspector</h2>
+ <p>Extracted with Python's <code>ast</code>. Callers sit above their callees.
+ Click a node, or any <span class="pill">pill</span> further down.</p>
+ <div class="legend" id="legend"></div>
+ <div class="bench">
+  <div class="gbox"><svg id="g" preserveAspectRatio="xMidYMin meet"></svg></div>
+  <div id="insp"></div>
+ </div>
+</section>
+
+<section id="walk">
+ <div class="kicker">03 · Bottom-up walkthrough</div>
+ <h2>Seven lessons, each with five minutes of homework</h2>
+ <p>Every lesson ends in a change you can make and measure. First:
+ <code>cp my.py mine.py</code> — that file already imports everything.</p>
+ @@LESSONS@@
+</section>
+
+<section id="idioms">
+ <div class="kicker">04 · Python idioms decoder</div>
+ <h2>Constructs you will meet in this file</h2>
+ <table><thead><tr><th>Idiom</th><th>Where</th><th>What it does here</th></tr>
+ </thead><tbody>@@IDIOMS@@</tbody></table>
+</section>
+
+<section id="far">
+ <div class="kicker">05 · Further reading</div>
+ <h2>Acronym &amp; concept index</h2>
+ <div class="far">@@FURTHER@@</div>
+</section>
+
+<section id="refs">
+ <div class="kicker">06 · References</div>
+ <h2>Where this comes from</h2>
+ <div class="cards">
+  <div class="card"><h4>What inference does <code>enuf</code> support?</h4>
+   <p>Instance-based reasoning over mixed tables: <code>distx</code> for
+   row-to-row similarity, <code>disty</code> for ranking against goals, and
+   bins for explanation.</p></div>
+  <div class="card"><h4>Foundations</h4>
+   <p>Cover &amp; Hart (1967) on nearest-neighbour error bounds; Welford
+   (1962) on streaming variance; Barbara Liskov,
+   <a href="https://www.youtube.com/watch?v=qAKrMdUycb8&amp;t=4150s">The Power
+   of Abstraction</a> (2008 Turing lecture) — see 1:09:10 on modularity.</p></div>
+  <div class="card"><h4>Applied in SE</h4>
+   <p>Shepperd &amp; Schofield (1997) estimating effort by analogy; Turhan et
+   al. (2009) the Burak filter for cross-project defects; Menzies et al. on
+   few-label configuration tuning.</p></div>
+ </div>
+</section>
+</div>
+
+<footer><div class="wrap">
+ <p>Built from an <code>ast</code> parse of <code>enuf.py</code>. Nothing on
+ this page is hand-copied source.</p>
+ <details><summary>Generating prompt</summary><pre><code>@@PROMPT@@</code></pre></details>
+</div></footer>
+
+<script>
+const D = @@DATA@@;
+const NAMES = Object.keys(D);
+const SECTS = [...new Set(NAMES.map(n => D[n].section))];
+let sel = null, filter = null;
+
+/* ---- layout: one row per dependency layer, isolated defs at the foot ---- */
+const WRAPLATER = [];
+const linked = n => D[n].calls.length || D[n].callers.length;
+const live = NAMES.filter(linked), lone = NAMES.filter(n => !linked(n));
+const maxL = Math.max(...live.map(n => D[n].layer));
+const rows = [], rowLab = [];
+for (let l = maxL; l >= 0; l--) {
+  const band = live.filter(n => D[n].layer === l);
+  if (!band.length) continue;
+  WRAPLATER.push([l, band]);
+}
+const W = 1000, RH = 58, PAD = 30, NW = 118, NH = 30;
+const PERROW = Math.floor(W / (NW + 8));          // 7 boxes fit across
+const wrap = list => {                            // split a fat layer
+  const out = [];
+  for (let i = 0; i < list.length; i += PERROW) out.push(list.slice(i, i + PERROW));
+  return out.length ? out : [[]];
+};
+const loneRows = wrap(lone);
+
+const pos = {};
+const place = (list, y) => list.forEach((n, i) => {
+  const gap = W / (list.length + 1);
+  pos[n] = {x: gap * (i + 1), y};
+});
+WRAPLATER.forEach(([l, band]) => wrap(band).forEach(sub => {
+  rows.push(sub); rowLab.push(rows.length === 1 || rowLab[rowLab.length-1] !== "L"+l
+    ? "L" + l : ""); }));
+rows.forEach((r, i) => place(r, PAD + i * RH));
+loneRows.forEach((r, i) => place(r, PAD + rows.length * RH + 26 + i * RH));
+
+const svg = document.getElementById("g");
+const H = PAD + rows.length * RH + 26 + loneRows.length * RH;
+svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+let s = "";
+rows.forEach((r, i) => {
+  if (rowLab[i]) s += `<text class="rowlab" x="2" y="${PAD + i * RH + 5}">${rowLab[i]}</text>`;
+});
+if (lone.length)
+  s += `<text class="rowlab" x="2" y="${PAD + rows.length * RH + 24}">alone</text>`;
+NAMES.forEach(n => D[n].calls.forEach(c => {
+  const a = pos[n], b = pos[c];
+  if (!a || !b) return;
+  const my = (a.y + b.y) / 2;
+  s += `<path class="edge" data-from="${n}" data-to="${c}"
+    d="M${a.x} ${a.y + NH / 2} C${a.x} ${my},${b.x} ${my},${b.x} ${b.y - NH / 2}"/>`;
+}));
+NAMES.forEach(n => {
+  const p = pos[n]; if (!p) return;
+  s += `<g class="node" data-n="${n}" tabindex="0">
+   <rect x="${p.x - NW / 2}" y="${p.y - NH / 2}" width="${NW}" height="${NH}" rx="5"/>
+   <text x="${p.x}" y="${p.y + 4}" text-anchor="middle">${n.length > 13 ? n.slice(0, 12) + '\u2026' : n}</text></g>`;
+});
+svg.innerHTML = s;
+
+/* ---- inspector ---- */
+const kw = /\b(def|lambda|return|if|else|elif|for|while|in|not|and|or|is|None|True|False|import|from|match|case|yield|break|continue|pass)\b/g;
+function hl(t) {
+  return t.replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/(#.*)$/gm, '<i style="color:var(--com)">$1</i>')
+    .replace(/("(?:[^"\\]|\\.)*")/g, '<i style="color:var(--str)">$1</i>')
+    .replace(kw, '<i style="color:var(--kw)">$&</i>')
+    .replace(/\b(\d+\.?\d*)\b/g, '<i style="color:var(--num)">$1</i>');
+}
+function chips(list, lab) {
+  return list.length
+    ? `<div><span class="lab">${lab}</span><div class="chips">` +
+      list.map(c => `<button class="pill" data-go="${c}">${c}</button>`).join("") +
+      `</div></div>`
+    : `<div><span class="lab">${lab}</span> <span style="color:var(--soft)">none</span></div>`;
+}
+function show(n) {
+  sel = n; const d = D[n];
+  document.getElementById("insp").innerHTML =
+    `<span class="where">${d.section} · line ${d.line}</span>
+     <h3>${n}</h3>
+     <pre><code>${hl(d.sig)}</code></pre>
+     ${d.doc ? `<p>${d.doc}</p>` : ""}
+     ${chips(d.calls, "calls")}
+     ${chips(d.callers, "called by")}
+     <span class="lab">reaches</span>
+     <p style="color:var(--soft);font-size:13px">${d.reach.length} definitions</p>
+     <pre><code>${hl(d.src)}</code></pre>`;
+  paint();
+}
+function paint() {
+  svg.querySelectorAll(".node").forEach(g => {
+    const n = g.dataset.n, d = D[n];
+    g.classList.toggle("sel", n === sel);
+    const off = filter && d.section !== filter;
+    g.classList.toggle("dim", !!off ||
+      (!!sel && n !== sel && !D[sel].calls.includes(n) && !D[sel].callers.includes(n)));
+  });
+  svg.querySelectorAll(".edge").forEach(e => {
+    const {from, to} = e.dataset;
+    e.classList.toggle("out", sel === from);
+    e.classList.toggle("in", sel === to);
+    e.classList.toggle("dim", !!sel && sel !== from && sel !== to);
+  });
+}
+svg.addEventListener("click", e => {
+  const g = e.target.closest(".node"); if (g) show(g.dataset.n);
+});
+svg.addEventListener("keydown", e => {
+  const g = e.target.closest(".node");
+  if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); show(g.dataset.n); }
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-go]");
+  if (!b) return;
+  show(b.dataset.go);
+  document.getElementById("map").scrollIntoView({behavior: "smooth", block: "start"});
+});
+const leg = document.getElementById("legend");
+leg.innerHTML = `<button data-s="" aria-pressed="true">all (${NAMES.length})</button>` +
+  SECTS.map(x => `<button data-s="${x}" aria-pressed="false">${x}</button>`).join("");
+leg.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  filter = b.dataset.s || null;
+  [...leg.children].forEach(c => c.setAttribute("aria-pressed", c === b));
+  paint();
+});
+const th = document.getElementById("theme");
+th.onclick = () => {
+  const dark = document.documentElement.dataset.theme === "dark";
+  document.documentElement.dataset.theme = dark ? "light" : "dark";
+};
+show("disty");
+</script>
+</body></html>

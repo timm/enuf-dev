@@ -1,0 +1,72 @@
+Parameterized generating prompt for docs/enuf-tut.html.
+Run: python3 ast_enuf.py enuf.py > enuf.json
+     python3 build_tut.py enuf.json docs/enuf-tut.html \
+             docs/enuf-tut.prompt.txt tut.tmpl.html
+
+PARAMETERS:
+  SOURCE_URL      = "https://github.com/timm/enuf/blob/main/enuf.py"
+  DATA_REPO_URL   = "https://github.com/timm/moot"
+  DATA_LOCAL_PATH = "~/gits/moot"
+  EXAMPLE_CSV     = "optimize/misc/auto93.csv"
+  SCRATCH_FILE    = "my.py"
+  COURSE_NAME     = "How to Be a Software Guru"
+  TARGET_MINUTES  = 30
+
+PROMPT:
+Build one self-contained, offline HTML file: a {TARGET_MINUTES}-minute
+visual field guide to {SOURCE_URL}. Not a textbook. A scannable map that
+hooks a reader in two minutes, walks the architecture in fifteen, and
+leaves them with homework they can run.
+
+1. Hard budgets. Count them before you hand the page over; a build that
+   cannot prove these numbers is not finished.
+   - Each lesson: 70-120 words of prose. Not "about"; count them.
+   - Any other paragraph: 45 words maximum.
+   - Any code excerpt: 8 lines maximum. Needs more? Link to the
+     inspector instead of pasting it.
+   - Whole page, all examples added up: 90 lines of code maximum.
+   - Every example line: 76 columns maximum, and every box holding one
+     must be wide enough to show 76 columns WITHOUT horizontal
+     scrolling. No example may scroll sideways, at any viewport.
+   - At least 7 lesson-level headings, so the page can be skimmed.
+   Rationale: unconstrained, the writer pads. Measured against the same
+   page built by another model, the failure is never total word count
+   (2450 vs 2085) but chunk size: paragraphs twice as long (median 55 vs
+   22 words), three times the code (176 vs 56 lines), and a thirteenth
+   of the subheadings. Budgets, not adjectives, fix that.
+
+2. Fact-grounded. Parse the target with Python's `ast`: definitions,
+   line numbers, signatures, docstrings, callers, callees, transitive
+   reach, topological layers. Every excerpt on the page is sliced from
+   that parse. Never retype code, never invent output.
+
+3. Structure.
+   - Header: hook, exact AST counts, and a copyable setup. Shallow-clone
+     the DATA repo (`--depth 1` skips ~200MB of history); clone the code
+     repo in full, since a student may want to branch it.
+   - 1 Aha!: the destination before the journey, on {EXAMPLE_CSV}.
+     Problem, input, runnable four-line program, output, why it is clever.
+   - 2 Call graph and live inspector: inline SVG, callers above callees,
+     over-wide layers wrapped, isolated definitions in a foot strip,
+     section filter, keyboard reachable, beside a sticky source panel
+     with clickable caller/callee chips.
+   - 3 Walkthrough: 7 lessons climbing from the CSV header to the CLI.
+     Every function name is a pill that selects its node in the graph.
+     EVERY LESSON ENDS IN A FIVE-MINUTE EXERCISE with three parts: the
+     command to run, what correct output looks like, and one change to
+     make. Add a fourth, "if it looks wrong", naming the most likely
+     mistake and what it proves. Prefer exercises driven by existing
+     `-flag`s and `test_x` functions over ones needing new code; the
+     student edits {SCRATCH_FILE}, which already imports everything and
+     ends with the same `cli(globals())` line as the source file.
+   - 4 Idioms: 3-column table, 6-10 constructs genuinely in the file.
+   - 5 Further reading: 3 columns (Guru / Theory / AI), 5-6 entries
+     each, acronym-first badges, numbered [1],[2],[3] when no acronym
+     exists, one sentence per entry, function pills.
+   - 6 References: three cards. What inference this supports; the
+     foundational papers; recent refereed SE work applying it. Include
+     Liskov's 2008 Turing lecture "The Power of Abstraction" at 1:09:10.
+   - Footer: this prompt, collapsed.
+
+4. Mechanics: zero external dependencies, zero horizontal scrolling
+   anywhere, light and dark via prefers-color-scheme plus a toggle.
