@@ -28,6 +28,8 @@ code,pre{font-family:var(--mono)}
 pre{background:var(--card);border:1px solid var(--line);border-radius:8px;
  padding:.7em .9em;overflow-x:auto;font-size:12.5px;line-height:1.5;margin:.6em 0}
 pre code{white-space:pre;tab-size:8}
+.kw{color:var(--kw)} .str{color:var(--str)} .num{color:var(--num)}
+.fun{color:var(--fun)} .com{color:var(--com);font-style:italic}
 p code,li code,td code{background:var(--pill);border-radius:4px;padding:0 .3em;
  font-size:.88em}
 a{color:var(--accent)}
@@ -174,13 +176,13 @@ pypy3 -B enuf.py -all          # the same tests, 2.3s</code></pre>
   <div class="card"><div class="step">Step 2 · four lines</div>
    <p><code>disty</code> folds every goal into one distance to the ideal
    corner. Smaller is better.</p>
-   <pre><code>from enuf import *
-t = data()                        # auto93.csv by default
-rows = sorted(t.rows, key=lambda r: disty(t, r))
-print(&quot;disty&quot;, *t.cols.names, sep=&quot;\t&quot;)
-for r in rows[:3]: print(f&quot;{disty(t,r):.2f}&quot;, *r, sep=&quot;\t&quot;)
-print(&quot; ...&quot;)
-for r in rows[-3:]: print(f&quot;{disty(t,r):.2f}&quot;, *r, sep=&quot;\t&quot;)</code></pre></div>
+   <pre><code><span class="kw">from</span> enuf <span class="kw">import</span> *
+t = data()                        <span class="com"># auto93.csv by default</span>
+rows = sorted(t.rows, key=<span class="kw">lambda</span> r: disty(t, r))
+print(<span class="str">"disty"</span>, *t.cols.names, sep=<span class="str">"\t"</span>)
+<span class="kw">for</span> r <span class="kw">in</span> rows[:<span class="num">3</span>]: print(f<span class="str">"{disty(t,r):.2f}"</span>, *r, sep=<span class="str">"\t"</span>)
+print(<span class="str">" ..."</span>)
+<span class="kw">for</span> r <span class="kw">in</span> rows[-<span class="num">3</span>:]: print(f<span class="str">"{disty(t,r):.2f}"</span>, *r, sep=<span class="str">"\t"</span>)</code></pre></div>
   <div class="card wide"><div class="step">Step 3 · output</div>
    <p>Column names come straight from the header, so the table labels
    itself. Best three, an ellipsis, worst three.</p>
@@ -223,16 +225,16 @@ for r in rows[-3:]: print(f&quot;{disty(t,r):.2f}&quot;, *r, sep=&quot;\t&quot;)
    <code>!</code> marks the class, <code>X</code> says ignore me. Those
    four characters replace a schema file, a config parser, and a class
    hierarchy.</p>
-  <pre><code>def Tbl(src):
+  <pre><code><span class="kw">def</span> <span class="fun">Tbl</span>(src):
   src = iter(src); names = next(src)
-  i = o(rows=[], cols=o(names=names, all=[], x=[], y={}, klass=None))
-  for at, s in enumerate(names):
-    i.cols.all += [Num() if s[0].isupper() else Sym()]
-    if s[-1] not in &quot;+-!X&quot;: i.cols.x += [at]
-    if s[-1] in &quot;+-&quot;: i.cols.y[at] = s[-1] != &quot;-&quot; # 0,1 for (min,max)imize
-    if s[-1] == &quot;!&quot;: i.cols.klass = at
-  for row in src: add(i, row)
-  return i</code></pre>
+  i = o(rows=[], cols=o(names=names, all=[], x=[], y={}, klass=<span class="kw">None</span>))
+  <span class="kw">for</span> at, s <span class="kw">in</span> enumerate(names):
+    i.cols.all += [Num() <span class="kw">if</span> s[<span class="num">0</span>].isupper() <span class="kw">else</span> Sym()]
+    <span class="kw">if</span> s[-<span class="num">1</span>] <span class="kw">not</span> <span class="kw">in</span> <span class="str">"+-!X"</span>: i.cols.x += [at]
+    <span class="kw">if</span> s[-<span class="num">1</span>] <span class="kw">in</span> <span class="str">"+-"</span>: i.cols.y[at] = s[-<span class="num">1</span>] != <span class="str">"-"</span> <span class="com"># 0,1 for (min,max)imize</span>
+    <span class="kw">if</span> s[-<span class="num">1</span>] == <span class="str">"!"</span>: i.cols.klass = at
+  <span class="kw">for</span> row <span class="kw">in</span> src: add(i, row)
+  <span class="kw">return</span> i</code></pre>
   <p class="pillrow">Open in the graph: <button class="pill" data-go="Tbl">Tbl</button></p>
   <div class="try">
     <h4>Try it &middot; 5 minutes</h4>
@@ -246,15 +248,15 @@ for r in rows[-3:]: print(f&quot;{disty(t,r):.2f}&quot;, *r, sep=&quot;\t&quot;)
      in that file's first line made the difference?</p>
     <p class="trap"><b>If it looks wrong</b><br>No output? The path is wrong. The data lives wherever you
      cloned moot.</p>
-    <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --goals</code></pre><pre><code>def test_goals():
-  &quot;L1. A goal&#x27;s direction lives in one character of its name.&quot;
+    <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --goals</code></pre><pre><code><span class="kw">def</span> <span class="fun">test_goals</span>():
+  <span class="str">"L1. A goal's direction lives in one character of its name."</span>
   t = data()
-  names = t.cols.names[:]                 # flip Mpg+ to Mpg-
-  names[-1] = &quot;Mpg-&quot;
+  names = t.cols.names[:]                 <span class="com"># flip Mpg+ to Mpg-</span>
+  names[-<span class="num">1</span>] = <span class="str">"Mpg-"</span>
   flipped = Tbl([names] + t.rows)
-  for tbl, lab in [(t, &quot;Mpg+ (maximize)&quot;), (flipped, &quot;Mpg- (minimize)&quot;)]:
-    best = min(tbl.rows, key=lambda r: disty(tbl, r))
-    print(f&quot;{lab:16} best row has mpg = {best[-1]}&quot;)</code></pre></details>
+  <span class="kw">for</span> tbl, lab <span class="kw">in</span> [(t, <span class="str">"Mpg+ (maximize)"</span>), (flipped, <span class="str">"Mpg- (minimize)"</span>)]:
+    best = min(tbl.rows, key=<span class="kw">lambda</span> r: disty(tbl, r))
+    print(f<span class="str">"{lab:16} best row has mpg = {best[-1]}"</span>)</code></pre></details>
   </div>
 </article>
 <article class="lesson" id="L2">
@@ -267,12 +269,12 @@ for r in rows[-3:]: print(f&quot;{disty(t,r):.2f}&quot;, *r, sep=&quot;\t&quot;)
    just a <code>dict</code> of counts, and <code>entropy</code> reads its
    diversity. Two primitives, no classes, and the rest of the file is
    built on them.</p>
-  <pre><code>Sym = dict               # a Sym is a dict of counts
-Num = lambda: (0, 0, 0)  # a Num is (n, mu, m2)
-def welford(num,v):
+  <pre><code>Sym = dict               <span class="com"># a Sym is a dict of counts</span>
+Num = <span class="kw">lambda</span>: (<span class="num">0</span>, <span class="num">0</span>, <span class="num">0</span>)  <span class="com"># a Num is (n, mu, m2)</span>
+<span class="kw">def</span> <span class="fun">welford</span>(num,v):
   n,mu,m2=num
-  n += 1; d = v - mu; mu += d / n
-  return n, mu, m2 + d * (v - mu)</code></pre>
+  n += <span class="num">1</span>; d = v - mu; mu += d / n
+  <span class="kw">return</span> n, mu, m2 + d * (v - mu)</code></pre>
   <p class="pillrow">Open in the graph: <button class="pill" data-go="Num">Num</button> <button class="pill" data-go="Sym">Sym</button> <button class="pill" data-go="welford">welford</button> <button class="pill" data-go="entropy">entropy</button></p>
   <div class="try">
     <h4>Try it &middot; 5 minutes</h4>
@@ -286,12 +288,12 @@ def welford(num,v):
      that spread raw, what happens to every other row?</p>
     <p class="trap"><b>If it looks wrong</b><br>Looking for the five numbers? They are gone. Only
      <code>(n, mu, m2)</code> was kept.</p>
-    <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --welford</code></pre><pre><code>def test_welford():
-  &quot;L2. Welford is exact, and one outlier swamps a spread.&quot;
-  for xs in [[1,2,3,4,5], [1,2,3,4,500]]:
+    <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --welford</code></pre><pre><code><span class="kw">def</span> <span class="fun">test_welford</span>():
+  <span class="str">"L2. Welford is exact, and one outlier swamps a spread."</span>
+  <span class="kw">for</span> xs <span class="kw">in</span> [[<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>,<span class="num">4</span>,<span class="num">5</span>], [<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>,<span class="num">4</span>,<span class="num">500</span>]]:
     num = adds(xs)
-    print(f&quot;{str(xs):18} mid={mid(num):7.2f}  div={div(num):7.2f}&quot;)
-  print(&quot;norm clamps at 3 sd, so the 500 cannot drag every distance&quot;)</code></pre></details>
+    print(f<span class="str">"{str(xs):18} mid={mid(num):7.2f}  div={div(num):7.2f}"</span>)
+  print(<span class="str">"norm clamps at 3 sd, so the 500 cannot drag every distance"</span>)</code></pre></details>
   </div>
 </article>
 <article class="lesson" id="L3">
@@ -303,7 +305,7 @@ def welford(num,v):
    saying: normalize using the 45 rows I paid to label, not the 398 I can
    see. Skip that, and your means and bin edges quietly carry knowledge
    of the hold-out.</p>
-  <pre><code>def clone(tbl, rows=[]): return Tbl([tbl.cols.names] + rows)</code></pre>
+  <pre><code><span class="kw">def</span> <span class="fun">clone</span>(tbl, rows=[]): <span class="kw">return</span> Tbl([tbl.cols.names] + rows)</code></pre>
   <p class="pillrow">Open in the graph: <button class="pill" data-go="clone">clone</button> <button class="pill" data-go="trainTest">trainTest</button></p>
   <div class="try">
     <h4>Try it &middot; 5 minutes</h4>
@@ -317,21 +319,21 @@ def welford(num,v):
      Those are the ones that did not depend on the extra rows.</p>
     <p class="trap"><b>If it looks wrong</b><br>Nothing looks broken, and scores often look <em>better</em>.
      That is what makes leakage expensive to find.</p>
-    <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --leak</code></pre><pre><code>def test_leak():
-  &quot;L3. The leak: summaries built from rows you did not pay for.&quot;
+    <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --leak</code></pre><pre><code><span class="kw">def</span> <span class="fun">test_leak</span>():
+  <span class="str">"L3. The leak: summaries built from rows you did not pay for."</span>
   t = data()
-  lab = acquire(t, trainTest(t.rows, the.testRatio)[0])
-  def top4(scope):
-    tt = clone(t, scope); y = lambda r: disty(tt, r)
+  lab = acquire(t, trainTest(t.rows, the.testRatio)[<span class="num">0</span>])
+  <span class="kw">def</span> <span class="fun">top4</span>(scope):
+    tt = clone(t, scope); y = <span class="kw">lambda</span> r: disty(tt, r)
     L = sorted(lab, key=y); n = int(sqrt(len(L)))
-    xb = {at: borders(tt.cols.all[at], [r[at] for r in L], the.bins)
-          for at in tt.cols.x}
-    return [(t.cols.names[at], v)
-            for _, at, v in gains(L[:n], L[n:], y, xb)[:4]]
+    xb = {at: borders(tt.cols.all[at], [r[at] <span class="kw">for</span> r <span class="kw">in</span> L], the.bins)
+          <span class="kw">for</span> at <span class="kw">in</span> tt.cols.x}
+    <span class="kw">return</span> [(t.cols.names[at], v)
+            <span class="kw">for</span> _, at, v <span class="kw">in</span> gains(L[:n], L[n:], y, xb)[:<span class="num">4</span>]]
   honest, leaky = top4(lab), top4(t.rows)
-  print(&quot;from labels only:&quot;, honest)
-  print(&quot;from whole table:&quot;, leaky)
-  print(&quot;rules in common :&quot;, len(set(honest) &amp; set(leaky)), &quot;of 4&quot;)</code></pre></details>
+  print(<span class="str">"from labels only:"</span>, honest)
+  print(<span class="str">"from whole table:"</span>, leaky)
+  print(<span class="str">"rules in common :"</span>, len(set(honest) &amp; set(leaky)), <span class="str">"of 4"</span>)</code></pre></details>
   </div>
 </article>
 <article class="lesson" id="L4">
@@ -343,9 +345,9 @@ def welford(num,v):
    that into one Minkowski distance. Smaller is better. Everything
    downstream — ranking, acquiring, planning — sorts on this single
    number, which is why none of it needs a solver.</p>
-  <pre><code>def disty(tbl, row):
-  return minkowski(abs(norm(tbl.cols.all[at], row[at]) - goal)
-                   for at, goal in tbl.cols.y.items())</code></pre>
+  <pre><code><span class="kw">def</span> <span class="fun">disty</span>(tbl, row):
+  <span class="kw">return</span> minkowski(abs(norm(tbl.cols.all[at], row[at]) - goal)
+                   <span class="kw">for</span> at, goal <span class="kw">in</span> tbl.cols.y.items())</code></pre>
   <p class="pillrow">Open in the graph: <button class="pill" data-go="disty">disty</button> <button class="pill" data-go="norm">norm</button> <button class="pill" data-go="minkowski">minkowski</button></p>
   <div class="try">
     <h4>Try it &middot; 5 minutes</h4>
@@ -360,14 +362,14 @@ def welford(num,v):
      goal harder. Which car would you rather buy?</p>
     <p class="trap"><b>If it looks wrong</b><br><code>--p</code> must come before <code>--dist</code>. Flags
      run left to right, so a flag after the test is set too late.</p>
-    <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --mink</code></pre><pre><code>def test_mink():
-  &quot;L4. p trades &#x27;balanced&#x27; against &#x27;no goal left behind&#x27;.&quot;
+    <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --mink</code></pre><pre><code><span class="kw">def</span> <span class="fun">test_mink</span>():
+  <span class="str">"L4. p trades 'balanced' against 'no goal left behind'."</span>
   t = data()
-  for p in [1, 2, 4]:
+  <span class="kw">for</span> p <span class="kw">in</span> [<span class="num">1</span>, <span class="num">2</span>, <span class="num">4</span>]:
     the.p = p
-    best = min(t.rows, key=lambda r: disty(t, r))
-    print(f&quot;p={p}  best={best}  disty={disty(t, best):.3f}&quot;)
-  the.p = 2</code></pre></details>
+    best = min(t.rows, key=<span class="kw">lambda</span> r: disty(t, r))
+    print(f<span class="str">"p={p}  best={best}  disty={disty(t, best):.3f}"</span>)
+  the.p = <span class="num">2</span></code></pre></details>
   </div>
 </article>
 <article class="lesson" id="L5">
@@ -381,10 +383,10 @@ def welford(num,v):
    <em>Volume = 70</em> meaning the bin that starts at 70. The planner
    cuts five; the trees cut sixteen, because they are comparing rows
    rather than explaining them.</p>
-  <pre><code>def borders(col, xs, n):
-  xs = [] if type(col) is dict else sorted(x for x in xs if x != &quot;?&quot;)
+  <pre><code><span class="kw">def</span> <span class="fun">borders</span>(col, xs, n):
+  xs = [] <span class="kw">if</span> type(col) <span class="kw">is</span> dict <span class="kw">else</span> sorted(x <span class="kw">for</span> x <span class="kw">in</span> xs <span class="kw">if</span> x != <span class="str">"?"</span>)
   m = len(xs)
-  return list(dict.fromkeys(xs[j * m // n] for j in range(n) if m))</code></pre>
+  <span class="kw">return</span> list(dict.fromkeys(xs[j * m // n] <span class="kw">for</span> j <span class="kw">in</span> range(n) <span class="kw">if</span> m))</code></pre>
   <p class="pillrow">Open in the graph: <button class="pill" data-go="borders">borders</button> <button class="pill" data-go="bin">bin</button></p>
   <div class="try">
     <h4>Try it &middot; 5 minutes</h4>
@@ -398,18 +400,18 @@ def welford(num,v):
      Which could a manager act on?</p>
     <p class="trap"><b>If it looks wrong</b><br>Top rule unchanged between 2 and 5 bins? That is real:
      <code>Volume = 70</code> is the lowest bin either way.</p>
-    <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --bins</code></pre><pre><code>def test_bins():
-  &quot;L5. Too few bins cannot advise; too many advise from one row.&quot;
+    <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --bins</code></pre><pre><code><span class="kw">def</span> <span class="fun">test_bins</span>():
+  <span class="str">"L5. Too few bins cannot advise; too many advise from one row."</span>
   t = data()
   train, _ = trainTest(t.rows, the.testRatio)
   lab = acquire(t, train)
-  for b in [2, 5, 10, 20]:
+  <span class="kw">for</span> b <span class="kw">in</span> [<span class="num">2</span>, <span class="num">5</span>, <span class="num">10</span>, <span class="num">20</span>]:
     the.bins = b
     rules, _ = planner(t, lab)
-    s, at, v = rules[0]
-    print(f&quot;bins={b:3}  {len(rules):3} rules  top: &quot;
-          f&quot;{t.cols.names[at]} = {v} ({s:.2f})&quot;)
-  the.bins = 5</code></pre></details>
+    s, at, v = rules[<span class="num">0</span>]
+    print(f<span class="str">"bins={b:3}  {len(rules):3} rules  top: "</span>
+          f<span class="str">"{t.cols.names[at]} = {v} ({s:.2f})"</span>)
+  the.bins = <span class="num">5</span></code></pre></details>
   </div>
 </article>
 <article class="lesson" id="L6">
@@ -421,11 +423,11 @@ def welford(num,v):
    columns, then lets their leaves vote. Randomness plus voting buys
    accuracy that a single carefully-grown tree would need far more code
    to reach.</p>
-  <pre><code>def indexTree(binnedRows, dist, stop, leaf):
-  pole = random.choice(binnedRows)[0]
-  d = lambda it: dist(pole, it[0])
-  rows = sorted(binnedRows, key=d); cut = d(rows[len(rows) // 2])
-  if len(rows) &lt;= stop or cut == d(rows[0]): return leaf(rows)</code></pre>
+  <pre><code><span class="kw">def</span> <span class="fun">indexTree</span>(binnedRows, dist, stop, leaf):
+  pole = random.choice(binnedRows)[<span class="num">0</span>]
+  d = <span class="kw">lambda</span> it: dist(pole, it[<span class="num">0</span>])
+  rows = sorted(binnedRows, key=d); cut = d(rows[len(rows) // <span class="num">2</span>])
+  <span class="kw">if</span> len(rows) &lt;= stop <span class="kw">or</span> cut == d(rows[<span class="num">0</span>]): <span class="kw">return</span> leaf(rows)</code></pre>
   <p class="pillrow">Open in the graph: <button class="pill" data-go="indexTree">indexTree</button> <button class="pill" data-go="ensemble">ensemble</button></p>
   <div class="try">
     <h4>Try it &middot; 5 minutes</h4>
@@ -441,21 +443,21 @@ def welford(num,v):
     <p class="trap"><b>If it looks wrong</b><br><code>TypeError: list indices must be integers</code> means
      <code>--acc</code> ran before <code>--file</code>. Flags are read
      left to right, so put <code>--file</code> first.</p>
-    <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --voters</code></pre><pre><code>def test_voters():
-  &quot;L6. One tree is poor; thirty average away each other&#x27;s mistakes.&quot;
-  t = data(&quot;~/gits/moot/classify/iris.csv&quot;)
+    <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --voters</code></pre><pre><code><span class="kw">def</span> <span class="fun">test_voters</span>():
+  <span class="str">"L6. One tree is poor; thirty average away each other's mistakes."</span>
+  t = data(<span class="str">"~/gits/moot/classify/iris.csv"</span>)
   at = t.cols.klass
-  for v in [1, 5, 10, 30]:
+  <span class="kw">for</span> v <span class="kw">in</span> [<span class="num">1</span>, <span class="num">5</span>, <span class="num">10</span>, <span class="num">30</span>]:
     the.voters = v
     accs = []
-    for s in range(3):
+    <span class="kw">for</span> s <span class="kw">in</span> range(<span class="num">3</span>):
       random.seed(the.seed + s)
       train, test = trainTest(t.rows, the.testRatio)
       g = classify(t, rows=train)
-      accs += [mean(g(r) == r[at] for r in test)]
-    print(f&quot;voters={v:3}  nn={mean(accs):.3f}&quot;)
-  the.voters = 30
-  print(&quot;1nn gets 0.942 here: the vote passes it by 30 trees&quot;)</code></pre></details>
+      accs += [mean(g(r) == r[at] <span class="kw">for</span> r <span class="kw">in</span> test)]
+    print(f<span class="str">"voters={v:3}  nn={mean(accs):.3f}"</span>)
+  the.voters = <span class="num">30</span>
+  print(<span class="str">"1nn gets 0.942 here: the vote passes it by 30 trees"</span>)</code></pre></details>
   </div>
 </article>
 <article class="lesson" id="L7">
@@ -469,19 +471,19 @@ def welford(num,v):
    explanation and the plan. No model is trained and no search is run:
    the advice is just an arithmetic contrast between two groups of rows
    you already paid to look at.</p>
-  <pre><code>def gains(best, rest, y, xbins):
+  <pre><code><span class="kw">def</span> <span class="fun">gains</span>(best, rest, y, xbins):
   W = {}
-  def vote(us, them):
+  <span class="kw">def</span> <span class="fun">vote</span>(us, them):
     mu = mean(map(y, them))
-    for row in us:
+    <span class="kw">for</span> row <span class="kw">in</span> us:
       w = (mu - y(row)) / len(us)
-      for at in xbins:
-        if row[at] != &quot;?&quot;:
+      <span class="kw">for</span> at <span class="kw">in</span> xbins:
+        <span class="kw">if</span> row[at] != <span class="str">"?"</span>:
           k = (at, bin(xbins[at], row[at]))
-          W[k] = W.get(k, 0) + w
-  vote(best, rest)         # best rows add to the bins they hold
-  vote(rest, best)         # rest rows subtract from theirs
-  return sorted(((s, *k) for k, s in W.items() if s &gt; 0), reverse=True)</code></pre>
+          W[k] = W.get(k, <span class="num">0</span>) + w
+  vote(best, rest)         <span class="com"># best rows add to the bins they hold</span>
+  vote(rest, best)         <span class="com"># rest rows subtract from theirs</span>
+  <span class="kw">return</span> sorted(((s, *k) <span class="kw">for</span> k, s <span class="kw">in</span> W.items() <span class="kw">if</span> s &gt; <span class="num">0</span>), reverse=<span class="kw">True</span>)</code></pre>
   <p class="pillrow">Open in the graph: <button class="pill" data-go="gains">gains</button> <button class="pill" data-go="planner">planner</button></p>
   <div class="try">
     <h4>Try it &middot; 5 minutes</h4>
@@ -495,17 +497,17 @@ def welford(num,v):
      When did the advice stop moving?</p>
     <p class="trap"><b>If it looks wrong</b><br>Scores shrink as the budget grows: they are per-row averages,
      so more rows means a smaller share each. Compare order, not size.</p>
-    <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --budget</code></pre><pre><code>def test_budget():
-  &quot;L7. Cheap budgets find a rule, but not always the same rule.&quot;
+    <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --budget</code></pre><pre><code><span class="kw">def</span> <span class="fun">test_budget</span>():
+  <span class="str">"L7. Cheap budgets find a rule, but not always the same rule."</span>
   t = data()
-  for b in [10, 20, 45, 100]:
+  <span class="kw">for</span> b <span class="kw">in</span> [<span class="num">10</span>, <span class="num">20</span>, <span class="num">45</span>, <span class="num">100</span>]:
     the.budget = b
     random.seed(the.seed)
     train, _ = trainTest(t.rows, the.testRatio)
     rules, _ = planner(t, acquire(t, train))
-    s, at, v = rules[0]
-    print(f&quot;budget={b:4}  top rule: {t.cols.names[at]} = {v}  ({s:.2f})&quot;)
-  the.budget = 45</code></pre></details>
+    s, at, v = rules[<span class="num">0</span>]
+    print(f<span class="str">"budget={b:4}  top rule: {t.cols.names[at]} = {v}  ({s:.2f})"</span>)
+  the.budget = <span class="num">45</span></code></pre></details>
   </div>
 </article>
 </section>

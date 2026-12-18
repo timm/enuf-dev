@@ -28,6 +28,8 @@ code,pre{font-family:var(--mono)}
 pre{background:var(--card);border:1px solid var(--line);border-radius:8px;
  padding:.7em .9em;overflow-x:auto;font-size:12.5px;line-height:1.5;margin:.6em 0}
 pre code{white-space:pre;tab-size:8}
+.kw{color:var(--kw)} .str{color:var(--str)} .num{color:var(--num)}
+.fun{color:var(--fun)} .com{color:var(--com);font-style:italic}
 p code,li code,td code{background:var(--pill);border-radius:4px;padding:0 .3em;
  font-size:.88em}
 a{color:var(--accent)}
@@ -174,7 +176,7 @@ pypy3 -B enuf.py -all          # the same tests, 2.3s</code></pre>
   <div class="card"><div class="step">Step 2 · four lines</div>
    <p><code>disty</code> folds every goal into one distance to the ideal
    corner. Smaller is better.</p>
-   <pre><code>from enuf import *
+   <pre class="py"><code>from enuf import *
 t = data()                        # auto93.csv by default
 rows = sorted(t.rows, key=lambda r: disty(t, r))
 print(&quot;disty&quot;, *t.cols.names, sep=&quot;\t&quot;)

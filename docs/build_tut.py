@@ -14,6 +14,27 @@ MAX_LESSON_WORDS, MIN_LESSON_WORDS = 120, 70
 MAX_PARA_WORDS, MAX_EXCERPT_LINES, MAX_TOTAL_CODE = 45, 14, 90
 MAX_CODE_COLS = 76   # so no example box ever scrolls sideways
 
+PY_KW = ("def class return if elif else for while in not and or is None True "
+         "False import from global try except with as lambda yield pass "
+         "continue break match case")
+TOKENS = re.compile("|".join([
+  r'(?P<str>"""(?:[^\\]|\\.)*?"""|"(?:\\.|[^"\\])*")',
+  r"(?P<com>#.*)",
+  r"(?P<fun>(?<=def )\w+)",
+  r"(?P<kw>(?<![\w.])(?:%s)(?![\w]))" % "|".join(PY_KW.split()),
+  r"(?P<num>(?<![\w.])\d+\.?\d*(?![\w]))"]))
+
+def hl(src):
+  """Escape, then colour, in one pass so a keyword inside a string stays
+  a string. Same groups the live inspector uses."""
+  out, i = "", 0
+  for m in TOKENS.finditer(src):
+    out += html.escape(src[i:m.start()], quote=False)
+    out += (f'<span class="{m.lastgroup}">'
+            f'{html.escape(m.group(), quote=False)}</span>')
+    i = m.end()
+  return out + html.escape(src[i:], quote=False)
+
 def sig(n): return D[n]["sig"]
 def line(n): return D[n]["line"]
 
@@ -231,7 +252,7 @@ def solution(name):
   if k not in A: return ""
   return (f'<details class="sol"><summary>Worked solution</summary>'
           f'<pre><code>python3 -B answers.py --{name}</code></pre>'
-          f'<pre><code>{html.escape(A[k]["src"])}</code></pre></details>')
+          f'<pre><code>{hl(A[k]["src"])}</code></pre></details>')
 
 def pills(ns):
   return " ".join(f'<button class="pill" data-go="{n}">{n}</button>' for n in ns)
@@ -247,7 +268,7 @@ for i, L in enumerate(LESSONS, 1):
 <article class="lesson" id="{L['id']}">
   <header><h3>{i}. {L['title']}</h3><span class="badge">{L['badge']}</span></header>
   <p>{L['prose']}</p>
-  <pre><code>{esc(L['src'])}</code></pre>
+  <pre><code>{hl(L['src'])}</code></pre>
   <p class="pillrow">Open in the graph: {pills(L['nodes'])}</p>
   <div class="try">
     <h4>Try it &middot; 5 minutes</h4>
@@ -285,6 +306,10 @@ page = doc.replace("@@LESSONS@@", "".join(lesson_html)) \
           .replace("@@NEDGES@@", str(J["nedges"])) \
           .replace("@@NLAYERS@@", str(J["nlayers"])) \
           .replace("@@PROMPT@@", esc(PROMPT))
+# static <pre class="py"> blocks in the template get the same treatment
+page = re.sub(r'<pre class="py"><code>(.*?)</code></pre>',
+              lambda m: "<pre><code>" + hl(html.unescape(m.group(1)))
+                        + "</code></pre>", page, flags=re.S)
 open(OUT, "w").write(page)
 
 # ---- verify the budgets --------------------------------------------
