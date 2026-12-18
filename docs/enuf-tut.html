@@ -27,7 +27,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);
 code,pre{font-family:var(--mono)}
 pre{background:var(--card);border:1px solid var(--line);border-radius:8px;
  padding:.7em .9em;overflow-x:auto;font-size:12.5px;line-height:1.5;margin:.6em 0}
-pre code{white-space:pre}
+pre code{white-space:pre;tab-size:8}
 p code,li code,td code{background:var(--pill);border-radius:4px;padding:0 .3em;
  font-size:.88em}
 a{color:var(--accent)}
@@ -175,24 +175,23 @@ pypy3 -B enuf.py -all          # the same tests, 2.3s</code></pre>
    <p><code>disty</code> folds every goal into one distance to the ideal
    corner. Smaller is better.</p>
    <pre><code>from enuf import *
-t = data()                            # auto93.csv by default
+t = data()                        # auto93.csv by default
 rows = sorted(t.rows, key=lambda r: disty(t, r))
-print("disty  row\n-----  " + "-" * 36)
-for r in rows[:3]: print(f"{disty(t,r):.2f}   {r}")
-print(" ...")
-for r in rows[-3:]: print(f"{disty(t,r):.2f}   {r}")</code></pre></div>
+print(&quot;disty&quot;, *t.cols.names, sep=&quot;\t&quot;)
+for r in rows[:3]: print(f&quot;{disty(t,r):.2f}&quot;, *r, sep=&quot;\t&quot;)
+print(&quot; ...&quot;)
+for r in rows[-3:]: print(f&quot;{disty(t,r):.2f}&quot;, *r, sep=&quot;\t&quot;)</code></pre></div>
   <div class="card wide"><div class="step">Step 3 · output</div>
-   <p>Best three, then worst three. The winners are light four-cylinders;
-   the losers are 8-cylinder, 450-cubic-inch, 10-mpg barges.</p>
-   <pre><code>disty  row
------  ------------------------------------
-0.07   [4, 90, 48, 78, 2, 1985, 21.5, 40]
-0.09   [4, 90, 48, 80, 2, 2085, 21.7, 40]
-0.09   [4, 85, 65, 81, 3, 1975, 19.4, 40]
+   <p>Column names come straight from the header, so the table labels
+   itself. Best three, an ellipsis, worst three.</p>
+   <pre><code>disty   Clndrs  Volume  HpX     Model   origin  Lbs-    Acc+    Mpg+
+0.07    4       90      48      78      2       1985    21.5    40
+0.09    4       90      48      80      2       2085    21.7    40
+0.09    4       85      65      81      3       1975    19.4    40
  ...
-0.96   [8, 440, 215, 70, 1, 4312, 8.5, 10]
-0.96   [8, 454, 220, 70, 1, 4354, 9, 10]
-0.96   [8, 455, 225, 73, 1, 4951, 11, 10]</code></pre></div>
+0.96    8       440     215     70      1       4312    8.5     10
+0.96    8       454     220     70      1       4354    9       10
+0.96    8       455     225     73      1       4951    11      10</code></pre></div>
  </div>
 </section>
 
