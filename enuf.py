@@ -189,7 +189,7 @@ def distb(cols):
 
 # -- Index trees ----------------------------------------------------------
 # `indexTree` splits rows on distance to a random pole, at the
-# median, until stop rows remain; `some` builds `the.voters` such
+# median, until stop rows remain; `ensemble` builds `the.voters` such
 # trees, each on half the rows and sqrt(|x|) columns.
 def byRandom(at): return random.random()
 def byWeights(w): return lambda at: random.random() ** (1 / w[at])
@@ -206,7 +206,7 @@ def indexTree(binnedRows, dist, stop, leaf):
   return (pole, cut, indexTree(rows[:i], dist, stop, leaf),
                      indexTree(rows[i:], dist, stop, leaf))
 
-def some(z, binnedRows, stop, leaf, key=byRandom):
+def ensemble(z, binnedRows, stop, leaf, key=byRandom):
   def view():
     dist = distb([(at, z[at]) for at in someCols(z, key)])
     half = random.sample(binnedRows, max(1, len(binnedRows) // 2))
@@ -240,11 +240,11 @@ def regress(tbl, y, rows=None):
   top = max(w.values())
   near = distb([(c, z[c] * sqrt(w[c] / top)) for c in z])
   few = lambda its: random.sample(its, min(16, len(its)))
-  ensemble = some(z, binnedRows, 16, few, byWeights(w))
+  leaves = ensemble(z, binnedRows, 16, few, byWeights(w))
   def guess(row):
     u = bins(row)
     return mean(min(leaf, key=lambda it: near(it[0], u))[1]
-                for leaf in ensemble(u))
+                for leaf in leaves(u))
   return guess
 
 def classify(tbl, y=None, rows=None):
@@ -252,10 +252,10 @@ def classify(tbl, y=None, rows=None):
   z, bins, binnedRows = capAndBin(tbl, y, rows or tbl.rows, the.cap, y)
   share = lambda its: {k: n / len(its)
                        for k, n in Counter(k for _, k in its).items()}
-  ensemble = some(z, binnedRows, 4, share)
+  leaves = ensemble(z, binnedRows, 4, share)
   def guess(row):
     votes = {}
-    for leaf in ensemble(bins(row)):
+    for leaf in leaves(bins(row)):
       for k, v in leaf.items(): votes[k] = votes.get(k, 0) + v
     return max(votes, key=votes.get)
   return guess
@@ -355,7 +355,7 @@ def test_classify():
     one = lambda r: min(train, key=lambda q: distx(t, r, q))[at]
     s = mean(f1(r) == r[at] for r in test)
     n = mean(one(r) == r[at] for r in test)
-    print(f"some {s:.2f}  one {n:.2f}  {f}")
+    print(f"nn30 {s:.2f}  1nn {n:.2f}  {f}")
 
 def test_regress():
   for f in ["misc/auto93", "config/SS-M", "process/pom3a"]:
@@ -367,7 +367,7 @@ def test_regress():
                      / mean(abs(mu - y(r)) for r in test))
     s = err(regress(t, y, train))
     n = err(lambda r: y(min(train, key=lambda q: distx(t, r, q))))
-    print(f"some {s:.2f}  one {n:.2f}  (mean = 1.00)  {f}")
+    print(f"nn30 {s:.2f}  1nn {n:.2f}  (mean = 1.00)  {f}")
     assert s < 1
 
 def test_acquire():

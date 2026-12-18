@@ -126,16 +126,16 @@ LESSONS = [
      labels there are not enough distinct values left to cut.""")),
 
  dict(id="L6", badge="ENSEMBLE · Layer 2", title="Thirty cheap trees beat one good one",
-   nodes=["indexTree","some"], src=excerpt("indexTree", 5),
+   nodes=["indexTree","ensemble"], src=excerpt("indexTree", 5),
    prose="""<code>indexTree</code> picks a random row as a pole, sorts the
    rest by distance to it, and splits at the median — no entropy, no
-   information gain, no tuning. One such tree is weak. <code>some</code>
-   builds thirty, each on half the rows and the square root of the
+   information gain, no tuning. One such tree is weak.
+   <code>ensemble</code> builds thirty, each on half the rows and the square root of the
    columns, then lets their leaves vote. Randomness plus voting buys
    accuracy that a single carefully-grown tree would need far more code
    to reach.""",
    ex=dict(cmd="python3 -B my.py --classify",
-     want="`some` beats `one` (1nn) on most of the three data sets",
+     want="`nn30` beats `1nn` on most of the three data sets",
      task="""Drop <code>--voters</code> from 30 to 1, then 3, then 10.
      Plot accuracy against voters in your head: most of the gain arrives
      by about ten, which is why 30 is a safe default rather than a tuned
@@ -205,7 +205,7 @@ FURTHER = [
   ("xval", "Cross-Validation", "5x2 splits keep training away from the hold-out.", ["trainTest"]),
   ("[2]", "Active Learning", "Label the row that best separates good from bad, not a random one.", ["acquire","moreBestThanRest"]),
   ("[3]", "Contrast Set Mining", "Rules come from what best rows do that rest rows do not.", ["gains"]),
-  ("[4]", "Random Projection Forests", "Random poles, median splits, thirty votes.", ["indexTree","some"]),
+  ("[4]", "Random Projection Forests", "Random poles, median splits, thirty votes.", ["indexTree","ensemble"]),
  ]),
 ]
 
