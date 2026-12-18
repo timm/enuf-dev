@@ -106,6 +106,13 @@ for lab, V in (("sota all", allof), ("sota knee", kneeof)):
         x, y = V[s][a], V[s][b]; d = mean(x) - mean(y); w[1 if abs(d) <= .35*((stdev(x)**2 + stdev(y)**2)/2)**.5 else 0 if d > 0 else 2] += 1
       print(f"| {a} v {b} {w[0]}/{w[1]}/{w[2]}", end=" ")
     print()
+    A4, top, tier = ("enuf", "rdr3", "rde", "rde1"), dict.fromkeys(("enuf", "rdr3", "rde", "rde1"), 0), dict.fromkeys(("enuf", "rdr3", "rde", "rde1"), 0)
+    for s_ in ss:
+      best = max(A4, key=lambda a: mean(V[s_][a])); top[best] += 1
+      for a in A4:
+        x, y = V[s_][a], V[s_][best]
+        tier[a] += mean(y) - mean(x) <= .35 * ((stdev(x)**2 + stdev(y)**2) / 2) ** .5
+    print("    #1:", " ".join(f"{a} {top[a]}" for a in A4), "|  top tier (within .35 sd of best):", " ".join(f"{a} {tier[a]}" for a in A4))
 
 rise = lambda s, a="rdr2": (lambda v: v[-1] - v[0])(list(R[s].curve[a].values()))
 real = {s: rise(s) >= 5 for s in R}; order = sorted(R, key=lambda s: (not real[s], R[s].k, abs(rise(s))))
