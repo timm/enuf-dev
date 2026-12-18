@@ -133,7 +133,10 @@ footer pre{font-size:10.5px;max-height:230px;overflow:auto}
  <pre><code># --depth 1 skips moot's 197MB of git history, not its data
 git clone --depth 1 https://github.com/timm/moot ~/gits/moot
 git clone https://github.com/timm/enuf &amp;&amp; cd enuf
-python3 -B enuf.py -all      # every test: 7.8s here, 2.3s under pypy3</code></pre>
+python3 -B enuf.py -all        # every test, 7.8s
+
+brew install pypy3             # macOS; or: apt install pypy3
+pypy3 -B enuf.py -all          # the same tests, 2.3s</code></pre>
 </header>
 
 <section id="aha">
