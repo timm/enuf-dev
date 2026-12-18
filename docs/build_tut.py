@@ -50,7 +50,8 @@ LESSONS = [
 
  dict(id="L2", ans="welford", badge="STATS · Layer 0", title="Summaries that never store rows",
    nodes=["welford","entropy"], src=excerpt("welford"),
-   prose="""A column is never kept. It is summarized as it streams past.
+   prose="""Columns summarize the data that streamed past them; the rows
+   themselves are never held twice.
    A <code>Num</code> is the plain tuple <code>(n, mu, m2)</code> and
    <code>welford</code> rolls the next value into it in one pass, so mean
    and variance cost no memory and no second look. A <code>Sym</code> is

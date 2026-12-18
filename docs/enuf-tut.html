@@ -241,7 +241,8 @@ for r in rows[-3:]: print(f"{disty(t,r):.2f}   {r}")</code></pre></div>
 </article>
 <article class="lesson" id="L2">
   <header><h3>2. Summaries that never store rows</h3><span class="badge">STATS · Layer 0</span></header>
-  <p>A column is never kept. It is summarized as it streams past.
+  <p>Columns summarize the data that streamed past them; the rows
+   themselves are never held twice.
    A <code>Num</code> is the plain tuple <code>(n, mu, m2)</code> and
    <code>welford</code> rolls the next value into it in one pass, so mean
    and variance cost no memory and no second look. A <code>Sym</code> is
