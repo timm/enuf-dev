@@ -230,7 +230,9 @@ for r in rows[-3:]: print(f&quot;{disty(t,r):.2f}&quot;, *r, sep=&quot;\t&quot;)
     i.cols.all += [Num() if s[0].isupper() else Sym()]
     if s[-1] not in &quot;+-!X&quot;: i.cols.x += [at]
     if s[-1] in &quot;+-&quot;: i.cols.y[at] = s[-1] != &quot;-&quot; # 0,1 for (min,max)imize
-    if s[-1] == &quot;!&quot;: i.cols.klass = at</code></pre>
+    if s[-1] == &quot;!&quot;: i.cols.klass = at
+  for row in src: add(i, row)
+  return i</code></pre>
   <p class="pillrow">Open in the graph: <button class="pill" data-go="Tbl">Tbl</button></p>
   <div class="try">
     <h4>Try it &middot; 5 minutes</h4>
@@ -471,7 +473,12 @@ def welford(num,v):
     for row in us:
       w = (mu - y(row)) / len(us)
       for at in xbins:
-        if row[at] != &quot;?&quot;:</code></pre>
+        if row[at] != &quot;?&quot;:
+          k = (at, bin(xbins[at], row[at]))
+          W[k] = W.get(k, 0) + w
+  vote(best, rest)         # best rows add to the bins they hold
+  vote(rest, best)         # rest rows subtract from theirs
+  return sorted(((s, *k) for k, s in W.items() if s &gt; 0), reverse=True)</code></pre>
   <p class="pillrow">Open in the graph: <button class="pill" data-go="gains">gains</button> <button class="pill" data-go="planner">planner</button></p>
   <div class="try">
     <h4>Try it &middot; 5 minutes</h4>

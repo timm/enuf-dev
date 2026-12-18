@@ -22,8 +22,11 @@ leaves them with homework they can run.
    cannot prove these numbers is not finished.
    - Each lesson: 70-120 words of prose. Not "about"; count them.
    - Any other paragraph: 45 words maximum.
-   - Any code excerpt: 8 lines maximum. Needs more? Link to the
-     inspector instead of pasting it.
+   - Any code excerpt: 14 lines maximum, and it MUST still parse.
+     Cutting a def at a fixed line count lands mid-block and ships a
+     `for ...:` with no body; a reader cannot tell your truncation
+     from broken code. Show the whole definition or pick a smaller
+     one. Longer than that? Link to the inspector instead.
    - Whole page, all examples added up: 90 lines of code maximum.
    - Every example line: 76 columns maximum, and every box holding one
      must be wide enough to show 76 columns WITHOUT horizontal

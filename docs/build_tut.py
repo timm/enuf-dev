@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 "Build docs/enuf-tut.html from enuf.py's AST. Self-contained, no deps."
-import json, re, sys, html
+import ast, json, re, sys, html, textwrap
 
 J = json.load(open(sys.argv[1]))
 D = J["defs"]
@@ -11,7 +11,7 @@ A = json.load(open(sys.argv[5]))["defs"] if len(sys.argv) > 5 else {}
 
 # ---- budgets, checked at the end -----------------------------------
 MAX_LESSON_WORDS, MIN_LESSON_WORDS = 120, 70
-MAX_PARA_WORDS, MAX_EXCERPT_LINES, MAX_TOTAL_CODE = 45, 8, 90
+MAX_PARA_WORDS, MAX_EXCERPT_LINES, MAX_TOTAL_CODE = 45, 14, 90
 MAX_CODE_COLS = 76   # so no example box ever scrolls sideways
 
 def sig(n): return D[n]["sig"]
@@ -24,17 +24,23 @@ def excerpts(*names):
   return out
 
 def excerpt(name, keep=None):
-  "First `keep` lines of a def's real source, from the AST."
+  """First `keep` lines of a def's real source. Must still parse: a cut
+  that lands mid-block ships a `for ...:` with no body, which teaches
+  the reader that the code is broken."""
   s = D[name]["src"].split("\n")
   s = s[:keep] if keep else s
+  out = "\n".join(s)
   assert len(s) <= MAX_EXCERPT_LINES, f"{name}: {len(s)} lines"
-  return "\n".join(s)
+  try: ast.parse(textwrap.dedent(out))
+  except SyntaxError as e:
+    raise AssertionError(f"{name} cut to {keep} lines does not parse: {e.msg}")
+  return out
 
 # ---- the seven lessons ---------------------------------------------
 # Each: title, badge, prose (<=120 words), code excerpt, pills, exercise
 LESSONS = [
  dict(id="L1", ans="goals", badge="DATA · Layer 0", title="The header is the schema",
-   nodes=["Tbl"], src=excerpt("Tbl", 8),
+   nodes=["Tbl"], src=excerpt("Tbl"),
    prose="""Nothing configures <code>enuf</code>. The csv header does it.
    <code>Tbl</code> reads each name and decides everything from its
    spelling: an uppercase first letter means a number, so the column gets
@@ -148,7 +154,7 @@ LESSONS = [
      <code>--acc</code> ran before <code>--file</code>. Order matters.""")),
 
  dict(id="L7", ans="budget", badge="PLAN · Layer 4", title="Contrast, then act",
-   nodes=["gains","planner"], src=excerpt("gains", 8),
+   nodes=["gains","planner"], src=excerpt("gains"),
    prose="""Sort the labels by <code>disty</code>, call the best
    <code>sqrt(n)</code> of them <em>best</em> and the remainder
    <em>rest</em>. Each row votes for the bins it holds, by how far it
