@@ -86,6 +86,10 @@ LESSONS = [
    see. Skip that, and your means and bin edges quietly carry knowledge
    of the hold-out.""",
    ex=dict(cmd="python3 -B my.py --mine",
+     hard="""There is no flag for this one: you have to rebuild
+     the planner's scoring loop against a different table. Open the
+     worked solution if you stall — seeing the leak is the point, not
+     writing it.""",
      want="five rules, strongest first",
      task="""In your copy, change <code>planner(t, ...)</code> so the
      planner builds from the whole table instead of the labels. The top
@@ -242,6 +246,7 @@ for i, L in enumerate(LESSONS, 1):
   <p class="pillrow">Open in the graph: {pills(L['nodes'])}</p>
   <div class="try">
     <h4>Try it &middot; 5 minutes</h4>
+    {f'<p class="hard"><b>Warning: not easy.</b> {e["hard"]}</p>' if e.get("hard") else ""}
     <pre><code>{esc(e['cmd'])}</code></pre>
     <p><b>You should see:</b> {e['want']}</p>
     <p><b>Now change it:</b> {e['task']}</p>

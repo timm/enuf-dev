@@ -97,6 +97,10 @@ h4{font-size:.95rem;margin:0 0 .4em}
  text-transform:uppercase}
 .try p{margin:.35em 0;font-size:14.5px}
 .trap{color:var(--warm)}
+.hard{background:color-mix(in srgb,var(--warm) 12%,transparent);
+ border-left:3px solid var(--warm);border-radius:0 5px 5px 0;
+ padding:.45em .7em;margin:.4em 0 .6em}
+.hard b{color:var(--warm)}
 .sol{margin:.5em 0 0}
 .sol summary{cursor:pointer;font:700 11px var(--mono);letter-spacing:.06em;
  color:var(--soft);text-transform:uppercase}
@@ -218,6 +222,7 @@ for r in rows[-3:]: print(f"{disty(t,r):.2f}   {r}")</code></pre></div>
   <p class="pillrow">Open in the graph: <button class="pill" data-go="Tbl">Tbl</button></p>
   <div class="try">
     <h4>Try it &middot; 5 minutes</h4>
+    
     <pre><code>python3 -B my.py --rows</code></pre>
     <p><b>You should see:</b> 398 rows, 4 x columns, 3 goals</p>
     <p><b>Now change it:</b> Copy <code>auto93.csv</code> to <code>mine.csv</code> and rename
@@ -258,6 +263,7 @@ def welford(num,v):
   <p class="pillrow">Open in the graph: <button class="pill" data-go="Num">Num</button> <button class="pill" data-go="Sym">Sym</button> <button class="pill" data-go="welford">welford</button> <button class="pill" data-go="entropy">entropy</button></p>
   <div class="try">
     <h4>Try it &middot; 5 minutes</h4>
+    
     <pre><code>python3 -B my.py --tbl</code></pre>
     <p><b>You should see:</b> mid() prints one summary per column; the assertions pass</p>
     <p><b>Now change it:</b> In <code>my.py</code>, write
@@ -289,6 +295,10 @@ def welford(num,v):
   <p class="pillrow">Open in the graph: <button class="pill" data-go="clone">clone</button> <button class="pill" data-go="trainTest">trainTest</button></p>
   <div class="try">
     <h4>Try it &middot; 5 minutes</h4>
+    <p class="hard"><b>Warning: not easy.</b> There is no flag for this one: you have to rebuild
+     the planner's scoring loop against a different table. Open the
+     worked solution if you stall — seeing the leak is the point, not
+     writing it.</p>
     <pre><code>python3 -B my.py --mine</code></pre>
     <p><b>You should see:</b> five rules, strongest first</p>
     <p><b>Now change it:</b> In your copy, change <code>planner(t, ...)</code> so the
@@ -330,6 +340,7 @@ def welford(num,v):
   <p class="pillrow">Open in the graph: <button class="pill" data-go="disty">disty</button> <button class="pill" data-go="norm">norm</button> <button class="pill" data-go="minkowski">minkowski</button></p>
   <div class="try">
     <h4>Try it &middot; 5 minutes</h4>
+    
     <pre><code>python3 -B my.py --dist</code></pre>
     <p><b>You should see:</b> distx(r,r) is 0; all distances fall in 0..1</p>
     <p><b>Now change it:</b> Set <code>the.p</code> to 1 (Manhattan) and rerun, then 4.
@@ -367,6 +378,7 @@ def welford(num,v):
   <p class="pillrow">Open in the graph: <button class="pill" data-go="borders">borders</button> <button class="pill" data-go="bin">bin</button></p>
   <div class="try">
     <h4>Try it &middot; 5 minutes</h4>
+    
     <pre><code>python3 -B my.py --bins 2 --mine</code></pre>
     <p><b>You should see:</b> fewer, blunter rules than the default 5 bins</p>
     <p><b>Now change it:</b> Walk <code>--bins</code> through 2, 5, 10, 20. Few bins give
@@ -405,6 +417,7 @@ def welford(num,v):
   <p class="pillrow">Open in the graph: <button class="pill" data-go="indexTree">indexTree</button> <button class="pill" data-go="ensemble">ensemble</button></p>
   <div class="try">
     <h4>Try it &middot; 5 minutes</h4>
+    
     <pre><code>python3 -B my.py --classify</code></pre>
     <p><b>You should see:</b> `nn30` beats `1nn` on most of the three data sets</p>
     <p><b>Now change it:</b> Drop <code>--voters</code> from 30 to 1, then 3, then 10.
@@ -451,6 +464,7 @@ def welford(num,v):
   <p class="pillrow">Open in the graph: <button class="pill" data-go="gains">gains</button> <button class="pill" data-go="planner">planner</button></p>
   <div class="try">
     <h4>Try it &middot; 5 minutes</h4>
+    
     <pre><code>python3 -B my.py --budget 10 --mine</code></pre>
     <p><b>You should see:</b> rules still sensible, but scores much smaller</p>
     <p><b>Now change it:</b> Compare <code>--budget</code> 10, 20, 45, 100. Ten labels
