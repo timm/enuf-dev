@@ -291,6 +291,13 @@ print(f"  lessons            : {len(LESSONS)}, each "
       f"{MIN_LESSON_WORDS}-{MAX_LESSON_WORDS} words  OK")
 assert codelines <= MAX_TOTAL_CODE, f"too much code: {codelines}"
 assert longest <= MAX_PARA_WORDS, f"paragraph too long: {longest}"
+# every "Try it" box must carry its own answer flag
+tries = re.findall(r'<div class="try">(.*?)</div>', page, re.S)
+assert len(tries) == len(LESSONS), f"{len(tries)} try-boxes, {len(LESSONS)} lessons"
+for L, box in zip(LESSONS, tries):
+  assert f"--{L['ans']}" in box, f"{L['id']}: answer --{L['ans']} not in its Try it box"
+print(f"  answer keys        : {len(tries)}/{len(LESSONS)} inside their Try it boxes")
+
 cols = [(len(l), l) for p in pres
         for l in html.unescape(re.sub("<[^>]+>", "", p)).strip().split("\n")]
 widest = max(cols)
