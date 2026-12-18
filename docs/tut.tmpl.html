@@ -151,14 +151,24 @@ python3 -B enuf.py -all      # every test: 7.8s here, 2.3s under pypy3</code></p
    <p><code>disty</code> folds every goal into one distance to the ideal
    corner. Smaller is better.</p>
    <pre><code>from enuf import *
-t = data("~/gits/moot/optimize/misc/auto93.csv")
-for r in sorted(t.rows, key=lambda r: disty(t, r))[:3]:
-  print(round(disty(t, r), 2), r)</code></pre></div>
+t = data()                            # auto93.csv by default
+rows = sorted(t.rows, key=lambda r: disty(t, r))
+print("disty  row\n-----  " + "-" * 36)
+for r in rows[:3]: print(f"{disty(t,r):.2f}   {r}")
+print(" ...")
+for r in rows[-3:]: print(f"{disty(t,r):.2f}   {r}")</code></pre></div>
   <div class="card wide"><div class="step">Step 3 · output</div>
-   <p>The top rows are the compromises: light, brisk and frugal at once.</p>
-   <pre><code>0.21  [4, 90, 48, 80, 2, 2085, 21.7, 44.3]
-0.22  [4, 91, 67, 80, 3, 1850, 13.8, 44.6]
-0.24  [4, 86, 65, 80, 3, 2110, 17.9, 46.6]</code></pre></div>
+   <p>Best three, then worst three. The winners are light four-cylinders;
+   the losers are 8-cylinder, 450-cubic-inch, 10-mpg barges.</p>
+   <pre><code>disty  row
+-----  ------------------------------------
+0.07   [4, 90, 48, 78, 2, 1985, 21.5, 40]
+0.09   [4, 90, 48, 80, 2, 2085, 21.7, 40]
+0.09   [4, 85, 65, 81, 3, 1975, 19.4, 40]
+ ...
+0.96   [8, 440, 215, 70, 1, 4312, 8.5, 10]
+0.96   [8, 454, 220, 70, 1, 4354, 9, 10]
+0.96   [8, 455, 225, 73, 1, 4951, 11, 10]</code></pre></div>
  </div>
 </section>
 
