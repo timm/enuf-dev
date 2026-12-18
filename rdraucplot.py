@@ -10,7 +10,7 @@ from matplotlib.lines import Line2D
 R0 = pickle.load(open("runs/rdrauc.pkl", "rb")); R = {s: r for s, r in R0.items() if r}
 print("sets", len(R), "skipped (one class in every test half):", [s for s in R0 if not R0[s]])
 INK, DIM, GRID = "#191919", "#666666", "#e4e4e2"
-INKS = dict(enuf=("#f47230", "o"), rdr=("#a3277a", "D"), rdr2=("#257de0", "s"), rdr1=("#00b894", "^"), rdr3=("#c2255c", "D"), rdr0=("#00b894", "^"), rde=("#257de0", "s"))
+INKS = dict(enuf=("#f47230", "o"), rdr=("#a3277a", "D"), rdr2=("#257de0", "s"), rdr1=("#00b894", "^"), rdr3=("#c2255c", "D"), rdr0=("#00b894", "^"), rde=("#257de0", "s"), rde1=("#00b894", "^"))
 plt.rcParams.update({"font.size": 10, "text.color": INK, "axes.edgecolor": DIM, "xtick.color": DIM, "ytick.color": DIM})
 GROUPS = {"2 non-SE": lambda r: r.nk == 2 and not r.se, "2 SE": lambda r: r.se, "3-6": lambda r: 2 < r.nk < 7, "7+": lambda r: r.nk > 6}
 def short(s, n=19):
@@ -88,6 +88,24 @@ for lab, V in (("rde all", allof), ("rde knee", kneeof)):
     print()
 print("asked", {a: round(mean(mean(x[4] for x in RE[s][a]) for s in R), 1) for a in ("RDR3", "RDE")}, "size median knee/all", {a: [round(median(mean(x[j] for x in RE[s][a]) for s in R), 1) for j in (1, 3)] for a in ("RDR3", "RDE")})
 print("rde worst v rdr3, all:", sorted((round(mean(allof[s]["rde"]) - mean(allof[s]["rdr3"]), 1), s) for s in R)[:5], "knee:", sorted((round(mean(kneeof[s]["rde"]) - mean(kneeof[s]["rdr3"]), 1), s) for s in R)[:5])
+
+# today's best of each kind: enuf, rdr3 (tree), rde (no tree), rde1 (rde on enuf)
+R1 = pickle.load(open("runs/rde1.pkl", "rb"))
+for s in R: kneeof[s]["rde1"], allof[s]["rde1"] = [x[0] for x in R1[s]["RDE1"]], [x[2] for x in R1[s]["RDE1"]]
+big("sota-all.png", allof, dict(enuf="enuf (all labels)", rdr3="rdr3 (tree)", rde="rde (no tree)", rde1="rde1 (rde on enuf)"),
+    f"AUC with all the training rows, {len(R)} data sets: enuf v rdr3 v rde v rde1", "Mean of 5x2 cross-validation, classes weighted by frequency. Bands: ±1 sd. Sorted by enuf's AUC. rdr3, rde, rde1 ask for under half the labels. (Number of classes.)", False)
+big("sota-knee.png", kneeof, dict(enuf="enuf (random rows)", rdr3="rdr3 (tree)", rde="rde (no tree)", rde1="rde1 (rde on enuf)"),
+    f"AUC with the same few labels each, {len(R)} data sets: enuf v rdr3 v rde v rde1", "Mean of 5x2 cross-validation. Bands: ±1 sd. @k after a name: labels used by every learner, set by the knee of rdr2's AUC curve (after the means: the median k).", True)
+for lab, V in (("sota all", allof), ("sota knee", kneeof)):
+  print("\n##", lab)
+  for g, f in {"ALL": lambda r: 1, **GROUPS}.items():
+    ss = [s for s in R if f(R[s])]; print(f"{g} ({len(ss)})", " ".join(f"{a} {mean(mean(V[s][a]) for s in ss):.1f}" for a in ("enuf", "rdr3", "rde", "rde1")), end=" ")
+    for a, b in (("rde1", "enuf"), ("rde", "enuf"), ("rdr3", "enuf"), ("rde1", "rde")):
+      w = [0, 0, 0]
+      for s in ss:
+        x, y = V[s][a], V[s][b]; d = mean(x) - mean(y); w[1 if abs(d) <= .35*((stdev(x)**2 + stdev(y)**2)/2)**.5 else 0 if d > 0 else 2] += 1
+      print(f"| {a} v {b} {w[0]}/{w[1]}/{w[2]}", end=" ")
+    print()
 
 rise = lambda s, a="rdr2": (lambda v: v[-1] - v[0])(list(R[s].curve[a].values()))
 real = {s: rise(s) >= 5 for s in R}; order = sorted(R, key=lambda s: (not real[s], R[s].k, abs(rise(s))))

@@ -3,9 +3,7 @@
 # rdr0 : the simplest ripple-down rules. Stores no rows, only summaries.
 # (c) 2027 Tim Menzies <timm@ieee.org>, MIT license
 # usage: python3 -B rdr0.py file.csv ...     (classify sets; klass = "!")
-import sys, random, pathlib
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent
-                       / "enuf"))
+import sys, random
 from enuf import o, the, data, add, mid, norm, mean, trainTest
 
 BINS = 8

@@ -1,6 +1,6 @@
 #!/usr/bin/env -S python3 -B
 """rdetest: check rdr3.py's rungs v the old files; try rde.py on 10 SE sets.
-usage: python3 -B rdetest.py rungs | rde | all      (same 5x2 splits as rdrauc.py)"""
+usage: python3 -B rdetest.py rungs | rde | all | rde1      (same 5x2 splits as rdrauc.py)"""
 import sys, random, pickle
 from multiprocessing import Pool
 from statistics import mean, stdev
@@ -23,12 +23,14 @@ def one(job):
       if len({r[at] for r in te[:TEST]}) < 2: continue
       for A in arms:
         m, kn, was = A(t.cols.names), None, 0
+        if not hasattr(m, "at"): m.at = m.cols.klass         # RDE1 keeps it in its cols
+        asked = lambda: m.asked() if callable(m.asked) else m.asked
         for r in tr:
           m.add(r)
-          if len(arms) == 3 and m.asked == O[s].k != was: kn = auc(m, te), len(m.leaves())
-          was = m.asked
+          if asked() == O[s].k != was: kn = auc(m, te), len(m.leaves())
+          was = asked()
         e = auc(m, te), len(m.leaves())
-        out[A.__name__] += [(*(kn or e), *e, 100*m.asked/len(tr))]
+        out[A.__name__] += [(*(kn or e), *e, 100*asked()/len(tr))]
   return s, out
 def wtl(a, b):
   d = mean(a) - mean(b); z = .35 * ((stdev(a)**2 + stdev(b)**2)/2)**.5
@@ -42,6 +44,11 @@ if __name__ == "__main__":
       off = {s: max(abs(a[2]-b) for a, b in zip(R[s][A.__name__], old[s])) for s in R}
       print(A.__name__, "same as old file on", sum(x < 1e-6 for x in off.values()), "of", len(R), "worst", sorted(((round(x, 3), s) for s, x in off.items()), reverse=True)[:3],
             "mean auc", round(mean(mean(a[2] for a in R[s][A.__name__]) for s in R), 1))
+  elif sys.argv[1] == "rde1":                 # -> runs/rde1.pkl, for rdraucplot.py
+    from rde1 import RDE1
+    with Pool(8) as p: R = dict(p.imap_unordered(one, [(s, (RDE1,)) for s in sorted(O, key=lambda s: -cells(s))], chunksize=1))
+    with open("runs/rde1.pkl", "wb") as f: pickle.dump(R, f)
+    print("DONE")
   elif sys.argv[1] == "all":                  # -> runs/rde.pkl, for rdraucplot.py
     arms = (RDR0, RDR3, RDE)
     with Pool(8) as p: R = dict(p.imap_unordered(one, [(s, arms) for s in sorted(O, key=lambda s: -cells(s))], chunksize=1))

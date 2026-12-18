@@ -3,10 +3,9 @@
 # rdr : ripple-down rules, grown one oracle peek at a time, over enuf
 # (c) 2027 Tim Menzies <timm@ieee.org>, MIT license
 # usage: python3 -B rdr.py file.csv ...      (classify sets; klass = "!")
-import sys, random, pathlib
+import sys, random
 from bisect import bisect_left, insort
 from collections import Counter
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "enuf"))
 from enuf import o, the, data, mean, shuffle, binned, MISSING
 
 TESTS, TRAIN, REPEATS = 3, 500, 20
