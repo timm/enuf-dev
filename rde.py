@@ -53,11 +53,17 @@ def spread(c):  # sum of squared distances from the middle (syms: as 0/1 cols)
 # a prototype. Only ask for labels on odd rows. Guess: all prototypes vote.
 class RDE:
   def __init__(i, names):
-    i.at = next(at for at, s in enumerate(names) if s[-1] == "!")
-    i.cols = {at: (0, 0, 0) if s[0].isupper() else {}
-              for at, s in enumerate(names) if s[-1] not in "+-!X"}
-    i.all, i.klasses, i.w = empty(i.cols), {}, {}
-    i.protos, i.ks, i.asked = [], {}, 0
+    i.cols = {}                           # x columns: at -> raw summary
+    for at, s in enumerate(names):
+      if s[-1] == "!": i.at = at          # the klass column
+      elif s[-1] not in "+-X":            # skip goals, and X = ignore
+        i.cols[at] = (0, 0, 0) if s[0].isupper() else {}   # Upper = number
+    i.all     = empty(i.cols)   # bin counts over all labelled rows
+    i.klasses = {}              # bin counts per klass
+    i.w       = {}              # column weights: how well each splits klasses
+    i.ks      = {}              # klass counts over labelled rows
+    i.protos  = []              # the prototypes
+    i.asked   = 0               # how many labels we asked for
 
   def add(i, row):
     i.cols = {at: add(c, row[at]) for at, c in i.cols.items()}
@@ -70,7 +76,8 @@ class RDE:
     return v if v in sorted(c, key=c.get, reverse=True)[:the.bins-1] else "other"
 
   def odd(i, u):     # further than this prototype's usual row? (or new)
-    p = i.near(u); d, old = i.dist(p, u), p.seen
+    p = i.near(u)
+    d, old = i.dist(p, u), p.seen
     p.seen = add(old, d)
     return old[0] < 2 or d > mid(old)
 
