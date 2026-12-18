@@ -1,10 +1,10 @@
 #!/usr/bin/env -S python3 -B
 # vim: set et ts=2 sw=2 sts=2 cc=75 :
 # answers.py : worked solutions to the exercises in docs/enuf-tut.html.
-# Try the lesson first. Then: python3 -B answers.py --ans3
+# Try the lesson first. Then: python3 -B answers.py --leak
 from enuf import *
 
-def test_ans1():
+def test_goals():
   "L1. A goal's direction lives in one character of its name."
   t = data()
   names = t.cols.names[:]                 # flip Mpg+ to Mpg-
@@ -14,14 +14,14 @@ def test_ans1():
     best = min(tbl.rows, key=lambda r: disty(tbl, r))
     print(f"{lab:16} best row has mpg = {best[-1]}")
 
-def test_ans2():
+def test_welford():
   "L2. Welford is exact, and one outlier swamps a spread."
   for xs in [[1,2,3,4,5], [1,2,3,4,500]]:
     num = adds(xs)
     print(f"{str(xs):18} mid={mid(num):7.2f}  div={div(num):7.2f}")
   print("norm clamps at 3 sd, so the 500 cannot drag every distance")
 
-def test_ans3():
+def test_leak():
   "L3. The leak: summaries built from rows you did not pay for."
   t = data()
   lab = acquire(t, trainTest(t.rows, the.testRatio)[0])
@@ -37,7 +37,7 @@ def test_ans3():
   print("from whole table:", leaky)
   print("rules in common :", len(set(honest) & set(leaky)), "of 4")
 
-def test_ans4():
+def test_mink():
   "L4. p trades 'balanced' against 'no goal left behind'."
   t = data()
   for p in [1, 2, 4]:
@@ -46,7 +46,7 @@ def test_ans4():
     print(f"p={p}  best={best}  disty={disty(t, best):.3f}")
   the.p = 2
 
-def test_ans5():
+def test_bins():
   "L5. Too few bins cannot advise; too many advise from one row."
   t = data()
   train, _ = trainTest(t.rows, the.testRatio)
@@ -59,8 +59,8 @@ def test_ans5():
           f"{t.cols.names[at]} = {v} ({s:.2f})")
   the.bins = 5
 
-def test_ans6():
-  "L6. Most of the ensemble's gain arrives by about ten voters."
+def test_voters():
+  "L6. More voters keep helping; 30 is not yet the plateau."
   t = data("~/gits/moot/classify/diabetes.csv")
   at = t.cols.klass
   for v in [1, 3, 10, 30]:
@@ -74,8 +74,8 @@ def test_ans6():
     print(f"voters={v:3}  accuracy={mean(accs):.3f}")
   the.voters = 30
 
-def test_ans7():
-  "L7. The top rule is usually found long before the budget runs out."
+def test_budget():
+  "L7. Cheap budgets find a rule, but not always the same rule."
   t = data()
   for b in [10, 20, 45, 100]:
     the.budget = b

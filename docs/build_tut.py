@@ -27,7 +27,7 @@ def excerpt(name, keep=None):
 # ---- the seven lessons ---------------------------------------------
 # Each: title, badge, prose (<=120 words), code excerpt, pills, exercise
 LESSONS = [
- dict(id="L1", badge="DATA · Layer 0", title="The header is the schema",
+ dict(id="L1", ans="goals", badge="DATA · Layer 0", title="The header is the schema",
    nodes=["Tbl"], src=excerpt("Tbl", 8),
    prose="""Nothing configures <code>enuf</code>. The csv header does it.
    <code>Tbl</code> reads each name and decides everything from its
@@ -48,7 +48,7 @@ LESSONS = [
      changes too: lowercase made it a <code>Sym</code>, so the goal is now
      scored over symbols, not numbers.""")),
 
- dict(id="L2", badge="STATS · Layer 0", title="Summaries that never store rows",
+ dict(id="L2", ans="welford", badge="STATS · Layer 0", title="Summaries that never store rows",
    nodes=["welford","entropy"], src=excerpt("welford"),
    prose="""A column is never kept. It is summarized as it streams past.
    A <code>Num</code> is the plain tuple <code>(n, mu, m2)</code> and
@@ -68,7 +68,7 @@ LESSONS = [
      <code>len(xs)</code>. Empty columns are a caller's problem, not
      <code>Num</code>'s.""")),
 
- dict(id="L3", badge="TABLES · Layer 3", title="Clone is how you avoid leaking",
+ dict(id="L3", ans="leak", badge="TABLES · Layer 3", title="Clone is how you avoid leaking",
    nodes=["clone","trainTest"], src=excerpt("clone"),
    prose="""<code>clone</code> is one line and it carries the whole
    experimental method. It builds a fresh table from the same header and
@@ -87,7 +87,7 @@ LESSONS = [
      That is exactly what makes leakage dangerous: the cheat looks like
      an improvement.""")),
 
- dict(id="L4", badge="GEOMETRY · Layer 3", title="Many goals, one number",
+ dict(id="L4", ans="mink", badge="GEOMETRY · Layer 3", title="Many goals, one number",
    nodes=["disty","norm","minkowski"], src=excerpt("disty"),
    prose="""Goals disagree: light cars accelerate well but carry less.
    <code>disty</code> refuses to weight them by hand. It normalizes each
@@ -106,7 +106,7 @@ LESSONS = [
      time, so setting <code>--p 1</code> changes distances already used
      to pick the labels. Change it before you acquire, not after.""")),
 
- dict(id="L5", badge="BINS · Layer 1", title="Round the world into bins",
+ dict(id="L5", ans="bins", badge="BINS · Layer 1", title="Round the world into bins",
    nodes=["borders","bin"], src=excerpt("borders"),
    prose="""<code>borders</code> samples the sorted values at quantile
    positions, then <code>dict.fromkeys</code> drops repeats, so a column
@@ -125,7 +125,7 @@ LESSONS = [
      trap="""Past about 16 bins most columns stop changing at all: with 45
      labels there are not enough distinct values left to cut.""")),
 
- dict(id="L6", badge="ENSEMBLE · Layer 2", title="Thirty cheap trees beat one good one",
+ dict(id="L6", ans="voters", badge="ENSEMBLE · Layer 2", title="Thirty cheap trees beat one good one",
    nodes=["indexTree","ensemble"], src=excerpt("indexTree", 5),
    prose="""<code>indexTree</code> picks a random row as a pole, sorts the
    rest by distance to it, and splits at the median — no entropy, no
@@ -137,14 +137,13 @@ LESSONS = [
    ex=dict(cmd="python3 -B my.py --classify",
      want="`nn30` beats `1nn` on most of the three data sets",
      task="""Drop <code>--voters</code> from 30 to 1, then 3, then 10.
-     Plot accuracy against voters in your head: most of the gain arrives
-     by about ten, which is why 30 is a safe default rather than a tuned
-     one.""",
+     On diabetes the accuracy climbs all the way (0.66, 0.65, 0.72,
+     0.74), so 30 is not a plateau: find the data set where it is.""",
      trap="""With <code>--voters 1</code> results swing wildly between
      seeds. Try <code>--seed</code> 1, 2, 3 and watch a single tree make
      and lose its case.""")),
 
- dict(id="L7", badge="PLAN · Layer 4", title="Contrast, then act",
+ dict(id="L7", ans="budget", badge="PLAN · Layer 4", title="Contrast, then act",
    nodes=["gains","planner"], src=excerpt("gains", 8),
    prose="""Sort the labels by <code>disty</code>, call the best
    <code>sqrt(n)</code> of them <em>best</em> and the remainder
@@ -157,10 +156,9 @@ LESSONS = [
    you already paid to look at.""",
    ex=dict(cmd="python3 -B my.py --budget 10 --mine",
      want="rules still sensible, but scores much smaller",
-     task="""Compare <code>--budget</code> 10, 20, 45, 100. The top rule
-     usually appears by 20 labels. Everything after that is buying
-     confidence, not discovery — which is the paper's whole argument,
-     reproduced in a minute.""",
+     task="""Compare <code>--budget</code> 10, 20, 45, 100. Ten labels
+     already name a rule — but not the same one 45 finds. Decide for
+     yourself where the advice stops moving.""",
      trap="""Delete the <code>/ len(us)</code> in <code>vote</code> and
      almost every bin goes negative: the 39 rest rows out-vote the 6 best
      ones, and you keep 3 rules instead of 12.""")),
@@ -210,14 +208,13 @@ FURTHER = [
 ]
 
 # ---- html ----------------------------------------------------------
-def solution(i):
+def solution(name):
   "The worked answer, collapsed, sliced straight out of answers.py."
-  k = f"test_ans{i}"
+  k = f"test_{name}"
   if k not in A: return ""
-  d = A[k]
   return (f'<details class="sol"><summary>Worked solution</summary>'
-          f'<pre><code>python3 -B answers.py --ans{i}</code></pre>'
-          f'<pre><code>{html.escape(d["src"])}</code></pre></details>')
+          f'<pre><code>python3 -B answers.py --{name}</code></pre>'
+          f'<pre><code>{html.escape(A[k]["src"])}</code></pre></details>')
 
 def pills(ns):
   return " ".join(f'<button class="pill" data-go="{n}">{n}</button>' for n in ns)
@@ -241,7 +238,7 @@ for i, L in enumerate(LESSONS, 1):
     <p><b>You should see:</b> {e['want']}</p>
     <p><b>Now change it:</b> {e['task']}</p>
     <p class="trap"><b>If it looks wrong:</b> {e['trap']}</p>
-    {solution(i)}
+    {solution(L['ans'])}
   </div>
 </article>""")
 
