@@ -284,7 +284,7 @@ def acquire(tbl, rows=None, score=moreBestThanRest):
 
 # -- Planner --------------------------------------------------------------
 # `planner` returns a function that changes `k` fields in a row.
-# Data is divided into sqrt(n) `best` and the remaining `rest`.
+# The Data is divided into sqrt(n) `best` and the remaining `rest`.
 # The bins of a row in a group gain points, normalized by group size,
 # incremented by the delta (mean y of other group) - y(row). For rows
 # in best, this adds gains; for rows in rest, it subtracts.

@@ -73,8 +73,9 @@ def banner(line, lang):
   if lang == "yue":  return line.startswith("----")
   if lang == "lua":  return re.match(r"-- \S.*-{5,}$", line) is not None
   if lang == "fun":  return re.match(r"-- \S.*-{5,}$", line) is not None
-  return (re.match(r"# *-- \S.*-{5,}$", line) is not None
-          or (line.startswith("# ") and line[2:3].isupper()))
+  # Only the explicit form. "# Any capitalised sentence" used to count
+  # too, which turned ordinary prose comments into giant headings.
+  return re.match(r"# *-- \S.*-{5,}$", line) is not None
 
 def title(line):
   "A banner's words, with its comment marker and trailing dashes gone."
