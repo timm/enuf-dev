@@ -91,8 +91,8 @@ LESSONS = [
      see="rules in common : 2 of 4",
      then="""Read the two lists above that line. Both were scored from the
      same 45 labels; only the <em>summaries</em> came from elsewhere.""",
-     think="""Half the advice changed and nothing crashed. If you had only
-     ever seen the second list, how would you know?""",
+     think="""Two of the four rules are the same in both lists. Which two?
+     Those are the ones that did not depend on the extra rows.""",
      trap="""Nothing looks broken, and scores often look <em>better</em>.
      That is what makes leakage expensive to find.""")),
 
@@ -109,8 +109,9 @@ LESSONS = [
      see="all distances fall between 0 and 1",
      then="""Change the exponent:<br><code>python3 -B my.py --p 1
      --dist</code>, then <code>--p 4</code>.""",
-     think="""At <code>p=1</code> a row trades one bad goal for two good
-     ones. At <code>p=4</code> it cannot. Which would you defend?""",
+     think="""The best row barely moves, but its score does: 0.061 at
+     p=1, 0.075 at p=2, 0.093 at p=4. Bigger p punishes the one worst
+     goal harder. Which car would you rather buy?""",
      trap="""<code>--p</code> must come before <code>--dist</code>. Flags
      run left to right, so a flag after the test is set too late.""")),
 
@@ -143,15 +144,17 @@ LESSONS = [
    columns, then lets their leaves vote. Randomness plus voting buys
    accuracy that a single carefully-grown tree would need far more code
    to reach.""",
-   ex=dict(run="python3 -B my.py --file ~/gits/moot/classify/soybean.csv"
-               " --voters 3 --acc",
-     see="voters=  3  nn=0.547  1nn=0.878   soybean.csv",
-     then="""Raise the vote: <code>--voters 10</code>, then
-     <code>--voters 30</code>. nn climbs 0.55, 0.72, 0.79.""",
-     think="""It never catches <code>1nn</code>'s 0.878. soybean holds 19
-     classes in 300 rows. What does that do to one leaf's vote?""",
+   ex=dict(run="python3 -B my.py --file ~/gits/moot/classify/iris.csv"
+               " --voters 1 --acc",
+     see="voters=  1  nn=0.773  1nn=0.942   iris.csv",
+     then="""Add voters: <code>--voters 5</code>, then
+     <code>--voters 30</code>.""",
+     think="""nn goes 0.773, 0.911, 0.956 while 1nn stays at 0.942. One
+     tree is worse than one neighbour; thirty are better. Where did the
+     extra accuracy come from, given no tree got any smarter?""",
      trap="""<code>TypeError: list indices must be integers</code> means
-     <code>--acc</code> ran before <code>--file</code>. Order matters.""")),
+     <code>--acc</code> ran before <code>--file</code>. Flags are read
+     left to right, so put <code>--file</code> first.""")),
 
  dict(id="L7", ans="budget", badge="PLAN · Layer 4", title="Contrast, then act",
    nodes=["gains","planner"], src=excerpt("gains"),
@@ -221,23 +224,6 @@ FURTHER = [
  ]),
 ]
 
-ADVANCED = [
- ("Make a summary forget", ["welford"],
-  """<code>welford</code> only adds. Give it an <code>inc=-1</code> mode that
-  subtracts a value back out, and show that adding then removing a row
-  returns the exact original <code>(n, mu, m2)</code>. Where would a tree
-  learner want this?"""),
- ("Rebuild the leak yourself", ["clone","gains"],
-  """Lesson 3 showed you the leak. Now write it: in <code>my.py</code>, score
-  the same labels twice, once with summaries from the labels and once from
-  the whole table, and print the overlap. No flag does this."""),
- ("Find where the ensemble wins", ["ensemble","classify"],
-  """On soybean, 30 voters still lose to 1nn. Using
-  <code>--file ... --voters N --acc</code>, find a table where the ensemble
-  wins, and one where more voters make it worse. What do they have in
-  common?"""),
-]
-
 # ---- html ----------------------------------------------------------
 def solution(name):
   "The worked answer, collapsed, sliced straight out of answers.py."
@@ -280,11 +266,6 @@ idiom_rows = "".join(
   f"<tr><td>{a}</td><td class='where'>{b}</td><td>{c}</td></tr>"
   for a, b, c in IDIOMS)
 
-adv_html = "".join(
-  f'''<div class="card"><h4>{i}. {title}</h4><p>{body}</p>
-  <p class="pillrow">{pills(ns)}</p></div>'''
-  for i, (title, ns, body) in enumerate(ADVANCED, 1))
-
 far_cols = ""
 for title, items in FURTHER:
   rows = "".join(
@@ -298,7 +279,6 @@ doc = open(sys.argv[4]).read() if len(sys.argv) > 4 else ""
 page = doc.replace("@@LESSONS@@", "".join(lesson_html)) \
           .replace("@@IDIOMS@@", idiom_rows) \
           .replace("@@FURTHER@@", far_cols) \
-          .replace("@@ADVANCED@@", adv_html) \
           .replace("@@DATA@@", json.dumps(D, separators=(",", ":"))) \
           .replace("@@NLINES@@", str(J["nlines"])) \
           .replace("@@NDEFS@@", str(J["ndefs"])) \

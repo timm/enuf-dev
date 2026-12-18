@@ -134,7 +134,7 @@ footer pre{font-size:10.5px;max-height:230px;overflow:auto}
 
 <nav class="bar"><div class="wrap">
  <a href="#aha">1 · Aha!</a><a href="#map">2 · Call graph</a>
- <a href="#walk">3 · Lessons</a><a href="#adv">Advanced</a><a href="#idioms">4 · Idioms</a>
+ <a href="#walk">3 · Lessons</a><a href="#idioms">4 · Idioms</a>
  <a href="#far">5 · Further</a><a href="#refs">6 · References</a>
  <button id="theme">◐ theme</button>
 </div></nav>
@@ -313,8 +313,8 @@ def welford(num,v):
        <code>rules in common : 2 of 4</code></p>
     <p class="st"><b>3 &middot; Change one thing</b><br>Read the two lists above that line. Both were scored from the
      same 45 labels; only the <em>summaries</em> came from elsewhere.</p>
-    <p class="st"><b>4 &middot; Think</b><br>Half the advice changed and nothing crashed. If you had only
-     ever seen the second list, how would you know?</p>
+    <p class="st"><b>4 &middot; Think</b><br>Two of the four rules are the same in both lists. Which two?
+     Those are the ones that did not depend on the extra rows.</p>
     <p class="trap"><b>If it looks wrong</b><br>Nothing looks broken, and scores often look <em>better</em>.
      That is what makes leakage expensive to find.</p>
     <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --leak</code></pre><pre><code>def test_leak():
@@ -355,8 +355,9 @@ def welford(num,v):
        <code>all distances fall between 0 and 1</code></p>
     <p class="st"><b>3 &middot; Change one thing</b><br>Change the exponent:<br><code>python3 -B my.py --p 1
      --dist</code>, then <code>--p 4</code>.</p>
-    <p class="st"><b>4 &middot; Think</b><br>At <code>p=1</code> a row trades one bad goal for two good
-     ones. At <code>p=4</code> it cannot. Which would you defend?</p>
+    <p class="st"><b>4 &middot; Think</b><br>The best row barely moves, but its score does: 0.061 at
+     p=1, 0.075 at p=2, 0.093 at p=4. Bigger p punishes the one worst
+     goal harder. Which car would you rather buy?</p>
     <p class="trap"><b>If it looks wrong</b><br><code>--p</code> must come before <code>--dist</code>. Flags
      run left to right, so a flag after the test is set too late.</p>
     <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --mink</code></pre><pre><code>def test_mink():
@@ -429,20 +430,22 @@ def welford(num,v):
   <div class="try">
     <h4>Try it &middot; 5 minutes</h4>
     <p class="st"><b>1 &middot; Run this</b> &mdash; copy the whole line.</p>
-    <pre><code>python3 -B my.py --file ~/gits/moot/classify/soybean.csv --voters 3 --acc</code></pre>
+    <pre><code>python3 -B my.py --file ~/gits/moot/classify/iris.csv --voters 1 --acc</code></pre>
     <p class="st"><b>2 &middot; You should see</b><br>
-       <code>voters=  3  nn=0.547  1nn=0.878   soybean.csv</code></p>
-    <p class="st"><b>3 &middot; Change one thing</b><br>Raise the vote: <code>--voters 10</code>, then
-     <code>--voters 30</code>. nn climbs 0.55, 0.72, 0.79.</p>
-    <p class="st"><b>4 &middot; Think</b><br>It never catches <code>1nn</code>'s 0.878. soybean holds 19
-     classes in 300 rows. What does that do to one leaf's vote?</p>
+       <code>voters=  1  nn=0.773  1nn=0.942   iris.csv</code></p>
+    <p class="st"><b>3 &middot; Change one thing</b><br>Add voters: <code>--voters 5</code>, then
+     <code>--voters 30</code>.</p>
+    <p class="st"><b>4 &middot; Think</b><br>nn goes 0.773, 0.911, 0.956 while 1nn stays at 0.942. One
+     tree is worse than one neighbour; thirty are better. Where did the
+     extra accuracy come from, given no tree got any smarter?</p>
     <p class="trap"><b>If it looks wrong</b><br><code>TypeError: list indices must be integers</code> means
-     <code>--acc</code> ran before <code>--file</code>. Order matters.</p>
+     <code>--acc</code> ran before <code>--file</code>. Flags are read
+     left to right, so put <code>--file</code> first.</p>
     <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --voters</code></pre><pre><code>def test_voters():
-  &quot;L6. More voters keep helping -- and sometimes never catch 1nn.&quot;
-  t = data(&quot;~/gits/moot/classify/soybean.csv&quot;)
+  &quot;L6. One tree is poor; thirty average away each other&#x27;s mistakes.&quot;
+  t = data(&quot;~/gits/moot/classify/iris.csv&quot;)
   at = t.cols.klass
-  for v in [1, 3, 10, 30]:
+  for v in [1, 5, 10, 30]:
     the.voters = v
     accs = []
     for s in range(3):
@@ -452,7 +455,7 @@ def welford(num,v):
       accs += [mean(g(r) == r[at] for r in test)]
     print(f&quot;voters={v:3}  nn={mean(accs):.3f}&quot;)
   the.voters = 30
-  print(&quot;1nn gets 0.878 here: 19 classes in 300 rows starve each vote&quot;)</code></pre></details>
+  print(&quot;1nn gets 0.942 here: the vote passes it by 30 trees&quot;)</code></pre></details>
   </div>
 </article>
 <article class="lesson" id="L7">
@@ -505,24 +508,6 @@ def welford(num,v):
   the.budget = 45</code></pre></details>
   </div>
 </article>
-</section>
-
-<section id="adv">
- <div class="kicker">Advanced &middot; when the seven are easy</div>
- <h2>Three that need real code</h2>
- <p>No flag does these. Each is an hour, not five minutes.</p>
- <div class="cards"><div class="card"><h4>1. Make a summary forget</h4><p><code>welford</code> only adds. Give it an <code>inc=-1</code> mode that
-  subtracts a value back out, and show that adding then removing a row
-  returns the exact original <code>(n, mu, m2)</code>. Where would a tree
-  learner want this?</p>
-  <p class="pillrow"><button class="pill" data-go="welford">welford</button></p></div><div class="card"><h4>2. Rebuild the leak yourself</h4><p>Lesson 3 showed you the leak. Now write it: in <code>my.py</code>, score
-  the same labels twice, once with summaries from the labels and once from
-  the whole table, and print the overlap. No flag does this.</p>
-  <p class="pillrow"><button class="pill" data-go="clone">clone</button> <button class="pill" data-go="gains">gains</button></p></div><div class="card"><h4>3. Find where the ensemble wins</h4><p>On soybean, 30 voters still lose to 1nn. Using
-  <code>--file ... --voters N --acc</code>, find a table where the ensemble
-  wins, and one where more voters make it worse. What do they have in
-  common?</p>
-  <p class="pillrow"><button class="pill" data-go="ensemble">ensemble</button> <button class="pill" data-go="classify">classify</button></p></div></div>
 </section>
 
 <section id="idioms">
@@ -607,8 +592,11 @@ leaves them with homework they can run.
    cannot prove these numbers is not finished.
    - Each lesson: 70-120 words of prose. Not &quot;about&quot;; count them.
    - Any other paragraph: 45 words maximum.
-   - Any code excerpt: 8 lines maximum. Needs more? Link to the
-     inspector instead of pasting it.
+   - Any code excerpt: 14 lines maximum, and it MUST still parse.
+     Cutting a def at a fixed line count lands mid-block and ships a
+     `for ...:` with no body; a reader cannot tell your truncation
+     from broken code. Show the whole definition or pick a smaller
+     one. Longer than that? Link to the inspector instead.
    - Whole page, all examples added up: 90 lines of code maximum.
    - Every example line: 76 columns maximum, and every box holding one
      must be wide enough to show 76 columns WITHOUT horizontal

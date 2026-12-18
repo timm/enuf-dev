@@ -60,10 +60,10 @@ def test_bins():
   the.bins = 5
 
 def test_voters():
-  "L6. More voters keep helping -- and sometimes never catch 1nn."
-  t = data("~/gits/moot/classify/soybean.csv")
+  "L6. One tree is poor; thirty average away each other's mistakes."
+  t = data("~/gits/moot/classify/iris.csv")
   at = t.cols.klass
-  for v in [1, 3, 10, 30]:
+  for v in [1, 5, 10, 30]:
     the.voters = v
     accs = []
     for s in range(3):
@@ -73,7 +73,7 @@ def test_voters():
       accs += [mean(g(r) == r[at] for r in test)]
     print(f"voters={v:3}  nn={mean(accs):.3f}")
   the.voters = 30
-  print("1nn gets 0.878 here: 19 classes in 300 rows starve each vote")
+  print("1nn gets 0.942 here: the vote passes it by 30 trees")
 
 def test_budget():
   "L7. Cheap budgets find a rule, but not always the same rule."
