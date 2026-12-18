@@ -1,0 +1,4 @@
+RDR0 same as old file on 137 of 137 worst [(0.0, 'zoo'), (0.0, 'xerces-1.4'), (0.0, 'xerces-1.3')] mean auc 67.1
+RDR1 same as old file on 137 of 137 worst [(0.0, 'zoo'), (0.0, 'xerces-1.4'), (0.0, 'xerces-1.3')] mean auc 74.4
+RDR2 same as old file on 137 of 137 worst [(0.0, 'zoo'), (0.0, 'xerces-1.4'), (0.0, 'xerces-1.3')] mean auc 72.5
+RDR3 same as old file on 137 of 137 worst [(0.0, 'zoo'), (0.0, 'xerces-1.4'), (0.0, 'xerces-1.3')] mean auc 78.4
