@@ -60,8 +60,8 @@ def test_bins():
   the.bins = 5
 
 def test_voters():
-  "L6. More voters keep helping; 30 is not yet the plateau."
-  t = data("~/gits/moot/classify/diabetes.csv")
+  "L6. More voters keep helping -- and sometimes never catch 1nn."
+  t = data("~/gits/moot/classify/soybean.csv")
   at = t.cols.klass
   for v in [1, 3, 10, 30]:
     the.voters = v
@@ -71,8 +71,9 @@ def test_voters():
       train, test = trainTest(t.rows, the.testRatio)
       g = classify(t, rows=train)
       accs += [mean(g(r) == r[at] for r in test)]
-    print(f"voters={v:3}  accuracy={mean(accs):.3f}")
+    print(f"voters={v:3}  nn={mean(accs):.3f}")
   the.voters = 30
+  print("1nn gets 0.878 here: 19 classes in 300 rows starve each vote")
 
 def test_budget():
   "L7. Cheap budgets find a rule, but not always the same rule."

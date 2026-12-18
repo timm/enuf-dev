@@ -6,6 +6,7 @@
 #   python3 -B my.py --mine                 # run test_mine, below
 #   python3 -B my.py --budget 20 --mine     # same, with 20 labels
 #   python3 -B my.py --file some.csv --rows # any -key or --key sets `the`
+#   python3 -B my.py --file x.csv --voters 3 --acc   # flags compose
 from enuf import *
 
 def test_rows():
@@ -21,5 +22,19 @@ def test_mine():
   rules, plan = planner(t, acquire(t, train))
   for s, at, v in rules[:5]:
     print(f"{s:8.2f} {t.cols.names[at]} = {v}")
+
+def test_acc():
+  "nn(voters) vs 1nn, on whatever --file says. Needs a `!` column."
+  t = data(); at = t.cols.klass
+  many, one = [], []
+  for s in range(3):
+    random.seed(the.seed + s)
+    train, test = trainTest(t.rows, the.testRatio)
+    g = classify(t, rows=train)
+    nn1 = lambda r: min(train, key=lambda q: distx(t, r, q))[at]
+    many += [mean(g(r) == r[at] for r in test)]
+    one  += [mean(nn1(r) == r[at] for r in test)]
+  print(f"voters={the.voters:3}  nn={mean(many):.3f}  1nn={mean(one):.3f}"
+        f"   {the.file.split('/')[-1]}")
 
 if __name__ == "__main__": cli(globals())

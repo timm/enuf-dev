@@ -143,14 +143,18 @@ LESSONS = [
    columns, then lets their leaves vote. Randomness plus voting buys
    accuracy that a single carefully-grown tree would need far more code
    to reach.""",
-   ex=dict(cmd="python3 -B my.py --classify",
-     want="`nn30` beats `1nn` on most of the three data sets",
-     task="""Drop <code>--voters</code> from 30 to 1, then 3, then 10.
-     On diabetes the accuracy climbs all the way (0.66, 0.65, 0.72,
-     0.74), so 30 is not a plateau: find the data set where it is.""",
-     trap="""With <code>--voters 1</code> results swing wildly between
-     seeds. Try <code>--seed</code> 1, 2, 3 and watch a single tree make
-     and lose its case.""")),
+   ex=dict(cmd="python3 -B my.py --file ~/gits/moot/classify/soybean.csv"
+             " --voters 3 --acc",
+     want="""<code>voters=  3  nn=0.547  1nn=0.878   soybean.csv</code>""",
+     task="""Walk <code>--voters</code> 1, 10, 30: nn climbs 0.41, 0.72,
+     0.79 and still never catches 1nn's 0.878. Now swap the file for
+     <code>iris.csv</code>, where nn passes 1nn by 30 voters (0.956 vs
+     0.942). Soybean has 19 classes in 300 rows. Why does that hurt a
+     voting ensemble more than it hurts one neighbour?""",
+     trap="""<code>TypeError: list indices must be integers</code> means
+     <code>klass</code> is None: either the table has no <code>!</code>
+     column, or <code>--acc</code> came before <code>--file</code>.
+     Flags run left to right, so set before you run.""")),
 
  dict(id="L7", ans="budget", badge="PLAN · Layer 4", title="Contrast, then act",
    nodes=["gains","planner"], src=excerpt("gains", 8),

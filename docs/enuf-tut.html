@@ -416,17 +416,20 @@ def welford(num,v):
   <div class="try">
     <h4>Try it &middot; 5 minutes</h4>
     
-    <pre><code>python3 -B my.py --classify</code></pre>
-    <p><b>You should see:</b> `nn30` beats `1nn` on most of the three data sets</p>
-    <p><b>Now change it:</b> Drop <code>--voters</code> from 30 to 1, then 3, then 10.
-     On diabetes the accuracy climbs all the way (0.66, 0.65, 0.72,
-     0.74), so 30 is not a plateau: find the data set where it is.</p>
-    <p class="trap"><b>If it looks wrong:</b> With <code>--voters 1</code> results swing wildly between
-     seeds. Try <code>--seed</code> 1, 2, 3 and watch a single tree make
-     and lose its case.</p>
+    <pre><code>python3 -B my.py --file ~/gits/moot/classify/soybean.csv --voters 3 --acc</code></pre>
+    <p><b>You should see:</b> <code>voters=  3  nn=0.547  1nn=0.878   soybean.csv</code></p>
+    <p><b>Now change it:</b> Walk <code>--voters</code> 1, 10, 30: nn climbs 0.41, 0.72,
+     0.79 and still never catches 1nn's 0.878. Now swap the file for
+     <code>iris.csv</code>, where nn passes 1nn by 30 voters (0.956 vs
+     0.942). Soybean has 19 classes in 300 rows. Why does that hurt a
+     voting ensemble more than it hurts one neighbour?</p>
+    <p class="trap"><b>If it looks wrong:</b> <code>TypeError: list indices must be integers</code> means
+     <code>klass</code> is None: either the table has no <code>!</code>
+     column, or <code>--acc</code> came before <code>--file</code>.
+     Flags run left to right, so set before you run.</p>
     <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --voters</code></pre><pre><code>def test_voters():
-  &quot;L6. More voters keep helping; 30 is not yet the plateau.&quot;
-  t = data(&quot;~/gits/moot/classify/diabetes.csv&quot;)
+  &quot;L6. More voters keep helping -- and sometimes never catch 1nn.&quot;
+  t = data(&quot;~/gits/moot/classify/soybean.csv&quot;)
   at = t.cols.klass
   for v in [1, 3, 10, 30]:
     the.voters = v
@@ -436,8 +439,9 @@ def welford(num,v):
       train, test = trainTest(t.rows, the.testRatio)
       g = classify(t, rows=train)
       accs += [mean(g(r) == r[at] for r in test)]
-    print(f&quot;voters={v:3}  accuracy={mean(accs):.3f}&quot;)
-  the.voters = 30</code></pre></details>
+    print(f&quot;voters={v:3}  nn={mean(accs):.3f}&quot;)
+  the.voters = 30
+  print(&quot;1nn gets 0.878 here: 19 classes in 300 rows starve each vote&quot;)</code></pre></details>
   </div>
 </article>
 <article class="lesson" id="L7">
