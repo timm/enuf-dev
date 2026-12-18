@@ -51,6 +51,18 @@ leaves them with homework they can run.
      section filter, keyboard reachable, beside a sticky source panel
      with clickable caller/callee chips.
    - 3 Walkthrough: 7 lessons climbing from the CSV header to the CLI.
+     Dependency order governs: never explain a thing before the thing
+     it is built from. Where that leaves a choice, let the EFFORT rise
+     through the page and never fall. A reader at lesson 1 has not
+     committed yet; one who reaches lesson 7 has earned harder work.
+     Watch for the inversion that comes naturally: deep ideas late in
+     a file are often exercised by setting one flag, so the last
+     lessons drift into identical "change a number and look" tasks
+     while the early ones demand real code. If dependency order pins a
+     hard exercise early, do not move the lesson -- make its five
+     minutes observation (run something that already prints the
+     evidence, explain what you see) and keep the construction as a
+     flagged stretch goal.
      Every function name is a pill that selects its node in the graph.
      EVERY LESSON ENDS IN A FIVE-MINUTE EXERCISE with three parts: the
      command to run, what correct output looks like, and one change to

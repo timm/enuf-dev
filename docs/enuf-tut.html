@@ -295,16 +295,14 @@ def welford(num,v):
   <p class="pillrow">Open in the graph: <button class="pill" data-go="clone">clone</button> <button class="pill" data-go="trainTest">trainTest</button></p>
   <div class="try">
     <h4>Try it &middot; 5 minutes</h4>
-    <p class="hard"><b>Warning: not easy.</b> There is no flag for this one: you have to rebuild
-     the planner's scoring loop against a different table. Open the
-     worked solution if you stall — seeing the leak is the point, not
-     writing it.</p>
-    <pre><code>python3 -B my.py --mine</code></pre>
-    <p><b>You should see:</b> five rules, strongest first</p>
-    <p><b>Now change it:</b> In your copy, change <code>planner(t, ...)</code> so the
-     planner builds from the whole table instead of the labels. The top
-     rules change — I measured only 2 of the top 4 surviving. That gap is
-     the leak.</p>
+    
+    <pre><code>python3 -B answers.py --leak</code></pre>
+    <p><b>You should see:</b> two rule lists, then <code>rules in common : 2 of 4</code></p>
+    <p><b>Now change it:</b> Read the two lists. Both were scored from the same 45
+     labels; only the <em>summaries</em> differ. Name the two rules that
+     survive and say why those two were robust. Harder, and there is no
+     flag for it: rebuild that comparison yourself in
+     <code>my.py</code>.</p>
     <p class="trap"><b>If it looks wrong:</b> It will not crash, and the win gain often goes <em>up</em>.
      That is exactly what makes leakage dangerous: the cheat looks like
      an improvement.</p>
@@ -578,6 +576,18 @@ leaves them with homework they can run.
      section filter, keyboard reachable, beside a sticky source panel
      with clickable caller/callee chips.
    - 3 Walkthrough: 7 lessons climbing from the CSV header to the CLI.
+     Dependency order governs: never explain a thing before the thing
+     it is built from. Where that leaves a choice, let the EFFORT rise
+     through the page and never fall. A reader at lesson 1 has not
+     committed yet; one who reaches lesson 7 has earned harder work.
+     Watch for the inversion that comes naturally: deep ideas late in
+     a file are often exercised by setting one flag, so the last
+     lessons drift into identical &quot;change a number and look&quot; tasks
+     while the early ones demand real code. If dependency order pins a
+     hard exercise early, do not move the lesson -- make its five
+     minutes observation (run something that already prints the
+     evidence, explain what you see) and keep the construction as a
+     flagged stretch goal.
      Every function name is a pill that selects its node in the graph.
      EVERY LESSON ENDS IN A FIVE-MINUTE EXERCISE with three parts: the
      command to run, what correct output looks like, and one change to

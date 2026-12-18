@@ -85,16 +85,13 @@ LESSONS = [
    saying: normalize using the 45 rows I paid to label, not the 398 I can
    see. Skip that, and your means and bin edges quietly carry knowledge
    of the hold-out.""",
-   ex=dict(cmd="python3 -B my.py --mine",
-     hard="""There is no flag for this one: you have to rebuild
-     the planner's scoring loop against a different table. Open the
-     worked solution if you stall — seeing the leak is the point, not
-     writing it.""",
-     want="five rules, strongest first",
-     task="""In your copy, change <code>planner(t, ...)</code> so the
-     planner builds from the whole table instead of the labels. The top
-     rules change — I measured only 2 of the top 4 surviving. That gap is
-     the leak.""",
+   ex=dict(cmd="python3 -B answers.py --leak",
+     want="""two rule lists, then <code>rules in common : 2 of 4</code>""",
+     task="""Read the two lists. Both were scored from the same 45
+     labels; only the <em>summaries</em> differ. Name the two rules that
+     survive and say why those two were robust. Harder, and there is no
+     flag for it: rebuild that comparison yourself in
+     <code>my.py</code>.""",
      trap="""It will not crash, and the win gain often goes <em>up</em>.
      That is exactly what makes leakage dangerous: the cheat looks like
      an improvement.""")),
