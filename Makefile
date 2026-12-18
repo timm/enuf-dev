@@ -45,9 +45,7 @@ test: ## run enuf.py's test suite
 	pypy3 enuf.py -all
 
 package: docs/enuf.html ## stage ../enuf and build its pypi dists
-	sed 's/^cli(sys.argv\[1:\])/if __name__ == "__main__": cli(sys.argv[1:])/' \
-	    enuf.py > ../enuf/enuf.py
-	cp rq1.sh ../enuf
+	cp enuf.py rq1.sh my.py ../enuf
 	cp docs/enuf.html ../enuf/docs/enuf.html
 	cd ../enuf && rm -rf dist && python3 -m build
 

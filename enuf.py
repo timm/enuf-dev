@@ -409,17 +409,19 @@ def test_planners():
 
 # -- Main -----------------------------------------------------------------
 # `cli`: -x runs `test_x`, -key value sets `the.key`; `test_all` runs all.
+# `here` is the namespace to find tests in, so your own file can run its
+# own: `from enuf import *` then `cli(sys.argv[1:], globals())` (see my.py).
 def test_all():
   for k, fn in list(globals().items()):
     if k.startswith("test_") and k != "test_all":
       print("\n#", k); random.seed(the.seed); fn()
 
-def cli(args):
+def cli(args, here=globals()):
   while args:
     random.seed(the.seed)
     k = args.pop(0).lstrip("-")
-    if fn := globals().get("test_" + k): fn()
+    if fn := here.get("test_" + k): fn()
     elif k in vars(the): setattr(the, k, coerce(args.pop(0)))
     else: print("unknown?", k)
 
-cli(sys.argv[1:])
+if __name__ == "__main__": cli(sys.argv[1:])
