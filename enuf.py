@@ -29,8 +29,8 @@ def shuffle(xs): xs = xs[:]; random.shuffle(xs); return xs
 # -- Columns --------------------------------------------------------------
 # `Num` is a (n, mu, m2) tuple, `Sym` a dict of countss. `welford` updates
 # `Num`s incremnetally. `entropy` report diversity in a  dictionary.
-Sym = dict
-Num = lambda: (0, 0, 0)
+Sym = dict               # a Sym is a dict of counts
+Num = lambda: (0, 0, 0)  # a Num is (n, mu, m2)
 
 def welford(num,v):
   n,mu,m2=num

@@ -17,6 +17,12 @@ MAX_CODE_COLS = 76   # so no example box ever scrolls sideways
 def sig(n): return D[n]["sig"]
 def line(n): return D[n]["line"]
 
+def excerpts(*names):
+  "Several defs' real source, in file order, as one excerpt."
+  out = "\n".join(D[n]["src"] for n in sorted(names, key=lambda n: D[n]["line"]))
+  assert len(out.split("\n")) <= MAX_EXCERPT_LINES, f"{names}: too long"
+  return out
+
 def excerpt(name, keep=None):
   "First `keep` lines of a def's real source, from the AST."
   s = D[name]["src"].split("\n")
@@ -49,7 +55,8 @@ LESSONS = [
      scored over symbols, not numbers.""")),
 
  dict(id="L2", ans="welford", badge="STATS · Layer 0", title="Summaries that never store rows",
-   nodes=["welford","entropy"], src=excerpt("welford"),
+   nodes=["Num","Sym","welford","entropy"],
+   src=excerpts("Sym", "Num", "welford"),
    prose="""Columns summarize the data that streamed past them; the rows
    themselves are never held twice.
    A <code>Num</code> is the plain tuple <code>(n, mu, m2)</code> and
