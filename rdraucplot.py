@@ -10,7 +10,7 @@ from matplotlib.lines import Line2D
 R0 = pickle.load(open("runs/rdrauc.pkl", "rb")); R = {s: r for s, r in R0.items() if r}
 print("sets", len(R), "skipped (one class in every test half):", [s for s in R0 if not R0[s]])
 INK, DIM, GRID = "#191919", "#666666", "#e4e4e2"
-INKS = dict(enuf=("#f47230", "o"), rdr=("#a3277a", "D"), rdr2=("#257de0", "s"), rdr1=("#00b894", "^"), rdr3=("#c2255c", "D"), rdr0=("#00b894", "^"), rde=("#257de0", "s"), rde1=("#00b894", "^"))
+INKS = dict(enuf=("#f47230", "o"), rdr=("#a3277a", "D"), rdr2=("#257de0", "s"), rdr1=("#00b894", "^"), rdr3=("#c2255c", "D"), rdr0=("#00b894", "^"), rde=("#257de0", "s"), rde1=("#00b894", "^"), rde2=("#2d3436", "v"), rde3=("#2d3436", "v"))
 plt.rcParams.update({"font.size": 10, "text.color": INK, "axes.edgecolor": DIM, "xtick.color": DIM, "ytick.color": DIM})
 GROUPS = {"2 non-SE": lambda r: r.nk == 2 and not r.se, "2 SE": lambda r: r.se, "3-6": lambda r: 2 < r.nk < 7, "7+": lambda r: r.nk > 6}
 def short(s, n=19):
@@ -92,21 +92,47 @@ print("rde worst v rdr3, all:", sorted((round(mean(allof[s]["rde"]) - mean(allof
 # today's best of each kind: enuf, rdr3 (tree), rde (no tree), rde1 (rde on enuf)
 R1 = pickle.load(open("runs/rde1.pkl", "rb"))
 for s in R: kneeof[s]["rde1"], allof[s]["rde1"] = [x[0] for x in R1[s]["RDE1"]], [x[2] for x in R1[s]["RDE1"]]
-big("sota-all.png", allof, dict(enuf="enuf (all labels)", rdr3="rdr3 (tree)", rde="rde (no tree)", rde1="rde1 (rde on enuf)"),
-    f"AUC with all the training rows, {len(R)} data sets: enuf v rdr3 v rde v rde1", "Mean of 5x2 cross-validation, classes weighted by frequency. Bands: ±1 sd. Sorted by enuf's AUC. rdr3, rde, rde1 ask for under half the labels. (Number of classes.)", False)
-big("sota-knee.png", kneeof, dict(enuf="enuf (random rows)", rdr3="rdr3 (tree)", rde="rde (no tree)", rde1="rde1 (rde on enuf)"),
-    f"AUC with the same few labels each, {len(R)} data sets: enuf v rdr3 v rde v rde1", "Mean of 5x2 cross-validation. Bands: ±1 sd. @k after a name: labels used by every learner, set by the knee of rdr2's AUC curve (after the means: the median k).", True)
+R3 = pickle.load(open("runs/rde3x2.pkl", "rb"))
+for s in R: kneeof[s]["rde3"], allof[s]["rde3"] = [x[0] for x in R3[s][0]["RDE3"]], [x[2] for x in R3[s][0]["RDE3"]]
+big("sota-all.png", allof, dict(enuf="enuf (all labels)", rdr3="rdr3 (tree)", rde="rde (no tree)", rde1="rde1 (rde on enuf)", rde3="rde3 (growing tree)"),
+    f"AUC with all the training rows, {len(R)} data sets: enuf v rdr3 v rde v rde1 v rde3", "Mean of 5x2 cross-validation, classes weighted by frequency. Bands: ±1 sd. Sorted by enuf's AUC. rdr3, rde, rde1 ask for under half the labels. (Number of classes.)", False)
+big("sota-knee.png", kneeof, dict(enuf="enuf (random rows)", rdr3="rdr3 (tree)", rde="rde (no tree)", rde1="rde1 (rde on enuf)", rde3="rde3 (growing tree)"),
+    f"AUC with the same few labels each, {len(R)} data sets: enuf v rdr3 v rde v rde1 v rde3", "Mean of 5x2 cross-validation. Bands: ±1 sd. @k after a name: labels used by every learner, set by the knee of rdr2's AUC curve (after the means: the median k).", True)
+B3 = dict(enuf="enuf", rdr3="rdr3 (tree)", rde3="rde3 (growing tree, fast)")
+big("best3-all.pdf", allof, {**B3, "enuf": "enuf (all labels)"}, f"AUC with all the training rows, {len(R)} data sets: enuf v rdr3 v rde3",
+    "Mean of 5x2 cross-validation, classes weighted by frequency. Bands: ±1 sd. Sorted by enuf's AUC. rdr3 and rde3 ask for under half the labels. (Number of classes.)", False)
+big("best3-knee.pdf", kneeof, {**B3, "enuf": "enuf (random rows)"}, f"AUC with the same few labels each, {len(R)} data sets: enuf v rdr3 v rde3",
+    "Mean of 5x2 cross-validation. Bands: ±1 sd. @k after a name: labels used by every learner, set by the knee of rdr2's AUC curve.", True)
+from bisect import bisect
+def cliffs(xs, ys):
+  d = sum(bisect(ys, x) - (len(ys) - bisect(ys, x, True)) for x in xs); return abs(d) / (len(xs) * len(ys))
+def ks(xs, ys):
+  n, m = len(xs), len(ys)
+  return max(abs(bisect(xs, v, True) / n - bisect(ys, v, True) / m) for v in xs + ys) / ((n + m) / (n * m)) ** .5
+def same(xs, ys):                       # different only if BOTH tests say so
+  xs, ys = sorted(xs), sorted(ys); return cliffs(xs, ys) <= .195 or ks(xs, ys) <= 1.36
+print("\n## best3: times ranked #1; top tier = statistically same as the best (Cliff's delta <= .195 or KS <= 1.36)")
+for lab, V in (("all rows", allof), ("knee", kneeof)):
+  for g, f in {"ALL": lambda r: 1, **GROUPS}.items():
+    ss = [s for s in R if f(R[s])]; top, tier = dict.fromkeys(B3, 0), dict.fromkeys(B3, 0)
+    for s_ in ss:
+      best = max(B3, key=lambda a: mean(V[s_][a])); top[best] += 1
+      for a in B3:
+        tier[a] += same(V[s_][a], V[s_][best])
+    print(f"{lab:8} {g:9} ({len(ss):3})  #1: " + " ".join(f"{a} {top[a]:3}" for a in B3) + "  | top tier: " + " ".join(f"{a} {tier[a]:3}" for a in B3)
+      + "  | mean: " + " ".join(f"{a} {mean(mean(V[s_][a]) for s_ in ss):.1f}" for a in B3))
+
 for lab, V in (("sota all", allof), ("sota knee", kneeof)):
   print("\n##", lab)
   for g, f in {"ALL": lambda r: 1, **GROUPS}.items():
-    ss = [s for s in R if f(R[s])]; print(f"{g} ({len(ss)})", " ".join(f"{a} {mean(mean(V[s][a]) for s in ss):.1f}" for a in ("enuf", "rdr3", "rde", "rde1")), end=" ")
-    for a, b in (("rde1", "enuf"), ("rde", "enuf"), ("rdr3", "enuf"), ("rde1", "rde")):
+    ss = [s for s in R if f(R[s])]; print(f"{g} ({len(ss)})", " ".join(f"{a} {mean(mean(V[s][a]) for s in ss):.1f}" for a in ("enuf", "rdr3", "rde", "rde1", "rde3")), end=" ")
+    for a, b in (("rde3", "enuf"), ("rde3", "rdr3"), ("rde3", "rde"), ("rde3", "rde1")):
       w = [0, 0, 0]
       for s in ss:
         x, y = V[s][a], V[s][b]; d = mean(x) - mean(y); w[1 if abs(d) <= .35*((stdev(x)**2 + stdev(y)**2)/2)**.5 else 0 if d > 0 else 2] += 1
       print(f"| {a} v {b} {w[0]}/{w[1]}/{w[2]}", end=" ")
     print()
-    A4, top, tier = ("enuf", "rdr3", "rde", "rde1"), dict.fromkeys(("enuf", "rdr3", "rde", "rde1"), 0), dict.fromkeys(("enuf", "rdr3", "rde", "rde1"), 0)
+    A4 = ("enuf", "rdr3", "rde", "rde1", "rde3"); top, tier = dict.fromkeys(A4, 0), dict.fromkeys(A4, 0)
     for s_ in ss:
       best = max(A4, key=lambda a: mean(V[s_][a])); top[best] += 1
       for a in A4:

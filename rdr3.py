@@ -152,9 +152,15 @@ class RDR2(RDR1):
 # Every leaf votes, and closer leaves count more.
 class RDR3(RDR2):
   def votes(i, row):
-    u, out = i.bins(row), dict.fromkeys(i.ks, 0)
+    u, out, W = i.bins(row), dict.fromkeys(i.ks, 0), list(i.w.items())
+    z = sum(i.w.values())
     for n in i.leaves():
-      near = 1 / (NEAR + i.dist(n, u)) ** 2
+      if getattr(n, "of", None) is not n.cols:  # cache: each column's middle
+        n.of, n.mid = n.cols, {at: None if c in ({}, (0, 0, 0)) else mid(c) if type(c) is not dict
+                               else {v: 1 - x / sum(c.values()) for v, x in c.items()} for at, c in n.cols.items()}
+      d = sum(0 if (v := u[at]) == "?" or (m := n.mid[at]) is None else m.get(v, 1) * w
+              if type(m) is dict else w * abs(v - m) / BINS for at, w in W) / z
+      near = 1 / (NEAR + d) ** 2
       for k, x in i.shares(n).items(): out[k] += near * x
     z = sum(out.values()); return {k: x / z for k, x in out.items()}
 
