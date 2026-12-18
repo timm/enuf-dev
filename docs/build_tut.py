@@ -43,16 +43,14 @@ LESSONS = [
    <code>!</code> marks the class, <code>X</code> says ignore me. Those
    four characters replace a schema file, a config parser, and a class
    hierarchy.""",
-   ex=dict(cmd="python3 -B my.py --rows",
-     want="398 rows, 4 x columns, 3 goals",
-     task="""Copy <code>auto93.csv</code> to <code>mine.csv</code> and rename
-     <code>Mpg+</code> to <code>Mpg-</code>. Run
-     <code>python3 -B my.py --file mine.csv --rows</code>. The counts do
-     not move — but now you are asking for the <em>worst</em> mileage.
-     Run <code>--mine</code> and watch the plan rules invert.""",
-     trap="""If you rename it to <code>mpg-</code> the count of x columns
-     changes too: lowercase made it a <code>Sym</code>, so the goal is now
-     scored over symbols, not numbers.""")),
+   ex=dict(run="python3 -B my.py --rows",
+     see="398 rows, 4 x columns, 3 goals",
+     then="""Point it at another table:<br><code>python3 -B my.py --file
+     ~/gits/moot/classify/iris.csv --rows</code>""",
+     think="""iris reports <b>0 goals</b>. You configured nothing, so what
+     in that file's first line made the difference?""",
+     trap="""No output? The path is wrong. The data lives wherever you
+     cloned moot.""")),
 
  dict(id="L2", ans="welford", badge="STATS · Layer 0", title="Summaries that never store rows",
    nodes=["Num","Sym","welford","entropy"],
@@ -65,16 +63,14 @@ LESSONS = [
    just a <code>dict</code> of counts, and <code>entropy</code> reads its
    diversity. Two primitives, no classes, and the rest of the file is
    built on them.""",
-   ex=dict(cmd="python3 -B my.py --tbl",
-     want="mid() prints one summary per column; the assertions pass",
-     task="""In <code>my.py</code>, write
-     <code>print(div(adds([1,2,3,4,5])))</code>. You should get
-     <code>1.58</code>. Now feed it <code>[1,2,3,4,500]</code> and watch the
-     spread explode — that is why <code>norm</code> later clamps at three
-     standard deviations.""",
-     trap="""<code>adds([])</code> raises: <code>mean</code> divides by
-     <code>len(xs)</code>. Empty columns are a caller's problem, not
-     <code>Num</code>'s.""")),
+   ex=dict(run="python3 -B my.py --num",
+     see="[1, 2, 3, 4, 5]    mid=   3.00  div=   1.58",
+     then="""Read the second line, where one value is 500 instead of 5.
+     Both were summarized the same way.""",
+     think="""<code>div</code> jumps from 1.58 to 222.49. If distances used
+     that spread raw, what happens to every other row?""",
+     trap="""Looking for the five numbers? They are gone. Only
+     <code>(n, mu, m2)</code> was kept.""")),
 
  dict(id="L3", ans="leak", badge="TABLES · Layer 3", title="Clone is how you avoid leaking",
    nodes=["clone","trainTest"], src=excerpt("clone"),
@@ -85,16 +81,14 @@ LESSONS = [
    saying: normalize using the 45 rows I paid to label, not the 398 I can
    see. Skip that, and your means and bin edges quietly carry knowledge
    of the hold-out.""",
-   ex=dict(cmd="python3 -B answers.py --leak",
-     want="""two rule lists, then <code>rules in common : 2 of 4</code>""",
-     task="""Read the two lists. Both were scored from the same 45
-     labels; only the <em>summaries</em> differ. Name the two rules that
-     survive and say why those two were robust. Harder, and there is no
-     flag for it: rebuild that comparison yourself in
-     <code>my.py</code>.""",
-     trap="""It will not crash, and the win gain often goes <em>up</em>.
-     That is exactly what makes leakage dangerous: the cheat looks like
-     an improvement.""")),
+   ex=dict(run="python3 -B answers.py --leak",
+     see="rules in common : 2 of 4",
+     then="""Read the two lists above that line. Both were scored from the
+     same 45 labels; only the <em>summaries</em> came from elsewhere.""",
+     think="""Half the advice changed and nothing crashed. If you had only
+     ever seen the second list, how would you know?""",
+     trap="""Nothing looks broken, and scores often look <em>better</em>.
+     That is what makes leakage expensive to find.""")),
 
  dict(id="L4", ans="mink", badge="GEOMETRY · Layer 3", title="Many goals, one number",
    nodes=["disty","norm","minkowski"], src=excerpt("disty"),
@@ -105,15 +99,14 @@ LESSONS = [
    that into one Minkowski distance. Smaller is better. Everything
    downstream — ranking, acquiring, planning — sorts on this single
    number, which is why none of it needs a solver.""",
-   ex=dict(cmd="python3 -B my.py --dist",
-     want="distx(r,r) is 0; all distances fall in 0..1",
-     task="""Set <code>the.p</code> to 1 (Manhattan) and rerun, then 4.
-     At <code>p=1</code> a row trades its goals freely; at
-     <code>p=4</code> one bad goal dominates. Which ranking would you
-     defend to a manager?""",
-     trap="""<code>p</code> is read inside <code>minkowski</code> at call
-     time, so setting <code>--p 1</code> changes distances already used
-     to pick the labels. Change it before you acquire, not after.""")),
+   ex=dict(run="python3 -B my.py --dist",
+     see="all distances fall between 0 and 1",
+     then="""Change the exponent:<br><code>python3 -B my.py --p 1
+     --dist</code>, then <code>--p 4</code>.""",
+     think="""At <code>p=1</code> a row trades one bad goal for two good
+     ones. At <code>p=4</code> it cannot. Which would you defend?""",
+     trap="""<code>--p</code> must come before <code>--dist</code>. Flags
+     run left to right, so a flag after the test is set too late.""")),
 
  dict(id="L5", ans="bins", badge="BINS · Layer 1", title="Round the world into bins",
    nodes=["borders","bin"], src=excerpt("borders"),
@@ -126,13 +119,14 @@ LESSONS = [
    <em>Volume = 70</em> meaning the bin that starts at 70. The planner
    cuts five; the trees cut sixteen, because they are comparing rows
    rather than explaining them.""",
-   ex=dict(cmd="python3 -B my.py --bins 2 --mine",
-     want="fewer, blunter rules than the default 5 bins",
-     task="""Walk <code>--bins</code> through 2, 5, 10, 20. Few bins give
-     advice too coarse to act on; many give rules backed by one or two
-     rows. Find the point where the top rule stops changing.""",
-     trap="""Past about 16 bins most columns stop changing at all: with 45
-     labels there are not enough distinct values left to cut.""")),
+   ex=dict(run="python3 -B my.py --mine",
+     see="0.18 Volume = 70",
+     then="""Coarsen the bins:<br><code>python3 -B my.py --bins 2
+     --mine</code>, then <code>--bins 20</code>.""",
+     think="""Two bins say 'smallish engine'. Twenty name a narrow band.
+     Which could a manager act on?""",
+     trap="""Top rule unchanged between 2 and 5 bins? That is real:
+     <code>Volume = 70</code> is the lowest bin either way.""")),
 
  dict(id="L6", ans="voters", badge="ENSEMBLE · Layer 2", title="Thirty cheap trees beat one good one",
    nodes=["indexTree","ensemble"], src=excerpt("indexTree", 5),
@@ -143,18 +137,15 @@ LESSONS = [
    columns, then lets their leaves vote. Randomness plus voting buys
    accuracy that a single carefully-grown tree would need far more code
    to reach.""",
-   ex=dict(cmd="python3 -B my.py --file ~/gits/moot/classify/soybean.csv"
-             " --voters 3 --acc",
-     want="""<code>voters=  3  nn=0.547  1nn=0.878   soybean.csv</code>""",
-     task="""Walk <code>--voters</code> 1, 10, 30: nn climbs 0.41, 0.72,
-     0.79 and still never catches 1nn's 0.878. Now swap the file for
-     <code>iris.csv</code>, where nn passes 1nn by 30 voters (0.956 vs
-     0.942). Soybean has 19 classes in 300 rows. Why does that hurt a
-     voting ensemble more than it hurts one neighbour?""",
+   ex=dict(run="python3 -B my.py --file ~/gits/moot/classify/soybean.csv"
+               " --voters 3 --acc",
+     see="voters=  3  nn=0.547  1nn=0.878   soybean.csv",
+     then="""Raise the vote: <code>--voters 10</code>, then
+     <code>--voters 30</code>. nn climbs 0.55, 0.72, 0.79.""",
+     think="""It never catches <code>1nn</code>'s 0.878. soybean holds 19
+     classes in 300 rows. What does that do to one leaf's vote?""",
      trap="""<code>TypeError: list indices must be integers</code> means
-     <code>klass</code> is None: either the table has no <code>!</code>
-     column, or <code>--acc</code> came before <code>--file</code>.
-     Flags run left to right, so set before you run.""")),
+     <code>--acc</code> ran before <code>--file</code>. Order matters.""")),
 
  dict(id="L7", ans="budget", badge="PLAN · Layer 4", title="Contrast, then act",
    nodes=["gains","planner"], src=excerpt("gains", 8),
@@ -167,14 +158,14 @@ LESSONS = [
    explanation and the plan. No model is trained and no search is run:
    the advice is just an arithmetic contrast between two groups of rows
    you already paid to look at.""",
-   ex=dict(cmd="python3 -B my.py --budget 10 --mine",
-     want="rules still sensible, but scores much smaller",
-     task="""Compare <code>--budget</code> 10, 20, 45, 100. Ten labels
-     already name a rule — but not the same one 45 finds. Decide for
-     yourself where the advice stops moving.""",
-     trap="""Delete the <code>/ len(us)</code> in <code>vote</code> and
-     almost every bin goes negative: the 39 rest rows out-vote the 6 best
-     ones, and you keep 3 rules instead of 12.""")),
+   ex=dict(run="python3 -B my.py --budget 10 --mine",
+     see="0.15 origin = 3",
+     then="""Buy more labels: <code>--budget 45</code>, then
+     <code>--budget 100</code>.""",
+     think="""Ten labels already name a rule, but not the one 45 finds.
+     When did the advice stop moving?""",
+     trap="""Scores shrink as the budget grows: they are per-row averages,
+     so more rows means a smaller share each. Compare order, not size.""")),
 ]
 
 IDIOMS = [
@@ -192,6 +183,10 @@ IDIOMS = [
   "Assign and test at once: <code>if line := line.strip()</code> skips blanks without a second variable."),
  ("<code>*k</code> unpacking", "gains",
   "<code>(s, *k)</code> splices a dict key into a tuple, so <code>(at, v), s</code> never has to be taken apart."),
+ ("<code>yield</code> generators", "csv, ensemble",
+  "Rows stream: <code>csv</code> never holds the file, <code>leaves</code> never holds 30 leaves."),
+ ("<code>def f(rows=[])</code>", "clone",
+  "Python's famous mutable-default trap &mdash; safe here only because <code>clone</code> never writes to it."),
  ("<code>globals()</code> dispatch", "cli",
   "The CLI is the test list. <code>-x</code> looks up <code>test_x</code>, so adding a test adds a flag."),
 ]
@@ -218,6 +213,23 @@ FURTHER = [
   ("[3]", "Contrast Set Mining", "Rules come from what best rows do that rest rows do not.", ["gains"]),
   ("[4]", "Random Projection Forests", "Random poles, median splits, thirty votes.", ["indexTree","ensemble"]),
  ]),
+]
+
+ADVANCED = [
+ ("Make a summary forget", ["welford"],
+  """<code>welford</code> only adds. Give it an <code>inc=-1</code> mode that
+  subtracts a value back out, and show that adding then removing a row
+  returns the exact original <code>(n, mu, m2)</code>. Where would a tree
+  learner want this?"""),
+ ("Rebuild the leak yourself", ["clone","gains"],
+  """Lesson 3 showed you the leak. Now write it: in <code>my.py</code>, score
+  the same labels twice, once with summaries from the labels and once from
+  the whole table, and print the overlap. No flag does this."""),
+ ("Find where the ensemble wins", ["ensemble","classify"],
+  """On soybean, 30 voters still lose to 1nn. Using
+  <code>--file ... --voters N --acc</code>, find a table where the ensemble
+  wins, and one where more voters make it worse. What do they have in
+  common?"""),
 ]
 
 # ---- html ----------------------------------------------------------
@@ -247,11 +259,13 @@ for i, L in enumerate(LESSONS, 1):
   <p class="pillrow">Open in the graph: {pills(L['nodes'])}</p>
   <div class="try">
     <h4>Try it &middot; 5 minutes</h4>
-    {f'<p class="hard"><b>Warning: not easy.</b> {e["hard"]}</p>' if e.get("hard") else ""}
-    <pre><code>{esc(e['cmd'])}</code></pre>
-    <p><b>You should see:</b> {e['want']}</p>
-    <p><b>Now change it:</b> {e['task']}</p>
-    <p class="trap"><b>If it looks wrong:</b> {e['trap']}</p>
+    <p class="st"><b>1 &middot; Run this</b> &mdash; copy the whole line.</p>
+    <pre><code>{esc(e['run'])}</code></pre>
+    <p class="st"><b>2 &middot; You should see</b><br>
+       <code>{esc(e['see'])}</code></p>
+    <p class="st"><b>3 &middot; Change one thing</b><br>{e['then']}</p>
+    <p class="st"><b>4 &middot; Think</b><br>{e['think']}</p>
+    <p class="trap"><b>If it looks wrong</b><br>{e['trap']}</p>
     {solution(L['ans'])}
   </div>
 </article>""")
@@ -259,6 +273,11 @@ for i, L in enumerate(LESSONS, 1):
 idiom_rows = "".join(
   f"<tr><td>{a}</td><td class='where'>{b}</td><td>{c}</td></tr>"
   for a, b, c in IDIOMS)
+
+adv_html = "".join(
+  f'''<div class="card"><h4>{i}. {title}</h4><p>{body}</p>
+  <p class="pillrow">{pills(ns)}</p></div>'''
+  for i, (title, ns, body) in enumerate(ADVANCED, 1))
 
 far_cols = ""
 for title, items in FURTHER:
@@ -273,6 +292,7 @@ doc = open(sys.argv[4]).read() if len(sys.argv) > 4 else ""
 page = doc.replace("@@LESSONS@@", "".join(lesson_html)) \
           .replace("@@IDIOMS@@", idiom_rows) \
           .replace("@@FURTHER@@", far_cols) \
+          .replace("@@ADVANCED@@", adv_html) \
           .replace("@@DATA@@", json.dumps(D, separators=(",", ":"))) \
           .replace("@@NLINES@@", str(J["nlines"])) \
           .replace("@@NDEFS@@", str(J["ndefs"])) \

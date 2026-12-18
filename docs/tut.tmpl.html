@@ -97,6 +97,15 @@ h4{font-size:.95rem;margin:0 0 .4em}
  text-transform:uppercase}
 .try p{margin:.35em 0;font-size:14.5px}
 .trap{color:var(--warm)}
+.st{margin:.45em 0;font-size:14.5px}
+.st b{color:var(--accent);font:700 12px var(--mono);letter-spacing:.04em}
+#peek{position:fixed;right:14px;bottom:14px;width:min(430px,92vw);z-index:40;
+ background:var(--card);border:1px solid var(--accent);border-radius:10px;
+ padding:10px 13px;box-shadow:0 8px 28px rgba(0,0,0,.28);display:none}
+#peek.on{display:block}
+#peek pre{max-height:40vh;overflow:auto;font-size:11.5px}
+#peek .x{float:right;cursor:pointer;border:0;background:none;color:var(--soft);
+ font:700 15px var(--mono)}
 .hard{background:color-mix(in srgb,var(--warm) 12%,transparent);
  border-left:3px solid var(--warm);border-radius:0 5px 5px 0;
  padding:.45em .7em;margin:.4em 0 .6em}
@@ -114,6 +123,9 @@ td.where{font:12px var(--mono);color:var(--soft);white-space:nowrap}
 .far{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
 .farcol ul{list-style:none;margin:0;padding:0}
 .farcol li{border-bottom:1px solid var(--line);padding:9px 0;font-size:14px}
+.refs{list-style:none;margin:0;padding:0;font-size:13px}
+.refs li{padding:5px 0;border-bottom:1px solid var(--line);line-height:1.45}
+.refs li:last-child{border:0}
 .acr{display:inline-block;background:var(--accent);color:var(--card);
  font:700 10px var(--mono);border-radius:4px;padding:1px 6px;margin-right:7px}
 footer{border-top:1px solid var(--line);padding:18px 0 50px;color:var(--soft);font-size:12px}
@@ -122,11 +134,12 @@ footer pre{font-size:10.5px;max-height:230px;overflow:auto}
 
 <nav class="bar"><div class="wrap">
  <a href="#aha">1 · Aha!</a><a href="#map">2 · Call graph</a>
- <a href="#walk">3 · Lessons</a><a href="#idioms">4 · Idioms</a>
+ <a href="#walk">3 · Lessons</a><a href="#adv">Advanced</a><a href="#idioms">4 · Idioms</a>
  <a href="#far">5 · Further</a><a href="#refs">6 · References</a>
  <button id="theme">◐ theme</button>
 </div></nav>
 
+<div id="peek"></div>
 <div class="wrap">
 <header class="top">
  <h1>One file, many lessons: <code>enuf.py</code></h1>
@@ -203,6 +216,13 @@ for r in rows[-3:]: print(f"{disty(t,r):.2f}   {r}")</code></pre></div>
  @@LESSONS@@
 </section>
 
+<section id="adv">
+ <div class="kicker">Advanced &middot; when the seven are easy</div>
+ <h2>Three that need real code</h2>
+ <p>No flag does these. Each is an hour, not five minutes.</p>
+ <div class="cards">@@ADVANCED@@</div>
+</section>
+
 <section id="idioms">
  <div class="kicker">04 · Python idioms decoder</div>
  <h2>Constructs you will meet in this file</h2>
@@ -217,22 +237,43 @@ for r in rows[-3:]: print(f"{disty(t,r):.2f}   {r}")</code></pre></div>
 </section>
 
 <section id="refs">
- <div class="kicker">06 · References</div>
+ <div class="kicker">06 &middot; References</div>
  <h2>Where this comes from</h2>
  <div class="cards">
-  <div class="card"><h4>What inference does <code>enuf</code> support?</h4>
+  <div class="card"><h4>What this code supports</h4>
    <p>Instance-based reasoning over mixed tables: <code>distx</code> for
-   row-to-row similarity, <code>disty</code> for ranking against goals, and
-   bins for explanation.</p></div>
+   row-to-row similarity, <code>disty</code> for ranking against goals,
+   bins for explanation.</p>
+   <p class="pillrow"><button class="pill" data-go="distx">distx</button>
+   <button class="pill" data-go="disty">disty</button>
+   <button class="pill" data-go="borders">borders</button></p></div>
   <div class="card"><h4>Foundations</h4>
-   <p>Cover &amp; Hart (1967) on nearest-neighbour error bounds; Welford
-   (1962) on streaming variance; Barbara Liskov,
-   <a href="https://www.youtube.com/watch?v=qAKrMdUycb8&amp;t=4150s">The Power
-   of Abstraction</a> (2008 Turing lecture) — see 1:09:10 on modularity.</p></div>
+   <ul class="refs">
+    <li>Cover &amp; Hart (1967), <i>Nearest neighbor pattern
+     classification</i>, IEEE Trans. Inf. Theory 13(1):21&ndash;27.
+     <a href="https://doi.org/10.1109/TIT.1967.1053964">doi</a></li>
+    <li>Welford (1962), <i>Note on a method for calculating corrected sums
+     of squares and products</i>, Technometrics 4(3):419&ndash;420.
+     <a href="https://doi.org/10.1080/00401706.1962.10490022">doi</a></li>
+    <li>Aha, Kibler &amp; Albert (1991), <i>Instance-based learning
+     algorithms</i>, Machine Learning 6:37&ndash;66.
+     <a href="https://doi.org/10.1007/BF00153759">doi</a></li>
+    <li>Liskov (2008), <i>The Power of Abstraction</i>, ACM Turing lecture
+     &mdash; see 1:09:10.
+     <a href="https://www.youtube.com/watch?v=qAKrMdUycb8&amp;t=4150s">video</a></li>
+   </ul></div>
   <div class="card"><h4>Applied in SE</h4>
-   <p>Shepperd &amp; Schofield (1997) estimating effort by analogy; Turhan et
-   al. (2009) the Burak filter for cross-project defects; Menzies et al. on
-   few-label configuration tuning.</p></div>
+   <ul class="refs">
+    <li>Shepperd &amp; Schofield (1997), <i>Estimating software project
+     effort using analogies</i>, IEEE TSE 23(11):736&ndash;743.
+     <a href="https://doi.org/10.1109/32.637387">doi</a></li>
+    <li>Turhan, Menzies, Bener &amp; Di Stefano (2009), <i>On the relative
+     value of cross-company and within-company data</i>, EMSE
+     14(5):540&ndash;578 &mdash; the Burak filter.
+     <a href="https://doi.org/10.1007/s10664-008-9103-7">doi</a></li>
+    <li>MOOT, the data used throughout.
+     <a href="https://github.com/timm/moot">github.com/timm/moot</a></li>
+   </ul></div>
  </div>
 </section>
 </div>
@@ -361,11 +402,32 @@ svg.addEventListener("keydown", e => {
   const g = e.target.closest(".node");
   if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); show(g.dataset.n); }
 });
+const peek = document.getElementById("peek");
+peek.addEventListener("click", e => {
+  if (e.target.classList.contains("x")) peek.classList.remove("on");
+});
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-go]");
   if (!b) return;
-  show(b.dataset.go);
-  document.getElementById("map").scrollIntoView({behavior: "smooth", block: "start"});
+  const n = b.dataset.go, d = D[n];
+  show(n);
+  if (e.shiftKey || b.closest("#insp")) {       // shift, or already in the panel
+    document.getElementById("map").scrollIntoView({behavior: "smooth"});
+    peek.classList.remove("on");
+    return;
+  }
+  peek.innerHTML = `<button class="x" title="close">&times;</button>
+    <h3 style="margin:0;font:700 1rem var(--mono);color:var(--accent)">${n}</h3>
+    <span class="where" style="font:11px var(--mono);color:var(--soft)">${
+      d.section} &middot; line ${d.line}</span>
+    ${d.doc ? `<p style="font-size:13px">${d.doc}</p>` : ""}
+    <pre><code>${hl(d.src)}</code></pre>
+    <p style="font-size:12px;color:var(--soft)">shift-click a pill to jump to
+    the graph instead</p>`;
+  peek.classList.add("on");
+});
+addEventListener("keydown", e => {
+  if (e.key === "Escape") peek.classList.remove("on");
 });
 leg.innerHTML = `<button data-s="" aria-pressed="true">all (${NAMES.length})</button>` +
   SECTS.map(x => `<button data-s="${x}" aria-pressed="false">${x}` +

@@ -97,6 +97,15 @@ h4{font-size:.95rem;margin:0 0 .4em}
  text-transform:uppercase}
 .try p{margin:.35em 0;font-size:14.5px}
 .trap{color:var(--warm)}
+.st{margin:.45em 0;font-size:14.5px}
+.st b{color:var(--accent);font:700 12px var(--mono);letter-spacing:.04em}
+#peek{position:fixed;right:14px;bottom:14px;width:min(430px,92vw);z-index:40;
+ background:var(--card);border:1px solid var(--accent);border-radius:10px;
+ padding:10px 13px;box-shadow:0 8px 28px rgba(0,0,0,.28);display:none}
+#peek.on{display:block}
+#peek pre{max-height:40vh;overflow:auto;font-size:11.5px}
+#peek .x{float:right;cursor:pointer;border:0;background:none;color:var(--soft);
+ font:700 15px var(--mono)}
 .hard{background:color-mix(in srgb,var(--warm) 12%,transparent);
  border-left:3px solid var(--warm);border-radius:0 5px 5px 0;
  padding:.45em .7em;margin:.4em 0 .6em}
@@ -114,6 +123,9 @@ td.where{font:12px var(--mono);color:var(--soft);white-space:nowrap}
 .far{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
 .farcol ul{list-style:none;margin:0;padding:0}
 .farcol li{border-bottom:1px solid var(--line);padding:9px 0;font-size:14px}
+.refs{list-style:none;margin:0;padding:0;font-size:13px}
+.refs li{padding:5px 0;border-bottom:1px solid var(--line);line-height:1.45}
+.refs li:last-child{border:0}
 .acr{display:inline-block;background:var(--accent);color:var(--card);
  font:700 10px var(--mono);border-radius:4px;padding:1px 6px;margin-right:7px}
 footer{border-top:1px solid var(--line);padding:18px 0 50px;color:var(--soft);font-size:12px}
@@ -122,11 +134,12 @@ footer pre{font-size:10.5px;max-height:230px;overflow:auto}
 
 <nav class="bar"><div class="wrap">
  <a href="#aha">1 · Aha!</a><a href="#map">2 · Call graph</a>
- <a href="#walk">3 · Lessons</a><a href="#idioms">4 · Idioms</a>
+ <a href="#walk">3 · Lessons</a><a href="#adv">Advanced</a><a href="#idioms">4 · Idioms</a>
  <a href="#far">5 · Further</a><a href="#refs">6 · References</a>
  <button id="theme">◐ theme</button>
 </div></nav>
 
+<div id="peek"></div>
 <div class="wrap">
 <header class="top">
  <h1>One file, many lessons: <code>enuf.py</code></h1>
@@ -222,17 +235,16 @@ for r in rows[-3:]: print(f"{disty(t,r):.2f}   {r}")</code></pre></div>
   <p class="pillrow">Open in the graph: <button class="pill" data-go="Tbl">Tbl</button></p>
   <div class="try">
     <h4>Try it &middot; 5 minutes</h4>
-    
+    <p class="st"><b>1 &middot; Run this</b> &mdash; copy the whole line.</p>
     <pre><code>python3 -B my.py --rows</code></pre>
-    <p><b>You should see:</b> 398 rows, 4 x columns, 3 goals</p>
-    <p><b>Now change it:</b> Copy <code>auto93.csv</code> to <code>mine.csv</code> and rename
-     <code>Mpg+</code> to <code>Mpg-</code>. Run
-     <code>python3 -B my.py --file mine.csv --rows</code>. The counts do
-     not move — but now you are asking for the <em>worst</em> mileage.
-     Run <code>--mine</code> and watch the plan rules invert.</p>
-    <p class="trap"><b>If it looks wrong:</b> If you rename it to <code>mpg-</code> the count of x columns
-     changes too: lowercase made it a <code>Sym</code>, so the goal is now
-     scored over symbols, not numbers.</p>
+    <p class="st"><b>2 &middot; You should see</b><br>
+       <code>398 rows, 4 x columns, 3 goals</code></p>
+    <p class="st"><b>3 &middot; Change one thing</b><br>Point it at another table:<br><code>python3 -B my.py --file
+     ~/gits/moot/classify/iris.csv --rows</code></p>
+    <p class="st"><b>4 &middot; Think</b><br>iris reports <b>0 goals</b>. You configured nothing, so what
+     in that file's first line made the difference?</p>
+    <p class="trap"><b>If it looks wrong</b><br>No output? The path is wrong. The data lives wherever you
+     cloned moot.</p>
     <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --goals</code></pre><pre><code>def test_goals():
   &quot;L1. A goal&#x27;s direction lives in one character of its name.&quot;
   t = data()
@@ -263,17 +275,16 @@ def welford(num,v):
   <p class="pillrow">Open in the graph: <button class="pill" data-go="Num">Num</button> <button class="pill" data-go="Sym">Sym</button> <button class="pill" data-go="welford">welford</button> <button class="pill" data-go="entropy">entropy</button></p>
   <div class="try">
     <h4>Try it &middot; 5 minutes</h4>
-    
-    <pre><code>python3 -B my.py --tbl</code></pre>
-    <p><b>You should see:</b> mid() prints one summary per column; the assertions pass</p>
-    <p><b>Now change it:</b> In <code>my.py</code>, write
-     <code>print(div(adds([1,2,3,4,5])))</code>. You should get
-     <code>1.58</code>. Now feed it <code>[1,2,3,4,500]</code> and watch the
-     spread explode — that is why <code>norm</code> later clamps at three
-     standard deviations.</p>
-    <p class="trap"><b>If it looks wrong:</b> <code>adds([])</code> raises: <code>mean</code> divides by
-     <code>len(xs)</code>. Empty columns are a caller's problem, not
-     <code>Num</code>'s.</p>
+    <p class="st"><b>1 &middot; Run this</b> &mdash; copy the whole line.</p>
+    <pre><code>python3 -B my.py --num</code></pre>
+    <p class="st"><b>2 &middot; You should see</b><br>
+       <code>[1, 2, 3, 4, 5]    mid=   3.00  div=   1.58</code></p>
+    <p class="st"><b>3 &middot; Change one thing</b><br>Read the second line, where one value is 500 instead of 5.
+     Both were summarized the same way.</p>
+    <p class="st"><b>4 &middot; Think</b><br><code>div</code> jumps from 1.58 to 222.49. If distances used
+     that spread raw, what happens to every other row?</p>
+    <p class="trap"><b>If it looks wrong</b><br>Looking for the five numbers? They are gone. Only
+     <code>(n, mu, m2)</code> was kept.</p>
     <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --welford</code></pre><pre><code>def test_welford():
   &quot;L2. Welford is exact, and one outlier swamps a spread.&quot;
   for xs in [[1,2,3,4,5], [1,2,3,4,500]]:
@@ -295,17 +306,16 @@ def welford(num,v):
   <p class="pillrow">Open in the graph: <button class="pill" data-go="clone">clone</button> <button class="pill" data-go="trainTest">trainTest</button></p>
   <div class="try">
     <h4>Try it &middot; 5 minutes</h4>
-    
+    <p class="st"><b>1 &middot; Run this</b> &mdash; copy the whole line.</p>
     <pre><code>python3 -B answers.py --leak</code></pre>
-    <p><b>You should see:</b> two rule lists, then <code>rules in common : 2 of 4</code></p>
-    <p><b>Now change it:</b> Read the two lists. Both were scored from the same 45
-     labels; only the <em>summaries</em> differ. Name the two rules that
-     survive and say why those two were robust. Harder, and there is no
-     flag for it: rebuild that comparison yourself in
-     <code>my.py</code>.</p>
-    <p class="trap"><b>If it looks wrong:</b> It will not crash, and the win gain often goes <em>up</em>.
-     That is exactly what makes leakage dangerous: the cheat looks like
-     an improvement.</p>
+    <p class="st"><b>2 &middot; You should see</b><br>
+       <code>rules in common : 2 of 4</code></p>
+    <p class="st"><b>3 &middot; Change one thing</b><br>Read the two lists above that line. Both were scored from the
+     same 45 labels; only the <em>summaries</em> came from elsewhere.</p>
+    <p class="st"><b>4 &middot; Think</b><br>Half the advice changed and nothing crashed. If you had only
+     ever seen the second list, how would you know?</p>
+    <p class="trap"><b>If it looks wrong</b><br>Nothing looks broken, and scores often look <em>better</em>.
+     That is what makes leakage expensive to find.</p>
     <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --leak</code></pre><pre><code>def test_leak():
   &quot;L3. The leak: summaries built from rows you did not pay for.&quot;
   t = data()
@@ -338,16 +348,16 @@ def welford(num,v):
   <p class="pillrow">Open in the graph: <button class="pill" data-go="disty">disty</button> <button class="pill" data-go="norm">norm</button> <button class="pill" data-go="minkowski">minkowski</button></p>
   <div class="try">
     <h4>Try it &middot; 5 minutes</h4>
-    
+    <p class="st"><b>1 &middot; Run this</b> &mdash; copy the whole line.</p>
     <pre><code>python3 -B my.py --dist</code></pre>
-    <p><b>You should see:</b> distx(r,r) is 0; all distances fall in 0..1</p>
-    <p><b>Now change it:</b> Set <code>the.p</code> to 1 (Manhattan) and rerun, then 4.
-     At <code>p=1</code> a row trades its goals freely; at
-     <code>p=4</code> one bad goal dominates. Which ranking would you
-     defend to a manager?</p>
-    <p class="trap"><b>If it looks wrong:</b> <code>p</code> is read inside <code>minkowski</code> at call
-     time, so setting <code>--p 1</code> changes distances already used
-     to pick the labels. Change it before you acquire, not after.</p>
+    <p class="st"><b>2 &middot; You should see</b><br>
+       <code>all distances fall between 0 and 1</code></p>
+    <p class="st"><b>3 &middot; Change one thing</b><br>Change the exponent:<br><code>python3 -B my.py --p 1
+     --dist</code>, then <code>--p 4</code>.</p>
+    <p class="st"><b>4 &middot; Think</b><br>At <code>p=1</code> a row trades one bad goal for two good
+     ones. At <code>p=4</code> it cannot. Which would you defend?</p>
+    <p class="trap"><b>If it looks wrong</b><br><code>--p</code> must come before <code>--dist</code>. Flags
+     run left to right, so a flag after the test is set too late.</p>
     <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --mink</code></pre><pre><code>def test_mink():
   &quot;L4. p trades &#x27;balanced&#x27; against &#x27;no goal left behind&#x27;.&quot;
   t = data()
@@ -376,14 +386,16 @@ def welford(num,v):
   <p class="pillrow">Open in the graph: <button class="pill" data-go="borders">borders</button> <button class="pill" data-go="bin">bin</button></p>
   <div class="try">
     <h4>Try it &middot; 5 minutes</h4>
-    
-    <pre><code>python3 -B my.py --bins 2 --mine</code></pre>
-    <p><b>You should see:</b> fewer, blunter rules than the default 5 bins</p>
-    <p><b>Now change it:</b> Walk <code>--bins</code> through 2, 5, 10, 20. Few bins give
-     advice too coarse to act on; many give rules backed by one or two
-     rows. Find the point where the top rule stops changing.</p>
-    <p class="trap"><b>If it looks wrong:</b> Past about 16 bins most columns stop changing at all: with 45
-     labels there are not enough distinct values left to cut.</p>
+    <p class="st"><b>1 &middot; Run this</b> &mdash; copy the whole line.</p>
+    <pre><code>python3 -B my.py --mine</code></pre>
+    <p class="st"><b>2 &middot; You should see</b><br>
+       <code>0.18 Volume = 70</code></p>
+    <p class="st"><b>3 &middot; Change one thing</b><br>Coarsen the bins:<br><code>python3 -B my.py --bins 2
+     --mine</code>, then <code>--bins 20</code>.</p>
+    <p class="st"><b>4 &middot; Think</b><br>Two bins say 'smallish engine'. Twenty name a narrow band.
+     Which could a manager act on?</p>
+    <p class="trap"><b>If it looks wrong</b><br>Top rule unchanged between 2 and 5 bins? That is real:
+     <code>Volume = 70</code> is the lowest bin either way.</p>
     <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --bins</code></pre><pre><code>def test_bins():
   &quot;L5. Too few bins cannot advise; too many advise from one row.&quot;
   t = data()
@@ -415,18 +427,16 @@ def welford(num,v):
   <p class="pillrow">Open in the graph: <button class="pill" data-go="indexTree">indexTree</button> <button class="pill" data-go="ensemble">ensemble</button></p>
   <div class="try">
     <h4>Try it &middot; 5 minutes</h4>
-    
+    <p class="st"><b>1 &middot; Run this</b> &mdash; copy the whole line.</p>
     <pre><code>python3 -B my.py --file ~/gits/moot/classify/soybean.csv --voters 3 --acc</code></pre>
-    <p><b>You should see:</b> <code>voters=  3  nn=0.547  1nn=0.878   soybean.csv</code></p>
-    <p><b>Now change it:</b> Walk <code>--voters</code> 1, 10, 30: nn climbs 0.41, 0.72,
-     0.79 and still never catches 1nn's 0.878. Now swap the file for
-     <code>iris.csv</code>, where nn passes 1nn by 30 voters (0.956 vs
-     0.942). Soybean has 19 classes in 300 rows. Why does that hurt a
-     voting ensemble more than it hurts one neighbour?</p>
-    <p class="trap"><b>If it looks wrong:</b> <code>TypeError: list indices must be integers</code> means
-     <code>klass</code> is None: either the table has no <code>!</code>
-     column, or <code>--acc</code> came before <code>--file</code>.
-     Flags run left to right, so set before you run.</p>
+    <p class="st"><b>2 &middot; You should see</b><br>
+       <code>voters=  3  nn=0.547  1nn=0.878   soybean.csv</code></p>
+    <p class="st"><b>3 &middot; Change one thing</b><br>Raise the vote: <code>--voters 10</code>, then
+     <code>--voters 30</code>. nn climbs 0.55, 0.72, 0.79.</p>
+    <p class="st"><b>4 &middot; Think</b><br>It never catches <code>1nn</code>'s 0.878. soybean holds 19
+     classes in 300 rows. What does that do to one leaf's vote?</p>
+    <p class="trap"><b>If it looks wrong</b><br><code>TypeError: list indices must be integers</code> means
+     <code>--acc</code> ran before <code>--file</code>. Order matters.</p>
     <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --voters</code></pre><pre><code>def test_voters():
   &quot;L6. More voters keep helping -- and sometimes never catch 1nn.&quot;
   t = data(&quot;~/gits/moot/classify/soybean.csv&quot;)
@@ -466,15 +476,16 @@ def welford(num,v):
   <p class="pillrow">Open in the graph: <button class="pill" data-go="gains">gains</button> <button class="pill" data-go="planner">planner</button></p>
   <div class="try">
     <h4>Try it &middot; 5 minutes</h4>
-    
+    <p class="st"><b>1 &middot; Run this</b> &mdash; copy the whole line.</p>
     <pre><code>python3 -B my.py --budget 10 --mine</code></pre>
-    <p><b>You should see:</b> rules still sensible, but scores much smaller</p>
-    <p><b>Now change it:</b> Compare <code>--budget</code> 10, 20, 45, 100. Ten labels
-     already name a rule — but not the same one 45 finds. Decide for
-     yourself where the advice stops moving.</p>
-    <p class="trap"><b>If it looks wrong:</b> Delete the <code>/ len(us)</code> in <code>vote</code> and
-     almost every bin goes negative: the 39 rest rows out-vote the 6 best
-     ones, and you keep 3 rules instead of 12.</p>
+    <p class="st"><b>2 &middot; You should see</b><br>
+       <code>0.15 origin = 3</code></p>
+    <p class="st"><b>3 &middot; Change one thing</b><br>Buy more labels: <code>--budget 45</code>, then
+     <code>--budget 100</code>.</p>
+    <p class="st"><b>4 &middot; Think</b><br>Ten labels already name a rule, but not the one 45 finds.
+     When did the advice stop moving?</p>
+    <p class="trap"><b>If it looks wrong</b><br>Scores shrink as the budget grows: they are per-row averages,
+     so more rows means a smaller share each. Compare order, not size.</p>
     <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --budget</code></pre><pre><code>def test_budget():
   &quot;L7. Cheap budgets find a rule, but not always the same rule.&quot;
   t = data()
@@ -490,11 +501,29 @@ def welford(num,v):
 </article>
 </section>
 
+<section id="adv">
+ <div class="kicker">Advanced &middot; when the seven are easy</div>
+ <h2>Three that need real code</h2>
+ <p>No flag does these. Each is an hour, not five minutes.</p>
+ <div class="cards"><div class="card"><h4>1. Make a summary forget</h4><p><code>welford</code> only adds. Give it an <code>inc=-1</code> mode that
+  subtracts a value back out, and show that adding then removing a row
+  returns the exact original <code>(n, mu, m2)</code>. Where would a tree
+  learner want this?</p>
+  <p class="pillrow"><button class="pill" data-go="welford">welford</button></p></div><div class="card"><h4>2. Rebuild the leak yourself</h4><p>Lesson 3 showed you the leak. Now write it: in <code>my.py</code>, score
+  the same labels twice, once with summaries from the labels and once from
+  the whole table, and print the overlap. No flag does this.</p>
+  <p class="pillrow"><button class="pill" data-go="clone">clone</button> <button class="pill" data-go="gains">gains</button></p></div><div class="card"><h4>3. Find where the ensemble wins</h4><p>On soybean, 30 voters still lose to 1nn. Using
+  <code>--file ... --voters N --acc</code>, find a table where the ensemble
+  wins, and one where more voters make it worse. What do they have in
+  common?</p>
+  <p class="pillrow"><button class="pill" data-go="ensemble">ensemble</button> <button class="pill" data-go="classify">classify</button></p></div></div>
+</section>
+
 <section id="idioms">
  <div class="kicker">04 · Python idioms decoder</div>
  <h2>Constructs you will meet in this file</h2>
  <table><thead><tr><th>Idiom</th><th>Where</th><th>What it does here</th></tr>
- </thead><tbody><tr><td><code>o = SimpleNamespace</code></td><td class='where'>the, Tbl, cols</td><td>Dotted access without writing a class. <code>o(rows=[], cols=...)</code> is a record, made on the spot.</td></tr><tr><td><code>match</code> / <code>case</code></td><td class='where'>add, mid, div</td><td>Structural polymorphism: one function serves Num, Sym and Tbl by matching their <em>shape</em>, not their type name.</td></tr><tr><td><code>A if cond else B</code></td><td class='where'>bin, borders, norm</td><td>Ternary. <code>bin</code> returns <code>x</code> unchanged when there are no borders, else the border below it.</td></tr><tr><td><code>sorted(xs, key=fn)</code></td><td class='where'>planner, acquire, someCols</td><td>Higher-order hook (OCP): change the ranking by passing a different function, not by editing the sort.</td></tr><tr><td><code>lambda</code> closures</td><td class='where'>win, yOfNearestX, regress</td><td>A function that remembers a table. <code>win(tbl)</code> returns a scorer with <code>tbl</code> already baked in.</td></tr><tr><td><code>:=</code> walrus</td><td class='where'>csv</td><td>Assign and test at once: <code>if line := line.strip()</code> skips blanks without a second variable.</td></tr><tr><td><code>*k</code> unpacking</td><td class='where'>gains</td><td><code>(s, *k)</code> splices a dict key into a tuple, so <code>(at, v), s</code> never has to be taken apart.</td></tr><tr><td><code>globals()</code> dispatch</td><td class='where'>cli</td><td>The CLI is the test list. <code>-x</code> looks up <code>test_x</code>, so adding a test adds a flag.</td></tr></tbody></table>
+ </thead><tbody><tr><td><code>o = SimpleNamespace</code></td><td class='where'>the, Tbl, cols</td><td>Dotted access without writing a class. <code>o(rows=[], cols=...)</code> is a record, made on the spot.</td></tr><tr><td><code>match</code> / <code>case</code></td><td class='where'>add, mid, div</td><td>Structural polymorphism: one function serves Num, Sym and Tbl by matching their <em>shape</em>, not their type name.</td></tr><tr><td><code>A if cond else B</code></td><td class='where'>bin, borders, norm</td><td>Ternary. <code>bin</code> returns <code>x</code> unchanged when there are no borders, else the border below it.</td></tr><tr><td><code>sorted(xs, key=fn)</code></td><td class='where'>planner, acquire, someCols</td><td>Higher-order hook (OCP): change the ranking by passing a different function, not by editing the sort.</td></tr><tr><td><code>lambda</code> closures</td><td class='where'>win, yOfNearestX, regress</td><td>A function that remembers a table. <code>win(tbl)</code> returns a scorer with <code>tbl</code> already baked in.</td></tr><tr><td><code>:=</code> walrus</td><td class='where'>csv</td><td>Assign and test at once: <code>if line := line.strip()</code> skips blanks without a second variable.</td></tr><tr><td><code>*k</code> unpacking</td><td class='where'>gains</td><td><code>(s, *k)</code> splices a dict key into a tuple, so <code>(at, v), s</code> never has to be taken apart.</td></tr><tr><td><code>yield</code> generators</td><td class='where'>csv, ensemble</td><td>Rows stream: <code>csv</code> never holds the file, <code>leaves</code> never holds 30 leaves.</td></tr><tr><td><code>def f(rows=[])</code></td><td class='where'>clone</td><td>Python's famous mutable-default trap &mdash; safe here only because <code>clone</code> never writes to it.</td></tr><tr><td><code>globals()</code> dispatch</td><td class='where'>cli</td><td>The CLI is the test list. <code>-x</code> looks up <code>test_x</code>, so adding a test adds a flag.</td></tr></tbody></table>
 </section>
 
 <section id="far">
@@ -504,22 +533,43 @@ def welford(num,v):
 </section>
 
 <section id="refs">
- <div class="kicker">06 · References</div>
+ <div class="kicker">06 &middot; References</div>
  <h2>Where this comes from</h2>
  <div class="cards">
-  <div class="card"><h4>What inference does <code>enuf</code> support?</h4>
+  <div class="card"><h4>What this code supports</h4>
    <p>Instance-based reasoning over mixed tables: <code>distx</code> for
-   row-to-row similarity, <code>disty</code> for ranking against goals, and
-   bins for explanation.</p></div>
+   row-to-row similarity, <code>disty</code> for ranking against goals,
+   bins for explanation.</p>
+   <p class="pillrow"><button class="pill" data-go="distx">distx</button>
+   <button class="pill" data-go="disty">disty</button>
+   <button class="pill" data-go="borders">borders</button></p></div>
   <div class="card"><h4>Foundations</h4>
-   <p>Cover &amp; Hart (1967) on nearest-neighbour error bounds; Welford
-   (1962) on streaming variance; Barbara Liskov,
-   <a href="https://www.youtube.com/watch?v=qAKrMdUycb8&amp;t=4150s">The Power
-   of Abstraction</a> (2008 Turing lecture) — see 1:09:10 on modularity.</p></div>
+   <ul class="refs">
+    <li>Cover &amp; Hart (1967), <i>Nearest neighbor pattern
+     classification</i>, IEEE Trans. Inf. Theory 13(1):21&ndash;27.
+     <a href="https://doi.org/10.1109/TIT.1967.1053964">doi</a></li>
+    <li>Welford (1962), <i>Note on a method for calculating corrected sums
+     of squares and products</i>, Technometrics 4(3):419&ndash;420.
+     <a href="https://doi.org/10.1080/00401706.1962.10490022">doi</a></li>
+    <li>Aha, Kibler &amp; Albert (1991), <i>Instance-based learning
+     algorithms</i>, Machine Learning 6:37&ndash;66.
+     <a href="https://doi.org/10.1007/BF00153759">doi</a></li>
+    <li>Liskov (2008), <i>The Power of Abstraction</i>, ACM Turing lecture
+     &mdash; see 1:09:10.
+     <a href="https://www.youtube.com/watch?v=qAKrMdUycb8&amp;t=4150s">video</a></li>
+   </ul></div>
   <div class="card"><h4>Applied in SE</h4>
-   <p>Shepperd &amp; Schofield (1997) estimating effort by analogy; Turhan et
-   al. (2009) the Burak filter for cross-project defects; Menzies et al. on
-   few-label configuration tuning.</p></div>
+   <ul class="refs">
+    <li>Shepperd &amp; Schofield (1997), <i>Estimating software project
+     effort using analogies</i>, IEEE TSE 23(11):736&ndash;743.
+     <a href="https://doi.org/10.1109/32.637387">doi</a></li>
+    <li>Turhan, Menzies, Bener &amp; Di Stefano (2009), <i>On the relative
+     value of cross-company and within-company data</i>, EMSE
+     14(5):540&ndash;578 &mdash; the Burak filter.
+     <a href="https://doi.org/10.1007/s10664-008-9103-7">doi</a></li>
+    <li>MOOT, the data used throughout.
+     <a href="https://github.com/timm/moot">github.com/timm/moot</a></li>
+   </ul></div>
  </div>
 </section>
 </div>
@@ -593,10 +643,24 @@ leaves them with homework they can run.
      evidence, explain what you see) and keep the construction as a
      flagged stretch goal.
      Every function name is a pill that selects its node in the graph.
-     EVERY LESSON ENDS IN A FIVE-MINUTE EXERCISE with three parts: the
-     command to run, what correct output looks like, and one change to
-     make. Add a fourth, &quot;if it looks wrong&quot;, naming the most likely
-     mistake and what it proves. Prefer exercises driven by existing
+     EVERY LESSON ENDS IN A FIVE-MINUTE EXERCISE, written for someone
+     who has never run this code and may not know Python. Four
+     numbered steps, in this order, every time:
+       1 Run this   - ONE line they can copy whole and paste. No file
+                      to edit, no code to write, no cd. It must print
+                      something immediately: the first win is what
+                      buys their attention for the next twenty minutes.
+       2 You should see - the real output, verbatim, so they can tell
+                      success from silence without judgement.
+       3 Change one thing - one flag, one number. Not a refactor.
+       4 Think      - one question answerable by LOOKING at the output
+                      they now have, not by reasoning about internals.
+     Then &quot;if it looks wrong&quot;, naming the most likely mistake and what
+     it proves. Anything demanding new code, a file edit, or more than
+     five minutes does NOT belong in a lesson: it goes in a separate
+     Advanced section after the seven, where 2-3 stumpers are clearly
+     marked as an hour&#x27;s work. Keeping them inline scares off exactly
+     the reader the walkthrough exists to serve. Prefer exercises driven by existing
      `-flag`s and `test_x` functions over ones needing new code; the
      student edits {SCRATCH_FILE}, which already imports everything and
      ends with the same `cli(globals())` line as the source file.
@@ -607,6 +671,13 @@ leaves them with homework they can run.
    - 6 References: three cards. What inference this supports; the
      foundational papers; recent refereed SE work applying it. Include
      Liskov&#x27;s 2008 Turing lecture &quot;The Power of Abstraction&quot; at 1:09:10.
+     EVERY reference carries a working link -- a DOI where one exists,
+     else a stable URL. Author-and-year with no link is a dead end for
+     a student, who then cannot follow the one thread that interested
+     them. Give full citation (authors, year, title, venue, pages) so
+     the entry survives the link rotting, and check each link resolves
+     before shipping; a 403 from a publisher blocking robots is fine,
+     a 404 is not.
    - Footer: this prompt, collapsed.
 
 4. Mechanics: zero external dependencies, zero horizontal scrolling
@@ -732,11 +803,32 @@ svg.addEventListener("keydown", e => {
   const g = e.target.closest(".node");
   if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); show(g.dataset.n); }
 });
+const peek = document.getElementById("peek");
+peek.addEventListener("click", e => {
+  if (e.target.classList.contains("x")) peek.classList.remove("on");
+});
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-go]");
   if (!b) return;
-  show(b.dataset.go);
-  document.getElementById("map").scrollIntoView({behavior: "smooth", block: "start"});
+  const n = b.dataset.go, d = D[n];
+  show(n);
+  if (e.shiftKey || b.closest("#insp")) {       // shift, or already in the panel
+    document.getElementById("map").scrollIntoView({behavior: "smooth"});
+    peek.classList.remove("on");
+    return;
+  }
+  peek.innerHTML = `<button class="x" title="close">&times;</button>
+    <h3 style="margin:0;font:700 1rem var(--mono);color:var(--accent)">${n}</h3>
+    <span class="where" style="font:11px var(--mono);color:var(--soft)">${
+      d.section} &middot; line ${d.line}</span>
+    ${d.doc ? `<p style="font-size:13px">${d.doc}</p>` : ""}
+    <pre><code>${hl(d.src)}</code></pre>
+    <p style="font-size:12px;color:var(--soft)">shift-click a pill to jump to
+    the graph instead</p>`;
+  peek.classList.add("on");
+});
+addEventListener("keydown", e => {
+  if (e.key === "Escape") peek.classList.remove("on");
 });
 leg.innerHTML = `<button data-s="" aria-pressed="true">all (${NAMES.length})</button>` +
   SECTS.map(x => `<button data-s="${x}" aria-pressed="false">${x}` +

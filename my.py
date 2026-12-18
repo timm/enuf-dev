@@ -23,6 +23,12 @@ def test_mine():
   for s, at, v in rules[:5]:
     print(f"{s:8.2f} {t.cols.names[at]} = {v}")
 
+def test_num():
+  "Summarize five numbers, then the same five with an outlier."
+  for xs in [[1,2,3,4,5], [1,2,3,4,500]]:
+    num = adds(xs)
+    print(f"{str(xs):18} mid={mid(num):7.2f}  div={div(num):7.2f}")
+
 def test_acc():
   "nn(voters) vs 1nn, on whatever --file says. Needs a `!` column."
   t = data(); at = t.cols.klass

@@ -64,10 +64,24 @@ leaves them with homework they can run.
      evidence, explain what you see) and keep the construction as a
      flagged stretch goal.
      Every function name is a pill that selects its node in the graph.
-     EVERY LESSON ENDS IN A FIVE-MINUTE EXERCISE with three parts: the
-     command to run, what correct output looks like, and one change to
-     make. Add a fourth, "if it looks wrong", naming the most likely
-     mistake and what it proves. Prefer exercises driven by existing
+     EVERY LESSON ENDS IN A FIVE-MINUTE EXERCISE, written for someone
+     who has never run this code and may not know Python. Four
+     numbered steps, in this order, every time:
+       1 Run this   - ONE line they can copy whole and paste. No file
+                      to edit, no code to write, no cd. It must print
+                      something immediately: the first win is what
+                      buys their attention for the next twenty minutes.
+       2 You should see - the real output, verbatim, so they can tell
+                      success from silence without judgement.
+       3 Change one thing - one flag, one number. Not a refactor.
+       4 Think      - one question answerable by LOOKING at the output
+                      they now have, not by reasoning about internals.
+     Then "if it looks wrong", naming the most likely mistake and what
+     it proves. Anything demanding new code, a file edit, or more than
+     five minutes does NOT belong in a lesson: it goes in a separate
+     Advanced section after the seven, where 2-3 stumpers are clearly
+     marked as an hour's work. Keeping them inline scares off exactly
+     the reader the walkthrough exists to serve. Prefer exercises driven by existing
      `-flag`s and `test_x` functions over ones needing new code; the
      student edits {SCRATCH_FILE}, which already imports everything and
      ends with the same `cli(globals())` line as the source file.
@@ -78,6 +92,13 @@ leaves them with homework they can run.
    - 6 References: three cards. What inference this supports; the
      foundational papers; recent refereed SE work applying it. Include
      Liskov's 2008 Turing lecture "The Power of Abstraction" at 1:09:10.
+     EVERY reference carries a working link -- a DOI where one exists,
+     else a stable URL. Author-and-year with no link is a dead end for
+     a student, who then cannot follow the one thread that interested
+     them. Give full citation (authors, year, title, venue, pages) so
+     the entry survives the link rotting, and check each link resolves
+     before shipping; a 403 from a publisher blocking robots is fine,
+     a 404 is not.
    - Footer: this prompt, collapsed.
 
 4. Mechanics: zero external dependencies, zero horizontal scrolling
