@@ -97,6 +97,10 @@ h4{font-size:.95rem;margin:0 0 .4em}
  text-transform:uppercase}
 .try p{margin:.35em 0;font-size:14.5px}
 .trap{color:var(--warm)}
+.sol{margin:.5em 0 0}
+.sol summary{cursor:pointer;font:700 11px var(--mono);letter-spacing:.06em;
+ color:var(--soft);text-transform:uppercase}
+.sol summary:hover{color:var(--accent)}
 .pillrow{margin:.4em 0;font-size:13px;color:var(--soft)}
 /* tables */
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -224,6 +228,15 @@ for r in rows[-3:]: print(f"{disty(t,r):.2f}   {r}")</code></pre></div>
     <p class="trap"><b>If it looks wrong:</b> If you rename it to <code>mpg-</code> the count of x columns
      changes too: lowercase made it a <code>Sym</code>, so the goal is now
      scored over symbols, not numbers.</p>
+    <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --ans1</code></pre><pre><code>def test_ans1():
+  &quot;L1. A goal&#x27;s direction lives in one character of its name.&quot;
+  t = data()
+  names = t.cols.names[:]                 # flip Mpg+ to Mpg-
+  names[-1] = &quot;Mpg-&quot;
+  flipped = Tbl([names] + t.rows)
+  for tbl, lab in [(t, &quot;Mpg+ (maximize)&quot;), (flipped, &quot;Mpg- (minimize)&quot;)]:
+    best = min(tbl.rows, key=lambda r: disty(tbl, r))
+    print(f&quot;{lab:16} best row has mpg = {best[-1]}&quot;)</code></pre></details>
   </div>
 </article>
 <article class="lesson" id="L2">
@@ -252,6 +265,12 @@ for r in rows[-3:]: print(f"{disty(t,r):.2f}   {r}")</code></pre></div>
     <p class="trap"><b>If it looks wrong:</b> <code>adds([])</code> raises: <code>mean</code> divides by
      <code>len(xs)</code>. Empty columns are a caller's problem, not
      <code>Num</code>'s.</p>
+    <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --ans2</code></pre><pre><code>def test_ans2():
+  &quot;L2. Welford is exact, and one outlier swamps a spread.&quot;
+  for xs in [[1,2,3,4,5], [1,2,3,4,500]]:
+    num = adds(xs)
+    print(f&quot;{str(xs):18} mid={mid(num):7.2f}  div={div(num):7.2f}&quot;)
+  print(&quot;norm clamps at 3 sd, so the 500 cannot drag every distance&quot;)</code></pre></details>
   </div>
 </article>
 <article class="lesson" id="L3">
@@ -276,6 +295,21 @@ for r in rows[-3:]: print(f"{disty(t,r):.2f}   {r}")</code></pre></div>
     <p class="trap"><b>If it looks wrong:</b> It will not crash, and the win gain often goes <em>up</em>.
      That is exactly what makes leakage dangerous: the cheat looks like
      an improvement.</p>
+    <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --ans3</code></pre><pre><code>def test_ans3():
+  &quot;L3. The leak: summaries built from rows you did not pay for.&quot;
+  t = data()
+  lab = acquire(t, trainTest(t.rows, the.testRatio)[0])
+  def top4(scope):
+    tt = clone(t, scope); y = lambda r: disty(tt, r)
+    L = sorted(lab, key=y); n = int(sqrt(len(L)))
+    xb = {at: borders(tt.cols.all[at], [r[at] for r in L], the.bins)
+          for at in tt.cols.x}
+    return [(t.cols.names[at], v)
+            for _, at, v in gains(L[:n], L[n:], y, xb)[:4]]
+  honest, leaky = top4(lab), top4(t.rows)
+  print(&quot;from labels only:&quot;, honest)
+  print(&quot;from whole table:&quot;, leaky)
+  print(&quot;rules in common :&quot;, len(set(honest) &amp; set(leaky)), &quot;of 4&quot;)</code></pre></details>
   </div>
 </article>
 <article class="lesson" id="L4">
@@ -302,6 +336,14 @@ for r in rows[-3:]: print(f"{disty(t,r):.2f}   {r}")</code></pre></div>
     <p class="trap"><b>If it looks wrong:</b> <code>p</code> is read inside <code>minkowski</code> at call
      time, so setting <code>--p 1</code> changes distances already used
      to pick the labels. Change it before you acquire, not after.</p>
+    <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --ans4</code></pre><pre><code>def test_ans4():
+  &quot;L4. p trades &#x27;balanced&#x27; against &#x27;no goal left behind&#x27;.&quot;
+  t = data()
+  for p in [1, 2, 4]:
+    the.p = p
+    best = min(t.rows, key=lambda r: disty(t, r))
+    print(f&quot;p={p}  best={best}  disty={disty(t, best):.3f}&quot;)
+  the.p = 2</code></pre></details>
   </div>
 </article>
 <article class="lesson" id="L5">
@@ -329,6 +371,18 @@ for r in rows[-3:]: print(f"{disty(t,r):.2f}   {r}")</code></pre></div>
      rows. Find the point where the top rule stops changing.</p>
     <p class="trap"><b>If it looks wrong:</b> Past about 16 bins most columns stop changing at all: with 45
      labels there are not enough distinct values left to cut.</p>
+    <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --ans5</code></pre><pre><code>def test_ans5():
+  &quot;L5. Too few bins cannot advise; too many advise from one row.&quot;
+  t = data()
+  train, _ = trainTest(t.rows, the.testRatio)
+  lab = acquire(t, train)
+  for b in [2, 5, 10, 20]:
+    the.bins = b
+    rules, _ = planner(t, lab)
+    s, at, v = rules[0]
+    print(f&quot;bins={b:3}  {len(rules):3} rules  top: &quot;
+          f&quot;{t.cols.names[at]} = {v} ({s:.2f})&quot;)
+  the.bins = 5</code></pre></details>
   </div>
 </article>
 <article class="lesson" id="L6">
@@ -357,6 +411,20 @@ for r in rows[-3:]: print(f"{disty(t,r):.2f}   {r}")</code></pre></div>
     <p class="trap"><b>If it looks wrong:</b> With <code>--voters 1</code> results swing wildly between
      seeds. Try <code>--seed</code> 1, 2, 3 and watch a single tree make
      and lose its case.</p>
+    <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --ans6</code></pre><pre><code>def test_ans6():
+  &quot;L6. Most of the ensemble&#x27;s gain arrives by about ten voters.&quot;
+  t = data(&quot;~/gits/moot/classify/diabetes.csv&quot;)
+  at = t.cols.klass
+  for v in [1, 3, 10, 30]:
+    the.voters = v
+    accs = []
+    for s in range(3):
+      random.seed(the.seed + s)
+      train, test = trainTest(t.rows, the.testRatio)
+      g = classify(t, rows=train)
+      accs += [mean(g(r) == r[at] for r in test)]
+    print(f&quot;voters={v:3}  accuracy={mean(accs):.3f}&quot;)
+  the.voters = 30</code></pre></details>
   </div>
 </article>
 <article class="lesson" id="L7">
@@ -390,6 +458,17 @@ for r in rows[-3:]: print(f"{disty(t,r):.2f}   {r}")</code></pre></div>
     <p class="trap"><b>If it looks wrong:</b> Delete the <code>/ len(us)</code> in <code>vote</code> and
      almost every bin goes negative: the 39 rest rows out-vote the 6 best
      ones, and you keep 3 rules instead of 12.</p>
+    <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --ans7</code></pre><pre><code>def test_ans7():
+  &quot;L7. The top rule is usually found long before the budget runs out.&quot;
+  t = data()
+  for b in [10, 20, 45, 100]:
+    the.budget = b
+    random.seed(the.seed)
+    train, _ = trainTest(t.rows, the.testRatio)
+    rules, _ = planner(t, acquire(t, train))
+    s, at, v = rules[0]
+    print(f&quot;budget={b:4}  top rule: {t.cols.names[at]} = {v}  ({s:.2f})&quot;)
+  the.budget = 45</code></pre></details>
   </div>
 </article>
 </section>

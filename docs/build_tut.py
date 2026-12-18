@@ -5,6 +5,9 @@ import json, re, sys, html
 J = json.load(open(sys.argv[1]))
 D = J["defs"]
 OUT = sys.argv[2]
+# worked solutions live in answers.py; the page shows its real source,
+# collapsed, so it cannot drift from what the student actually runs
+A = json.load(open(sys.argv[5]))["defs"] if len(sys.argv) > 5 else {}
 
 # ---- budgets, checked at the end -----------------------------------
 MAX_LESSON_WORDS, MIN_LESSON_WORDS = 120, 70
@@ -207,6 +210,15 @@ FURTHER = [
 ]
 
 # ---- html ----------------------------------------------------------
+def solution(i):
+  "The worked answer, collapsed, sliced straight out of answers.py."
+  k = f"test_ans{i}"
+  if k not in A: return ""
+  d = A[k]
+  return (f'<details class="sol"><summary>Worked solution</summary>'
+          f'<pre><code>python3 -B answers.py --ans{i}</code></pre>'
+          f'<pre><code>{html.escape(d["src"])}</code></pre></details>')
+
 def pills(ns):
   return " ".join(f'<button class="pill" data-go="{n}">{n}</button>' for n in ns)
 
@@ -229,6 +241,7 @@ for i, L in enumerate(LESSONS, 1):
     <p><b>You should see:</b> {e['want']}</p>
     <p><b>Now change it:</b> {e['task']}</p>
     <p class="trap"><b>If it looks wrong:</b> {e['trap']}</p>
+    {solution(i)}
   </div>
 </article>""")
 

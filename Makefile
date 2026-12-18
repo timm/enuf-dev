@@ -46,8 +46,9 @@ test: ## run enuf.py's test suite
 
 tut: ## rebuild docs/enuf-tut.html from enuf.py's ast
 	python3 docs/ast_enuf.py enuf.py > $(Tmp)/enuf.json
+	python3 docs/ast_enuf.py answers.py > $(Tmp)/answers.json
 	python3 docs/build_tut.py $(Tmp)/enuf.json docs/enuf-tut.html \
-	        docs/enuf-tut.prompt.txt docs/tut.tmpl.html
+	        docs/enuf-tut.prompt.txt docs/tut.tmpl.html $(Tmp)/answers.json
 
 package: docs/enuf.html ## stage ../enuf and build its pypi dists
 	cp enuf.py rq1.sh my.py ../enuf
