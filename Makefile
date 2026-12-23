@@ -28,7 +28,7 @@ enuf: ## generate the enuf package, and its listing, into ../enuf
 	  $$f > $(Enuf)/enuf/$$f; done
 	echo '"enuf: just enough to plan, classify and regress."' \
 	  > $(Enuf)/enuf/__init__.py
-	python3 hi.py auto $(Mods) | \
+	python3 etc/hi.py auto $(Mods) | \
 	  sed '1s|<title>[^<]*|<title>enuf|' > $(Enuf)/docs/enuf.html
 	cd $(Enuf) && git status --short
 
