@@ -1,10 +1,11 @@
 #!/usr/bin/env -S python3 -B
 # vim: set et ts=2 sw=2 sts=2 cc=75 :
-# rdr3 : ripple-down rules, in four rungs. Each adds one idea.
+# rdr3 : ripple-down rules, in five rungs. Each adds one idea.
 #   RDR0 : what is the simplest thing that works?
 #   RDR1 : which column should we split on?
 #   RDR2 : which rows are worth a label?
 #   RDR3 : who decides the answer?
+#   RDR4 : how do we make it fast?
 # (c) 2027 Tim Menzies <timm@ieee.org>, MIT license
 # usage: python3 -B rdr3.py file.csv ...
 # Row 1 names the columns. Upper case = number; "!" = klass; "X" = skip.
@@ -152,19 +153,33 @@ class RDR2(RDR1):
 # Every leaf votes, and closer leaves count more.
 class RDR3(RDR2):
   def votes(i, row):
-    u, out, W = i.bins(row), dict.fromkeys(i.ks, 0), list(i.w.items())
-    z = sum(i.w.values())
+    u, out = i.bins(row), dict.fromkeys(i.ks, 0)
     for n in i.leaves():
-      if getattr(n, "of", None) is not n.cols:  # cache: each column's middle
-        n.of, n.mid = n.cols, {at: None if c in ({}, (0, 0, 0)) else mid(c) if type(c) is not dict
-                               else {v: 1 - x / sum(c.values()) for v, x in c.items()} for at, c in n.cols.items()}
-      d = sum(0 if (v := u[at]) == "?" or (m := n.mid[at]) is None else m.get(v, 1) * w
-              if type(m) is dict else w * abs(v - m) / BINS for at, w in W) / z
-      near = 1 / (NEAR + d) ** 2
+      near = 1 / (NEAR + i.dist(n, u)) ** 2
       for k, x in i.shares(n).items(): out[k] += near * x
     z = sum(out.values()); return {k: x / z for k, x in out.items()}
 
   def guess(i, row): v = i.votes(row); return max(v, key=v.get)
+
+# -- RDR4: how do we make it fast? ----------------------------------------
+# Same answers. Each leaf caches its columns' middles, rebuilt only when
+# the leaf learns (`learn` gives it a new `cols`), so `dist` stops calling
+# `gap` and `mid` for every column of every leaf.
+def middle(c):                  # what `gap` needs from c, worked out once
+  if c in ({}, (0, 0, 0)): return None
+  if type(c) is not dict: return mid(c)
+  n = sum(c.values()); return {v: 1 - x / n for v, x in c.items()}
+
+def gapm(m, v):                 # `gap`, from a cached middle
+  if v == "?" or m is None: return 0
+  return m.get(v, 1) if type(m) is dict else abs(v - m) / BINS
+
+class RDR4(RDR3):
+  def dist(i, n, u):
+    if getattr(n, "of", None) is not n.cols:     # leaf learnt? rebuild
+      n.of, n.mid = n.cols, {at: middle(c) for at, c in n.cols.items()}
+    return (sum(w * gapm(n.mid[at], u[at]) for at, w in i.w.items())
+            / sum(i.w.values()))
 
 # -- Try them all ---------------------------------------------------------
 def coerce(s):
@@ -212,4 +227,4 @@ def compare(file, rungs):
           .format(*map(mean, zip(*got))))
 
 if __name__ == "__main__":
-  for f in sys.argv[1:]: compare(f, (RDR0, RDR1, RDR2, RDR3))
+  for f in sys.argv[1:]: compare(f, (RDR0, RDR1, RDR2, RDR3, RDR4))
