@@ -32,6 +32,9 @@ enuf: ## generate the enuf package, and its listing, into ../enuf
 	  sed '1s|<title>[^<]*|<title>enuf|' > $(Enuf)/docs/enuf.html
 	cd $(Enuf) && git status --short
 
+docs/code.html: $(Mods) etc/hi.py Makefile ## colored listing of all modules
+	python3 etc/hi.py auto $(Mods) | sed '1s|<title>[^<]*|<title>enuf-dev|' > $@
+
 ssot: ## one setting, one place
 	gawk -f etc/ssot.awk *.py
 
