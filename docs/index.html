@@ -1,0 +1,212 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>enuf-dev(1)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  :root { color-scheme: light dark }
+  body { font: 15px/1.5 "JetBrains Mono", Menlo, Monaco, monospace;
+         max-width: 78ch; margin: 2em auto; padding: 0 1em }
+  h1 { font-size: 1em; display: flex; justify-content: space-between;
+       border: 0; margin: 0 0 1.5em }
+  h2 { font-size: 1em; margin: 1.6em 0 .4em; text-transform: uppercase }
+  h3 { font-size: 1em; margin: 1.2em 0 .2em 2ch }
+  h2 + * { margin-left: 4ch }
+  h3 + * { margin-left: 4ch }
+  p, pre, dl, ul, ol { margin: .4em 0 .4em 4ch }
+  pre { overflow-x: auto; padding: .5em 0 }
+  dt { font-weight: 700; margin-top: .6em }
+  dd { margin-left: 4ch }
+  b, dt { font-weight: 700 }
+  a { color: inherit }
+  footer { display: flex; justify-content: space-between;
+           margin-top: 2.5em; font-size: .9em }
+</style>
+
+<h1><span>ENUF-DEV(1)</span> <span>User Commands</span>
+<span>ENUF-DEV(1)</span></h1>
+<p style="margin-left:0">[
+<a href="https://github.com/timm/enuf-dev">github.com/timm/enuf-dev</a> |
+<a href="https://timm.github.io/enuf/">the enuf package</a> ]</p>
+
+<h2>Name</h2>
+<p><b>enuf-dev</b> — six small files: tables, stats, and learners
+that plan, classify and regress from tabular data.</p>
+
+<h2>Synopsis</h2>
+<pre>
+python3 -B plan.py     [-<i>key</i> <i>value</i> ...] [-<i>command</i> ...]
+python3 -B classify.py [-<i>key</i> <i>value</i> ...] [-<i>command</i> ...]
+python3 -B regress.py  [-<i>key</i> <i>value</i> ...] [-<i>command</i> ...]
+python3 -B data.py | lib.py | stats.py  [-<i>command</i> ...]
+</pre>
+
+<h2>Description</h2>
+<p>
+Arguments read left to right: <b>-key value</b> sets an option,
+<b>-name</b> runs the demo <b>eg_name</b>, <b>-all</b> runs every
+demo (bar the slow <b>-moot</b>), <b>-h</b> lists them.
+Each learner can sweep a whole corpus:
+<b>-moot</b> runs it on every csv under <b>-dir</b>,
+<b>-jobs</b> files at a time, then prints the sorted scores and
+their 10,25,50,75th percentiles.
+</p>
+<p>The layering, bottom up:</p>
+<dl>
+<dt><a href="#lib">lib.py</a></dt>
+  <dd>tricks that know nothing about tables or settings</dd>
+<dt><a href="#data">data.py</a></dt>
+  <dd>the simplest data model: Num, Sym, and tables of them</dd>
+<dt><a href="#stats">stats.py</a></dt>
+  <dd>when are two lists of numbers too alike to tell apart</dd>
+<dt><a href="#plan">plan.py (the optimizer)</a></dt>
+  <dd>label a few rows; find the x ranges where good rows live;
+      use them to pick the best of the rest</dd>
+<dt><a href="#classify">classify.py</a></dt>
+  <dd>bin the x values; many small trees; the leaves vote</dd>
+<dt><a href="#regress">regress.py</a></dt>
+  <dd>classify's trees; predictive columns get more say; each leaf
+      answers with its nearest row's y</dd>
+</dl>
+
+<h2>Data format</h2>
+<p>
+csv, where the header carries the instructions; the code never needs
+a schema. Upper case first letter: numeric, else symbolic. Trailing
+<b>-</b> or <b>+</b>: a goal, to minimize or maximize; trailing
+<b>!</b>: the class to predict; trailing <b>X</b>: skip. Cells
+holding <b>?</b> are missing. A row's distance to the ideal y values
+is its <b>d2h</b>; <b>win</b> rescales that so 0 = an average row,
+100 = the table's best.
+</p>
+
+<h2 id="lib">lib.py</h2>
+<p>No imports beyond the standard library; no settings.</p>
+<dl>
+<dt>coerce(s)</dt><dd>string to int, float or bool, if it looks
+  like one; else stripped</dd>
+<dt>settings(doc)</dt><dd>options, parsed from the
+  "<b>-key text = default</b>" lines of a module's help string</dd>
+<dt>cli(the, globals)</dt><dd>the shared command line: -x runs eg_x,
+  -key value sets the.key, -h lists, -all runs each demo</dd>
+<dt>csv(file)</dt><dd>each non-blank line as a list of coerced cells</dd>
+<dt>bisect(a, x, key, lt)</dt><dd>leftmost place to insert x
+  (rightmost, when lt=<b>le</b>)</dd>
+<dt>shuffle(xs)</dt><dd>a shuffled copy; xs itself is left alone</dd>
+<dt>xval(rows, repeats)</dt><dd>shuffled (train, test) halves,
+  <b>repeats</b> times; reseeds per split, so runs replay exactly</dd>
+<dt>discretize(lst, bins)</dt><dd>(lo, hi) pairs for up to
+  <b>bins</b> equal-frequency bins, -BIG to BIG; skips "?"</dd>
+<dt>many(fn, dir, jobs)</dt><dd>fn(file) of every csv under dir,
+  <b>jobs</b> at a time; prints the sorted scores and quartiles</dd>
+</dl>
+
+<h2 id="data">data.py</h2>
+<p>
+A <b>Num</b> is the tuple (n, mu, m2): enough for a mean and an sd
+(Welford's running update). A <b>Sym</b> is a dict: symbol &rarr;
+count. A <b>Tbl</b> is rows plus columns built from the csv header.
+</p>
+<dl>
+<dt>add(i, v), adds(xs, i)</dt><dd>update a Num, Sym or Tbl with one
+  value, or many; "?" is skipped</dd>
+<dt>Tbl(src), clone(tbl, rows)</dt><dd>a table from a row source; a
+  new table with the same columns</dd>
+<dt>xbins(tbl, bins)</dt><dd>(at, lo, hi) for every bin of every x
+  column, from the x values alone: no labels used</dd>
+<dt>within(x, lo, hi)</dt><dd>is x the symbol lo, or lo &le; x &lt;
+  hi; unknowns are never in</dd>
+<dt>norm, minkowski, disty</dt><dd>squash a number to 0..1 (logistic
+  of its z-score); combine gaps into one distance; a row's distance
+  to the ideal y</dd>
+<dt>win(tbl)</dt><dd>row &rarr; 100 if as good as the table's best
+  row, 0 if average</dd>
+<dt>validate(tbl, train, test, maker, score, label, check)</dt>
+  <dd>model from <b>label</b> train labels; rank the test rows on x
+  alone; label the top <b>check</b>; return the best of them. The
+  whole honesty argument in one function: y is seen only through
+  label+check purchases</dd>
+</dl>
+
+<h2 id="stats">stats.py</h2>
+<dl>
+<dt>cliffs(xs, ys)</dt><dd>Cliff's delta, 0..1: how one-sided are
+  the x,y pairs</dd>
+<dt>ks(xs, ys)</dt><dd>Kolmogorov-Smirnov: largest gap between two
+  cdfs</dd>
+<dt>same(xs, ys)</dt><dd>true if the difference is small (cliffs) or
+  not significant (ks); defaults -cliff 0.195, -conf 1.36 (95%)</dd>
+<dt>rank(d)</dt><dd>{name: rank} for {name: numbers}; 1 = lowest
+  median; <b>same</b> lists share a rank</dd>
+<dt>auc(pairs)</dt><dd>chance a wanted item outscores an unwanted
+  one; pairs of (score, wanted); ties count half</dd>
+</dl>
+
+<h2 id="plan">plan.py — the optimizer</h2>
+<pre>
+python3 -B plan.py -file x.csv -main     # bins, wins, median win
+python3 -B plan.py -moot                 # every csv under -dir
+</pre>
+<p>
+Bin every x column once (<b>xbins</b>: equal-frequency, no labels
+needed). Then, per split: label <b>-label</b> (45) random train
+rows; <b>bestBins</b> keeps the <b>-top</b> (4) bins whose rows fall
+furthest below the mean d2h; rank the test rows by the sum of their
+bins' scores (x only); label the <b>-check</b> (5) ranked best; keep
+the best of those. Score it with <b>win</b>. Median over
+<b>-repeats</b> (20) splits.
+</p>
+<dl>
+<dt>-file ~/gits/moot/optimize/misc/auto93.csv</dt><dd>the data</dd>
+<dt>-repeats 20, -bins 5, -top 4, -label 45, -check 5</dt>
+  <dd>splits; bins per numeric column; bins in a model; train rows
+  to label; test rows to label</dd>
+<dt>-dir ~/gits/moot/optimize, -jobs 8</dt><dd>for -moot</dd>
+</dl>
+
+<h2 id="classify">classify.py</h2>
+<pre>
+python3 -B classify.py -file x.csv -classify   # mean AUC, percent
+python3 -B classify.py -moot
+</pre>
+<p>
+Bin the x values (<b>-cuts</b> 16 per column; "?" gets the MISSING
+label). Grow <b>-voters</b> (30) small trees, each on half the rows
+and sqrt(|x|) columns; a tree splits at the median distance to a
+random pole till 4 rows remain. A row's class: the vote shares of
+every leaf it reaches, summed. Training keeps at most <b>-cap</b>
+(200) rows per class. Scored by one-vs-rest AUC over
+<b>-repeats</b> (5) splits.
+</p>
+
+<h2 id="regress">regress.py</h2>
+<pre>
+python3 -B regress.py -file x.csv -regress  # MAE/MAE(mean), percent
+python3 -B regress.py -moot
+</pre>
+<p>
+classify's trees, with two changes: columns that predict y get more
+say (<b>weight</b>: the correlation ratio, so a tree's random column
+draw favors them), and each leaf answers with the y of its row
+nearest the query (leaves keep &le;16 rows). The guess is the mean
+over all reached leaves. Scored as MAE over MAE of guessing the
+mean: 100 = no better than the mean, lower is better.
+</p>
+
+<h2>Installation</h2>
+<pre>
+git clone https://github.com/timm/enuf-dev
+# the data: MOOT, a repository of multi-objective tables
+git clone --depth 1 https://github.com/timm/moot ~/gits/moot
+</pre>
+<p>
+Needs Python &ge; 3.10; no dependencies. The stable, single-file
+packaging of this code is
+<a href="https://github.com/timm/enuf"><b>enuf</b></a>
+(<b>pip install enuf</b>).
+</p>
+
+<h2>Author</h2>
+<p>Tim Menzies &lt;timm@ieee.org&gt;, MIT license</p>
+
+<footer><span>enuf-dev</span><span>December 2026</span>
+<span>ENUF-DEV(1)</span></footer>
