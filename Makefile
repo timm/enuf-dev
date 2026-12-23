@@ -1,13 +1,12 @@
-# tree-dev: the mess. Rigs, results, the lisp twin, charts.
-# The learner is tree.py (run it with pypy3); the lua/yue line
-# is in attic/. The shippable repo is ../tree; see: make package
+# enuf-dev, branch 26dec23: six small learners, and what turns them
+# into the enuf package. Tests: make check. Package: make enuf.
 # Long payloads live at the end as comment blocks #<name> ... ;
 # make greps its own source to build them (see mark). Inside a
 # block, {Tmp} and {Here} are filled in by sed at extraction time.
 SHELL := bash
 .SILENT:
 
-Tmp  ?= $(HOME)/tmp/tree-dev
+Tmp  ?= $(HOME)/tmp/enuf-dev
 Here := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 
 help: ## show this help
@@ -17,23 +16,6 @@ msg ?= saving
 
 push: ## git add this dir, commit (msg="..."), push
 	git add . && { git commit -m "$(msg)" || true; } && git push
-
-run: ## 5x2 classification over the 39 sets (pypy3) -> a dat
-	pypy3 gen.py
-
-docs: ## render tree.py + tree_eg.py 3-col into ../tree/docs
-	mkdir -p $(HOME)/gh/tree/docs
-	python3 hi.py 3 tree.py tree_eg.py > $(HOME)/gh/tree/docs/index.html
-
-html: docs ## render the docs, then open them in the browser
-	open $(HOME)/gh/tree/docs/index.html
-
-package: docs ## copy the learner into ../tree
-	cp tree.py $(HOME)/gh/tree/
-	cd $(HOME)/gh/tree && \
-	  echo "tree.py  $$(shasum -a1 tree.py | cut -c1-12)  $$(wc -l < tree.py) lines" && \
-	  git status --short
-	echo "now: cd ~/gh/tree && git commit -am ... && git push"
 
 Enuf := $(HOME)/gh/enuf
 Mods := lib.py stats.py data.py plan.py classify.py regress.py
@@ -50,61 +32,9 @@ enuf: ## generate the enuf package, and its listing, into ../enuf
 	  sed '1s|<title>[^<]*|<title>enuf|' > $(Enuf)/docs/enuf.html
 	cd $(Enuf) && git status --short
 
-Paper := $(HOME)/gh/jssclose
-Reg   := MOOTREG=$(HOME)/gits/moot
-
-allfigs: ## the two overview figures: whole corpus, one axis, no groups
-	python3 -B allplot.py cls $(Paper)/ens-all-cls.png \
-	  runs/nose39-yue.txt runs/se61-yue.txt
-	python3 -B allplot.py reg $(Paper)/ens-all-reg.png \
-	  runs/reg56.csv runs/sereg.csv
-
-Active := runs/active-lua.txt runs/active-secs-heavy.txt
-
-actfig: ## the optimizer figure, in the same layout as Figs 2 and 3
-	python3 -B allplot.py act $(Paper)/ens-active.png $(Active)
-
-pricetex: ## the price-per-point table
-	python3 -B price.py > $(Paper)/price.tex
-	echo "wrote $(Paper)/price.tex"
-
-sesoitex: ## the SESOI sweep table: what survives a rising floor
-	python3 -B sesoi.py > $(Paper)/sesoi.tex
-	echo "wrote $(Paper)/sesoi.tex"
-
-actdelta: ## the closing figure: acq:1nn minus rand:1nn, grey where the test sees no gap
-	python3 -B deltaplot.py $(Paper)/ens-active-delta.png a.knn r.knn \
-	  runs/active-lua.txt
-
-acttex: ## the optimizer study's variance table, for the back of the paper
-	python3 -B actvar.py runs/active-lua.txt \
-	  runs/active-secs-heavy.txt > $(Paper)/actvar.tex
-	echo "wrote $(Paper)/actvar.tex"
-
-ablfig: ## the acquisition ablation: smart acquire vs random select
-	python3 -B allplot.py abl $(Paper)/ens-active-abl.png $(Active)
-
-regfigs: ## redraw the two regression figures into the paper
-	$(Reg)/regression python3 -B regplot2.py runs/reg56.csv \
-	  $(Paper)/ens-tree-reg-noxse.png
-	$(Reg)/optimize   python3 -B regplot2.py runs/sereg.csv \
-	  $(Paper)/ens-tree-reg-se.png
-
-regtex: ## regenerate the paper's regression section from runs/
-	python3 -B regsection.py runs/reg56.csv runs/sereg.csv \
-	  $(Paper)/regfigs.tex > $(Paper)/regression.tex
-	echo "wrote $(Paper)/regression.tex and regfigs.tex"
-
-clstex: ## regenerate the paper's classification variance table
-	python3 -B clsvar.py runs/nose39-yue.txt runs/se61-yue.txt \
-	  > $(Paper)/clsvar.tex
-	echo "wrote $(Paper)/clsvar.tex"
-
-fig1: ## the LOC wrapfig + the line-count macros (the old 4-panel fig1 dissolved into Fig 2's COST squares)
-	python3 -B fig1.py $(Paper)/loccounts.tex $(Paper)/fig1a.tex > /dev/null
-	echo "wrote $(Paper)/fig1a.tex and loccounts.tex"
-
-reg: regfigs allfigs actfig ablfig actdelta regtex pricetex fig1 ## every generated number in the paper, recomputed
+check: ## run every file's own tests
+	for f in $(Mods); do python3 -B $$f -all > /dev/null || \
+	  { echo "FAIL $$f"; exit 1; }; echo "ok   $$f"; done
 
 sh: $(Tmp)/bashrc $(Tmp)/nvim.lua ## bash with our prompt; vi = clean nvim
 	bash --rcfile $(Tmp)/bashrc -i
@@ -139,7 +69,6 @@ $(Tmp)/bashrc:   $(Here)/Makefile | $(Tmp) ; $(call mark,bashrc)   > $@
 # vim.opt.directory   = "{Tmp}/swap"
 # vim.opt.backupdir   = "{Tmp}/backup"
 # vim.opt.statusline  = "%f %m %r %=%l:%c"
-# vim.filetype.add { extension = { yue = "lua" } }  -- rough but close
 # vim.cmd [[autocmd BufReadPost * silent! normal! g`"]]
 # vim.cmd [[syntax on]]
 # vim.cmd [[colorscheme lunaperche]]
@@ -172,16 +101,3 @@ $(Tmp)/bashrc:   $(Here)/Makefile | $(Tmp) ; $(call mark,bashrc)   > $@
 # }
 # PROMPT_COMMAND=_p
 # cd {Here}
-
-SE   = binary_config,config,hpo,process,systems
-NOSE = behavior_data,financial_data,health_data,misc,rl,sales_data,test
-PY   = $(HOME)/.venvs/tabicl/bin/python
-
-optfigs: ## redraw the three optimization figures from runs/opt.csv
-	MOOTOPT=$(HOME)/gits/moot/optimize $(PY) -B optplot.py \
-	  runs/opt.csv ens-tree-opt.png
-	MOOTOPT=$(HOME)/gits/moot/optimize FOLDERS=$(SE) $(PY) -B optplot.py \
-	  runs/opt.csv ens-tree-opt-se.png
-	MOOTOPT=$(HOME)/gits/moot/optimize FOLDERS=$(NOSE) \
-	  TITLE="24 non-SE sets" $(PY) -B optplot.py \
-	  runs/opt.csv ens-tree-opt-noxse.png
