@@ -59,38 +59,38 @@ h1{{font:700 20px/1.2 system-ui;margin:0 0 2px}}
 p.sub{{color:var(--soft);margin:0 0 14px;font-size:13px}}
 .cols{{display:grid;gap:16px 18px;align-items:start;
  grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}}
-.col{{min-width:0;border-top:3px solid var(--c);padding:7px 9px 9px;
- border-radius:3px;background:color-mix(in srgb,var(--c) 5%, transparent)}}
-.col h2{{font:700 26px/1 ui-monospace,Menlo,monospace;margin:0 0 7px;
+.col{{min-width:0;border-top:3px solid var(--c);padding:7px 0 9px}}
+.col h2{{font:700 26px/1 ui-monospace,Menlo,monospace;margin:0 9px 7px;
  padding-bottom:6px;border-bottom:1px solid var(--line);color:var(--c);
  letter-spacing:-.02em;display:flex;justify-content:space-between;
  align-items:baseline}}
 .col h2 span{{color:var(--soft);font:400 11px ui-monospace,Menlo,monospace}}
-pre{{margin:0;font:7.6pt/1.35 ui-monospace,Menlo,monospace;
+pre{{margin:0;padding:3px 9px;font:7.6pt/1.35 ui-monospace,Menlo,monospace;
  white-space:pre;overflow:hidden}}
+pre.code{{background:color-mix(in srgb,var(--c) 7%, transparent);
+ border-radius:3px}}
 i{{font-style:normal}}
 .kw{{color:var(--kw)}} .str{{color:var(--str)}} .num{{color:var(--num)}}
 .fun{{color:var(--fun)}} .com{{color:var(--soft);font-style:italic}}
 .n{{color:var(--line)}}
-.t{{opacity:.42}}                      /* tests: dimmed, no syntax colour */
-.t i{{color:inherit!important;font-style:normal}}
+
 @media(max-width:560px){{pre{{font-size:9pt}}}}
 </style>
 <h1>enuf &mdash; all of it</h1>
 <p class=sub>{len(files)} files, <b>{tot - test} lines of system</b> and
-{test} of tests (dimmed), no dependencies. All of it is on this page.</p>
+{test} of tests (unshaded), no dependencies. All of it is on this page.</p>
 <div class=cols>""")
 
 for f in files:
   lines = srcs[f].split("\n")
   k = cut[f] or 10**9
-  body = "".join(
-    (f'<span class=t><i class=n>{n:4}</i> {l}</span>\n' if n >= k
-     else f"<i class=n>{n:4}</i> {l}\n")
-    for n, l in enumerate(hl(srcs[f]).split("\n"), 1))
+  rows = [f"<i class=n>{n:4}</i> {l}"
+          for n, l in enumerate(hl(srcs[f]).split("\n"), 1)]
+  body = (f'<pre class=code>{chr(10).join(rows[:k-1])}</pre>'
+          + (f"<pre>{chr(10).join(rows[k-1:])}</pre>" if cut[f] else ""))
   i = files.index(f) % 6
   print(f'<div class=col style="--c:var(--c{i})">'
         f'<h2>{html.escape(f)}<span>{len(lines)} lines</span></h2>'
-        f'<pre>{body}</pre></div>')
+        f'{body}</div>')
 
 print("</div>")
