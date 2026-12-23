@@ -35,6 +35,21 @@ package: docs ## copy the learner into ../tree
 	  git status --short
 	echo "now: cd ~/gh/tree && git commit -am ... && git push"
 
+Enuf := $(HOME)/gh/enuf
+Mods := lib.py stats.py data.py plan.py classify.py regress.py
+
+enuf: ## generate the enuf package, and its listing, into ../enuf
+	mkdir -p $(Enuf)/enuf $(Enuf)/docs
+	for f in $(Mods); do sed -E \
+	  -e 's/^from (lib|data|stats|classify) import/from .\1 import/' \
+	  -e 's/python3 -B ([a-z]+)\.py/python3 -m enuf.\1/' \
+	  $$f > $(Enuf)/enuf/$$f; done
+	echo '"enuf: just enough to plan, classify and regress."' \
+	  > $(Enuf)/enuf/__init__.py
+	python3 hi.py auto $(Mods) | \
+	  sed '1s|<title>[^<]*|<title>enuf|' > $(Enuf)/docs/enuf.html
+	cd $(Enuf) && git status --short
+
 Paper := $(HOME)/gh/jssclose
 Reg   := MOOTREG=$(HOME)/gits/moot
 
