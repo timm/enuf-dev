@@ -27,11 +27,13 @@ i{font-style:normal}
 .kw{color:var(--kw)} .str{color:var(--str)} .num{color:var(--num)}
 .fun{color:var(--fun)} .com{color:var(--soft);font-style:italic}
 .n{color:var(--line)}
+.t{opacity:.42}                      /* tests: dimmed, no syntax colour */
+.t i{color:inherit!important;font-style:normal}
 @media(max-width:560px){pre{font-size:9pt}}
 </style>
 <h1>enuf &mdash; all of it</h1>
-<p class=sub>6 files, 663 lines, no dependencies. Every line
-of the system is on this page.</p>
+<p class=sub>6 files, <b>480 lines of system</b> and
+183 of tests (dimmed), no dependencies. All of it is on this page.</p>
 <div class=cols>
 <div class=col style="--c:var(--c0)"><h2>lib.py<span>122 lines</span></h2><pre><i class=n>   1</i> <i class=com>#!/usr/bin/env -S python3 -B</i>
 <i class=n>   2</i> <i class=com># vim: set et ts=2 sw=2 sts=2 cc=75 :</i>
@@ -121,40 +123,40 @@ of the system is on this page.</p>
 <i class=n>  86</i>         *[f<i class=str>"q{p} {out[len(out) * p // 100]}"</i> <i class=kw>for</i> p <i class=kw>in</i> (<i class=num>10</i>, <i class=num>25</i>, <i class=num>50</i>, <i class=num>75</i>)])
 <i class=n>  87</i>   <i class=kw>return</i> out
 <i class=n>  88</i> 
-<i class=n>  89</i> <i class=com># -- Tests ----------------------------------------------------------------</i>
-<i class=n>  90</i> EG = <i class=str>"~/gits/moot/optimize/misc/auto93.csv"</i>      <i class=com># a small example file</i>
-<i class=n>  91</i> 
-<i class=n>  92</i> <i class=kw>def</i> <i class=fun>eg_coerce</i>():
-<i class=n>  93</i>   <i class=str>"Strings become int, float or bool; anything else is stripped."</i>
-<i class=n>  94</i>   got = [coerce(s) <i class=kw>for</i> s <i class=kw>in</i> [<i class=str>"1"</i>, <i class=str>"2.5"</i>, <i class=str>"True"</i>, <i class=str>" a "</i>]]
-<i class=n>  95</i>   <i class=kw>assert</i> got == [<i class=num>1</i>, <i class=num>2.5</i>, <i class=kw>True</i>, <i class=str>"a"</i>]
-<i class=n>  96</i> 
-<i class=n>  97</i> <i class=kw>def</i> <i class=fun>eg_csv</i>():
-<i class=n>  98</i>   <i class=str>"Print the first rows of a csv file; numbers arrive as numbers."</i>
-<i class=n>  99</i>   rows = list(csv(EG))
-<i class=n> 100</i>   <i class=kw>for</i> row <i class=kw>in</i> rows[:<i class=num>3</i>]: print(<i class=str>" "</i>, row)
-<i class=n> 101</i>   <i class=kw>assert</i> len(rows) == <i class=num>399</i> <i class=kw>and</i> type(rows[<i class=num>1</i>][<i class=num>0</i>]) <i class=kw>is</i> int
-<i class=n> 102</i> 
-<i class=n> 103</i> <i class=kw>def</i> <i class=fun>eg_xval</i>():
-<i class=n> 104</i>   <i class=str>"Each split is two halves that, together, hold every row once."</i>
-<i class=n> 105</i>   xs = list(range(<i class=num>21</i>))
-<i class=n> 106</i>   <i class=kw>for</i> train, test <i class=kw>in</i> xval(xs, <i class=num>5</i>):
-<i class=n> 107</i>     <i class=kw>assert</i> len(train) == <i class=num>10</i> <i class=kw>and</i> sorted(train + test) == xs
-<i class=n> 108</i> 
-<i class=n> 109</i> <i class=kw>def</i> <i class=fun>eg_cuts</i>():
-<i class=n> 110</i>   <i class=str>"Bins run from -BIG to BIG; each starts where the last one ended."</i>
-<i class=n> 111</i>   bins = discretize(list(range(<i class=num>100</i>)) + [<i class=str>"?"</i>], <i class=num>4</i>)
-<i class=n> 112</i>   print(<i class=str>" "</i>, bins)
-<i class=n> 113</i>   <i class=kw>assert</i> len(bins) == <i class=num>4</i> <i class=kw>and</i> bins[<i class=num>0</i>][<i class=num>0</i>] == -BIG <i class=kw>and</i> bins[-<i class=num>1</i>][<i class=num>1</i>] == BIG
-<i class=n> 114</i>   <i class=kw>assert</i> all(a[<i class=num>1</i>] == b[<i class=num>0</i>] <i class=kw>for</i> a, b <i class=kw>in</i> zip(bins, bins[<i class=num>1</i>:]))
-<i class=n> 115</i> 
-<i class=n> 116</i> <i class=kw>def</i> <i class=fun>eg_bisect</i>():
-<i class=n> 117</i>   <i class=str>"Finds the leftmost place; or the rightmost, when told lt=le."</i>
-<i class=n> 118</i>   a = [<i class=num>1</i>, <i class=num>3</i>, <i class=num>3</i>, <i class=num>3</i>, <i class=num>7</i>]
-<i class=n> 119</i>   <i class=kw>assert</i> [bisect(a, x) <i class=kw>for</i> x <i class=kw>in</i> [<i class=num>0</i>, <i class=num>3</i>, <i class=num>5</i>, <i class=num>9</i>]] == [<i class=num>0</i>, <i class=num>1</i>, <i class=num>4</i>, <i class=num>5</i>]
-<i class=n> 120</i>   <i class=kw>assert</i> bisect(a, <i class=num>3</i>, lt=le) == <i class=num>4</i>
-<i class=n> 121</i> 
-<i class=n> 122</i> <i class=kw>if</i> __name__ == <i class=str>"__main__"</i>: cli(types.SimpleNamespace(), globals())
+<span class=t><i class=n>  89</i> <i class=com># -- Tests ----------------------------------------------------------------</i></span>
+<span class=t><i class=n>  90</i> EG = <i class=str>"~/gits/moot/optimize/misc/auto93.csv"</i>      <i class=com># a small example file</i></span>
+<span class=t><i class=n>  91</i> </span>
+<span class=t><i class=n>  92</i> <i class=kw>def</i> <i class=fun>eg_coerce</i>():</span>
+<span class=t><i class=n>  93</i>   <i class=str>"Strings become int, float or bool; anything else is stripped."</i></span>
+<span class=t><i class=n>  94</i>   got = [coerce(s) <i class=kw>for</i> s <i class=kw>in</i> [<i class=str>"1"</i>, <i class=str>"2.5"</i>, <i class=str>"True"</i>, <i class=str>" a "</i>]]</span>
+<span class=t><i class=n>  95</i>   <i class=kw>assert</i> got == [<i class=num>1</i>, <i class=num>2.5</i>, <i class=kw>True</i>, <i class=str>"a"</i>]</span>
+<span class=t><i class=n>  96</i> </span>
+<span class=t><i class=n>  97</i> <i class=kw>def</i> <i class=fun>eg_csv</i>():</span>
+<span class=t><i class=n>  98</i>   <i class=str>"Print the first rows of a csv file; numbers arrive as numbers."</i></span>
+<span class=t><i class=n>  99</i>   rows = list(csv(EG))</span>
+<span class=t><i class=n> 100</i>   <i class=kw>for</i> row <i class=kw>in</i> rows[:<i class=num>3</i>]: print(<i class=str>" "</i>, row)</span>
+<span class=t><i class=n> 101</i>   <i class=kw>assert</i> len(rows) == <i class=num>399</i> <i class=kw>and</i> type(rows[<i class=num>1</i>][<i class=num>0</i>]) <i class=kw>is</i> int</span>
+<span class=t><i class=n> 102</i> </span>
+<span class=t><i class=n> 103</i> <i class=kw>def</i> <i class=fun>eg_xval</i>():</span>
+<span class=t><i class=n> 104</i>   <i class=str>"Each split is two halves that, together, hold every row once."</i></span>
+<span class=t><i class=n> 105</i>   xs = list(range(<i class=num>21</i>))</span>
+<span class=t><i class=n> 106</i>   <i class=kw>for</i> train, test <i class=kw>in</i> xval(xs, <i class=num>5</i>):</span>
+<span class=t><i class=n> 107</i>     <i class=kw>assert</i> len(train) == <i class=num>10</i> <i class=kw>and</i> sorted(train + test) == xs</span>
+<span class=t><i class=n> 108</i> </span>
+<span class=t><i class=n> 109</i> <i class=kw>def</i> <i class=fun>eg_cuts</i>():</span>
+<span class=t><i class=n> 110</i>   <i class=str>"Bins run from -BIG to BIG; each starts where the last one ended."</i></span>
+<span class=t><i class=n> 111</i>   bins = discretize(list(range(<i class=num>100</i>)) + [<i class=str>"?"</i>], <i class=num>4</i>)</span>
+<span class=t><i class=n> 112</i>   print(<i class=str>" "</i>, bins)</span>
+<span class=t><i class=n> 113</i>   <i class=kw>assert</i> len(bins) == <i class=num>4</i> <i class=kw>and</i> bins[<i class=num>0</i>][<i class=num>0</i>] == -BIG <i class=kw>and</i> bins[-<i class=num>1</i>][<i class=num>1</i>] == BIG</span>
+<span class=t><i class=n> 114</i>   <i class=kw>assert</i> all(a[<i class=num>1</i>] == b[<i class=num>0</i>] <i class=kw>for</i> a, b <i class=kw>in</i> zip(bins, bins[<i class=num>1</i>:]))</span>
+<span class=t><i class=n> 115</i> </span>
+<span class=t><i class=n> 116</i> <i class=kw>def</i> <i class=fun>eg_bisect</i>():</span>
+<span class=t><i class=n> 117</i>   <i class=str>"Finds the leftmost place; or the rightmost, when told lt=le."</i></span>
+<span class=t><i class=n> 118</i>   a = [<i class=num>1</i>, <i class=num>3</i>, <i class=num>3</i>, <i class=num>3</i>, <i class=num>7</i>]</span>
+<span class=t><i class=n> 119</i>   <i class=kw>assert</i> [bisect(a, x) <i class=kw>for</i> x <i class=kw>in</i> [<i class=num>0</i>, <i class=num>3</i>, <i class=num>5</i>, <i class=num>9</i>]] == [<i class=num>0</i>, <i class=num>1</i>, <i class=num>4</i>, <i class=num>5</i>]</span>
+<span class=t><i class=n> 120</i>   <i class=kw>assert</i> bisect(a, <i class=num>3</i>, lt=le) == <i class=num>4</i></span>
+<span class=t><i class=n> 121</i> </span>
+<span class=t><i class=n> 122</i> <i class=kw>if</i> __name__ == <i class=str>"__main__"</i>: cli(types.SimpleNamespace(), globals())</span>
 </pre></div>
 <div class=col style="--c:var(--c1)"><h2>stats.py<span>79 lines</span></h2><pre><i class=n>   1</i> <i class=com>#!/usr/bin/env -S python3 -B</i>
 <i class=n>   2</i> <i class=com># vim: set et ts=2 sw=2 sts=2 cc=75 :</i>
@@ -210,31 +212,31 @@ of the system is on this page.</p>
 <i class=n>  52</i>   n = sum(bisect(no, s) + bisect(no, s, lt=le) <i class=kw>for</i> s <i class=kw>in</i> yes)  <i class=com># ties: half</i>
 <i class=n>  53</i>   <i class=kw>return</i> n / (<i class=num>2</i> * len(yes) * len(no) + 1e-<i class=num>32</i>)
 <i class=n>  54</i> 
-<i class=n>  55</i> <i class=com># -- Tests ----------------------------------------------------------------</i>
-<i class=n>  56</i> <i class=kw>def</i> <i class=fun>eg_same</i>():
-<i class=n>  57</i>   <i class=str>"A list is the same as a slightly noisy copy; not as a shifted copy."</i>
-<i class=n>  58</i>   random.seed(<i class=num>1</i>)
-<i class=n>  59</i>   a = [random.gauss(<i class=num>10</i>, <i class=num>2</i>) <i class=kw>for</i> _ <i class=kw>in</i> range(<i class=num>50</i>)]
-<i class=n>  60</i>   near = [x + random.gauss(<i class=num>0</i>, .1) <i class=kw>for</i> x <i class=kw>in</i> a]
-<i class=n>  61</i>   <i class=kw>assert</i> same(a, a, the.cliff, the.conf)
-<i class=n>  62</i>   <i class=kw>assert</i> same(a, near, the.cliff, the.conf)
-<i class=n>  63</i>   <i class=kw>assert</i> <i class=kw>not</i> same(a, [x + <i class=num>3</i> <i class=kw>for</i> x <i class=kw>in</i> a], the.cliff, the.conf)
-<i class=n>  64</i> 
-<i class=n>  65</i> <i class=kw>def</i> <i class=fun>eg_rank</i>():
-<i class=n>  66</i>   <i class=str>"Four treatments, two of them alike: three ranks."</i>
-<i class=n>  67</i>   random.seed(<i class=num>1</i>)
-<i class=n>  68</i>   g = <i class=kw>lambda</i> mu: [random.gauss(mu, <i class=num>1</i>) <i class=kw>for</i> _ <i class=kw>in</i> range(<i class=num>50</i>)]
-<i class=n>  69</i>   d = dict(a=g(<i class=num>10</i>), b=g(<i class=num>10.1</i>), c=g(<i class=num>15</i>), d=g(<i class=num>20</i>))
-<i class=n>  70</i>   print(<i class=str>" "</i>, ranks := rank(d, the.cliff, the.conf))
-<i class=n>  71</i>   <i class=kw>assert</i> ranks == dict(a=<i class=num>1</i>, b=<i class=num>1</i>, c=<i class=num>2</i>, d=<i class=num>3</i>)
-<i class=n>  72</i> 
-<i class=n>  73</i> <i class=kw>def</i> <i class=fun>eg_auc</i>():
-<i class=n>  74</i>   <i class=str>"A perfect ranking scores 1, a reversed one 0, all ties .5."</i>
-<i class=n>  75</i>   yes = [(s, s &gt; <i class=num>5</i>) <i class=kw>for</i> s <i class=kw>in</i> range(<i class=num>10</i>)]
-<i class=n>  76</i>   <i class=kw>assert</i> auc(yes) == <i class=num>1</i> <i class=kw>and</i> auc([(-s, w) <i class=kw>for</i> s, w <i class=kw>in</i> yes]) == <i class=num>0</i>
-<i class=n>  77</i>   <i class=kw>assert</i> auc([(<i class=num>1</i>, w) <i class=kw>for</i> _, w <i class=kw>in</i> yes]) == .5
-<i class=n>  78</i> 
-<i class=n>  79</i> <i class=kw>if</i> __name__ == <i class=str>"__main__"</i>: cli(the, globals())
+<span class=t><i class=n>  55</i> <i class=com># -- Tests ----------------------------------------------------------------</i></span>
+<span class=t><i class=n>  56</i> <i class=kw>def</i> <i class=fun>eg_same</i>():</span>
+<span class=t><i class=n>  57</i>   <i class=str>"A list is the same as a slightly noisy copy; not as a shifted copy."</i></span>
+<span class=t><i class=n>  58</i>   random.seed(<i class=num>1</i>)</span>
+<span class=t><i class=n>  59</i>   a = [random.gauss(<i class=num>10</i>, <i class=num>2</i>) <i class=kw>for</i> _ <i class=kw>in</i> range(<i class=num>50</i>)]</span>
+<span class=t><i class=n>  60</i>   near = [x + random.gauss(<i class=num>0</i>, .1) <i class=kw>for</i> x <i class=kw>in</i> a]</span>
+<span class=t><i class=n>  61</i>   <i class=kw>assert</i> same(a, a, the.cliff, the.conf)</span>
+<span class=t><i class=n>  62</i>   <i class=kw>assert</i> same(a, near, the.cliff, the.conf)</span>
+<span class=t><i class=n>  63</i>   <i class=kw>assert</i> <i class=kw>not</i> same(a, [x + <i class=num>3</i> <i class=kw>for</i> x <i class=kw>in</i> a], the.cliff, the.conf)</span>
+<span class=t><i class=n>  64</i> </span>
+<span class=t><i class=n>  65</i> <i class=kw>def</i> <i class=fun>eg_rank</i>():</span>
+<span class=t><i class=n>  66</i>   <i class=str>"Four treatments, two of them alike: three ranks."</i></span>
+<span class=t><i class=n>  67</i>   random.seed(<i class=num>1</i>)</span>
+<span class=t><i class=n>  68</i>   g = <i class=kw>lambda</i> mu: [random.gauss(mu, <i class=num>1</i>) <i class=kw>for</i> _ <i class=kw>in</i> range(<i class=num>50</i>)]</span>
+<span class=t><i class=n>  69</i>   d = dict(a=g(<i class=num>10</i>), b=g(<i class=num>10.1</i>), c=g(<i class=num>15</i>), d=g(<i class=num>20</i>))</span>
+<span class=t><i class=n>  70</i>   print(<i class=str>" "</i>, ranks := rank(d, the.cliff, the.conf))</span>
+<span class=t><i class=n>  71</i>   <i class=kw>assert</i> ranks == dict(a=<i class=num>1</i>, b=<i class=num>1</i>, c=<i class=num>2</i>, d=<i class=num>3</i>)</span>
+<span class=t><i class=n>  72</i> </span>
+<span class=t><i class=n>  73</i> <i class=kw>def</i> <i class=fun>eg_auc</i>():</span>
+<span class=t><i class=n>  74</i>   <i class=str>"A perfect ranking scores 1, a reversed one 0, all ties .5."</i></span>
+<span class=t><i class=n>  75</i>   yes = [(s, s &gt; <i class=num>5</i>) <i class=kw>for</i> s <i class=kw>in</i> range(<i class=num>10</i>)]</span>
+<span class=t><i class=n>  76</i>   <i class=kw>assert</i> auc(yes) == <i class=num>1</i> <i class=kw>and</i> auc([(-s, w) <i class=kw>for</i> s, w <i class=kw>in</i> yes]) == <i class=num>0</i></span>
+<span class=t><i class=n>  77</i>   <i class=kw>assert</i> auc([(<i class=num>1</i>, w) <i class=kw>for</i> _, w <i class=kw>in</i> yes]) == .5</span>
+<span class=t><i class=n>  78</i> </span>
+<span class=t><i class=n>  79</i> <i class=kw>if</i> __name__ == <i class=str>"__main__"</i>: cli(the, globals())</span>
 </pre></div>
 <div class=col style="--c:var(--c2)"><h2>data.py<span>145 lines</span></h2><pre><i class=n>   1</i> <i class=com>#!/usr/bin/env -S python3 -B</i>
 <i class=n>   2</i> <i class=com># vim: set et ts=2 sw=2 sts=2 cc=75 :</i>
@@ -347,40 +349,40 @@ of the system is on this page.</p>
 <i class=n> 109</i>   lab = clone(tbl, lab.rows + top)          <i class=com># label those few as well</i>
 <i class=n> 110</i>   <i class=kw>return</i> model, min(top, key=<i class=kw>lambda</i> r: disty(lab, r))
 <i class=n> 111</i> 
-<i class=n> 112</i> <i class=com># -- Tests ----------------------------------------------------------------</i>
-<i class=n> 113</i> <i class=kw>def</i> <i class=fun>eg_num</i>():
-<i class=n> 114</i>   <i class=str>"A Num's mean and sd match the textbook answer."</i>
-<i class=n> 115</i>   num = adds([<i class=num>2</i>, <i class=num>4</i>, <i class=num>4</i>, <i class=num>4</i>, <i class=num>5</i>, <i class=num>5</i>, <i class=num>7</i>, <i class=num>9</i>])
-<i class=n> 116</i>   <i class=kw>assert</i> num[<i class=num>0</i>] == <i class=num>8</i> <i class=kw>and</i> round(num[<i class=num>1</i>], <i class=num>3</i>) == <i class=num>5</i>
-<i class=n> 117</i>   <i class=kw>assert</i> round(sd(num), <i class=num>3</i>) == <i class=num>2.138</i>
-<i class=n> 118</i> 
-<i class=n> 119</i> <i class=kw>def</i> <i class=fun>eg_sym</i>():
-<i class=n> 120</i>   <i class=str>"A Sym counts its symbols; '?' is skipped."</i>
-<i class=n> 121</i>   <i class=kw>assert</i> adds(<i class=str>"aaab?"</i>, Sym()) == {<i class=str>"a"</i>: <i class=num>3</i>, <i class=str>"b"</i>: <i class=num>1</i>}
-<i class=n> 122</i> 
-<i class=n> 123</i> <i class=kw>def</i> <i class=fun>eg_tbl</i>():
-<i class=n> 124</i>   <i class=str>"Column names say which columns are x, which are y goals."</i>
-<i class=n> 125</i>   tbl = Tbl(csv(EG)); names = tbl.cols.names
-<i class=n> 126</i>   print(<i class=str>"  x"</i>, *[names[at] <i class=kw>for</i> at <i class=kw>in</i> tbl.cols.x])
-<i class=n> 127</i>   print(<i class=str>"  y"</i>, *[names[at] <i class=kw>for</i> at <i class=kw>in</i> tbl.cols.y])
-<i class=n> 128</i>   <i class=kw>assert</i> len(tbl.rows) == <i class=num>398</i> <i class=kw>and</i> len(tbl.cols.x) == <i class=num>4</i>
-<i class=n> 129</i>   <i class=kw>assert</i> tbl.cols.y == {<i class=num>5</i>: <i class=kw>False</i>, <i class=num>6</i>: <i class=kw>True</i>, <i class=num>7</i>: <i class=kw>True</i>}
-<i class=n> 130</i> 
-<i class=n> 131</i> <i class=kw>def</i> <i class=fun>eg_disty</i>():
-<i class=n> 132</i>   <i class=str>"Sort rows by distance to the ideal; print the two best and worst."</i>
-<i class=n> 133</i>   tbl = Tbl(csv(EG))
-<i class=n> 134</i>   rows = sorted(tbl.rows, key=<i class=kw>lambda</i> r: disty(tbl, r))
-<i class=n> 135</i>   <i class=kw>for</i> row <i class=kw>in</i> rows[:<i class=num>2</i>] + rows[-<i class=num>2</i>:]: print(f<i class=str>"  {disty(tbl, row):.2f}"</i>, row)
-<i class=n> 136</i>   <i class=kw>assert</i> <i class=num>0</i> &lt;= disty(tbl, rows[<i class=num>0</i>]) &lt; disty(tbl, rows[-<i class=num>1</i>]) &lt;= <i class=num>1</i>
-<i class=n> 137</i> 
-<i class=n> 138</i> <i class=kw>def</i> <i class=fun>eg_win</i>():
-<i class=n> 139</i>   <i class=str>"The best row wins 100; the average win is 0."</i>
-<i class=n> 140</i>   tbl = Tbl(csv(EG))
-<i class=n> 141</i>   wins = sorted(map(win(tbl), tbl.rows))
-<i class=n> 142</i>   print(<i class=str>"  wins"</i>, *[round(w) <i class=kw>for</i> w <i class=kw>in</i> wins[::<i class=num>50</i>]])
-<i class=n> 143</i>   <i class=kw>assert</i> round(wins[-<i class=num>1</i>]) == <i class=num>100</i> <i class=kw>and</i> round(mean(wins)) == <i class=num>0</i>
-<i class=n> 144</i> 
-<i class=n> 145</i> <i class=kw>if</i> __name__ == <i class=str>"__main__"</i>: cli(o(), globals())
+<span class=t><i class=n> 112</i> <i class=com># -- Tests ----------------------------------------------------------------</i></span>
+<span class=t><i class=n> 113</i> <i class=kw>def</i> <i class=fun>eg_num</i>():</span>
+<span class=t><i class=n> 114</i>   <i class=str>"A Num's mean and sd match the textbook answer."</i></span>
+<span class=t><i class=n> 115</i>   num = adds([<i class=num>2</i>, <i class=num>4</i>, <i class=num>4</i>, <i class=num>4</i>, <i class=num>5</i>, <i class=num>5</i>, <i class=num>7</i>, <i class=num>9</i>])</span>
+<span class=t><i class=n> 116</i>   <i class=kw>assert</i> num[<i class=num>0</i>] == <i class=num>8</i> <i class=kw>and</i> round(num[<i class=num>1</i>], <i class=num>3</i>) == <i class=num>5</i></span>
+<span class=t><i class=n> 117</i>   <i class=kw>assert</i> round(sd(num), <i class=num>3</i>) == <i class=num>2.138</i></span>
+<span class=t><i class=n> 118</i> </span>
+<span class=t><i class=n> 119</i> <i class=kw>def</i> <i class=fun>eg_sym</i>():</span>
+<span class=t><i class=n> 120</i>   <i class=str>"A Sym counts its symbols; '?' is skipped."</i></span>
+<span class=t><i class=n> 121</i>   <i class=kw>assert</i> adds(<i class=str>"aaab?"</i>, Sym()) == {<i class=str>"a"</i>: <i class=num>3</i>, <i class=str>"b"</i>: <i class=num>1</i>}</span>
+<span class=t><i class=n> 122</i> </span>
+<span class=t><i class=n> 123</i> <i class=kw>def</i> <i class=fun>eg_tbl</i>():</span>
+<span class=t><i class=n> 124</i>   <i class=str>"Column names say which columns are x, which are y goals."</i></span>
+<span class=t><i class=n> 125</i>   tbl = Tbl(csv(EG)); names = tbl.cols.names</span>
+<span class=t><i class=n> 126</i>   print(<i class=str>"  x"</i>, *[names[at] <i class=kw>for</i> at <i class=kw>in</i> tbl.cols.x])</span>
+<span class=t><i class=n> 127</i>   print(<i class=str>"  y"</i>, *[names[at] <i class=kw>for</i> at <i class=kw>in</i> tbl.cols.y])</span>
+<span class=t><i class=n> 128</i>   <i class=kw>assert</i> len(tbl.rows) == <i class=num>398</i> <i class=kw>and</i> len(tbl.cols.x) == <i class=num>4</i></span>
+<span class=t><i class=n> 129</i>   <i class=kw>assert</i> tbl.cols.y == {<i class=num>5</i>: <i class=kw>False</i>, <i class=num>6</i>: <i class=kw>True</i>, <i class=num>7</i>: <i class=kw>True</i>}</span>
+<span class=t><i class=n> 130</i> </span>
+<span class=t><i class=n> 131</i> <i class=kw>def</i> <i class=fun>eg_disty</i>():</span>
+<span class=t><i class=n> 132</i>   <i class=str>"Sort rows by distance to the ideal; print the two best and worst."</i></span>
+<span class=t><i class=n> 133</i>   tbl = Tbl(csv(EG))</span>
+<span class=t><i class=n> 134</i>   rows = sorted(tbl.rows, key=<i class=kw>lambda</i> r: disty(tbl, r))</span>
+<span class=t><i class=n> 135</i>   <i class=kw>for</i> row <i class=kw>in</i> rows[:<i class=num>2</i>] + rows[-<i class=num>2</i>:]: print(f<i class=str>"  {disty(tbl, row):.2f}"</i>, row)</span>
+<span class=t><i class=n> 136</i>   <i class=kw>assert</i> <i class=num>0</i> &lt;= disty(tbl, rows[<i class=num>0</i>]) &lt; disty(tbl, rows[-<i class=num>1</i>]) &lt;= <i class=num>1</i></span>
+<span class=t><i class=n> 137</i> </span>
+<span class=t><i class=n> 138</i> <i class=kw>def</i> <i class=fun>eg_win</i>():</span>
+<span class=t><i class=n> 139</i>   <i class=str>"The best row wins 100; the average win is 0."</i></span>
+<span class=t><i class=n> 140</i>   tbl = Tbl(csv(EG))</span>
+<span class=t><i class=n> 141</i>   wins = sorted(map(win(tbl), tbl.rows))</span>
+<span class=t><i class=n> 142</i>   print(<i class=str>"  wins"</i>, *[round(w) <i class=kw>for</i> w <i class=kw>in</i> wins[::<i class=num>50</i>]])</span>
+<span class=t><i class=n> 143</i>   <i class=kw>assert</i> round(wins[-<i class=num>1</i>]) == <i class=num>100</i> <i class=kw>and</i> round(mean(wins)) == <i class=num>0</i></span>
+<span class=t><i class=n> 144</i> </span>
+<span class=t><i class=n> 145</i> <i class=kw>if</i> __name__ == <i class=str>"__main__"</i>: cli(o(), globals())</span>
 </pre></div>
 <div class=col style="--c:var(--c3)"><h2>plan.py<span>101 lines</span></h2><pre><i class=n>   1</i> <i class=com>#!/usr/bin/env -S python3 -B</i>
 <i class=n>   2</i> <i class=com># vim: set et ts=2 sw=2 sts=2 cc=75 :</i>
@@ -456,33 +458,33 @@ of the system is on this page.</p>
 <i class=n>  72</i>   print(<i class=str>"  win"</i>, ws[len(ws) // <i class=num>2</i>])
 <i class=n>  73</i>   <i class=kw>return</i> ws[len(ws) // <i class=num>2</i>]
 <i class=n>  74</i> 
-<i class=n>  75</i> <i class=com># -- Tests ----------------------------------------------------------------</i>
-<i class=n>  76</i> <i class=kw>def</i> <i class=fun>eg_xbins</i>():
-<i class=n>  77</i>   <i class=str>"Print each x bin; check every known value sits in just one of them."</i>
-<i class=n>  78</i>   tbl = Tbl(csv(the.file)); bins = list(xbins(tbl, the.bins))
-<i class=n>  79</i>   show(tbl, [(bin, <i class=num>0</i>) <i class=kw>for</i> bin <i class=kw>in</i> bins])
-<i class=n>  80</i>   <i class=kw>for</i> row <i class=kw>in</i> tbl.rows:
-<i class=n>  81</i>     <i class=kw>for</i> at <i class=kw>in</i> tbl.cols.x:
-<i class=n>  82</i>       n = sum(within(row[at], lo, hi) <i class=kw>for</i> a, lo, hi <i class=kw>in</i> bins <i class=kw>if</i> a == at)
-<i class=n>  83</i>       <i class=kw>assert</i> n == (row[at] != <i class=str>"?"</i>)
-<i class=n>  84</i> 
-<i class=n>  85</i> <i class=kw>def</i> <i class=fun>eg_best</i>():
-<i class=n>  86</i>   <i class=str>"The best bins, if we could label every row."</i>
-<i class=n>  87</i>   tbl = Tbl(csv(the.file))
-<i class=n>  88</i>   bins = bestBins(xbins(tbl, the.bins), tbl, the.top)
-<i class=n>  89</i>   show(tbl, bins)
-<i class=n>  90</i>   <i class=kw>assert</i> bins[<i class=num>0</i>][<i class=num>1</i>] &lt; <i class=num>0</i>             <i class=com># the best bin beats the mean row</i>
-<i class=n>  91</i> 
-<i class=n>  92</i> <i class=kw>def</i> <i class=fun>eg_main</i>():
-<i class=n>  93</i>   <i class=str>"Learn bins on the.file; report wins over the.repeats splits."</i>
-<i class=n>  94</i>   <i class=kw>assert</i> main(the.file, repeats=the.repeats) &gt; <i class=num>0</i>   <i class=com># beats the mean row</i>
-<i class=n>  95</i> 
-<i class=n>  96</i> <i class=kw>def</i> <i class=fun>eg_moot</i>():
-<i class=n>  97</i>   <i class=str>"Median win of every csv under the.dir, the.jobs files at a time."</i>
-<i class=n>  98</i>   ws = many(_plan, the.dir, the.jobs)
-<i class=n>  99</i>   <i class=kw>assert</i> ws[len(ws) // <i class=num>2</i>] &gt; <i class=num>50</i>
-<i class=n> 100</i> 
-<i class=n> 101</i> <i class=kw>if</i> __name__ == <i class=str>"__main__"</i>: cli(the, globals())
+<span class=t><i class=n>  75</i> <i class=com># -- Tests ----------------------------------------------------------------</i></span>
+<span class=t><i class=n>  76</i> <i class=kw>def</i> <i class=fun>eg_xbins</i>():</span>
+<span class=t><i class=n>  77</i>   <i class=str>"Print each x bin; check every known value sits in just one of them."</i></span>
+<span class=t><i class=n>  78</i>   tbl = Tbl(csv(the.file)); bins = list(xbins(tbl, the.bins))</span>
+<span class=t><i class=n>  79</i>   show(tbl, [(bin, <i class=num>0</i>) <i class=kw>for</i> bin <i class=kw>in</i> bins])</span>
+<span class=t><i class=n>  80</i>   <i class=kw>for</i> row <i class=kw>in</i> tbl.rows:</span>
+<span class=t><i class=n>  81</i>     <i class=kw>for</i> at <i class=kw>in</i> tbl.cols.x:</span>
+<span class=t><i class=n>  82</i>       n = sum(within(row[at], lo, hi) <i class=kw>for</i> a, lo, hi <i class=kw>in</i> bins <i class=kw>if</i> a == at)</span>
+<span class=t><i class=n>  83</i>       <i class=kw>assert</i> n == (row[at] != <i class=str>"?"</i>)</span>
+<span class=t><i class=n>  84</i> </span>
+<span class=t><i class=n>  85</i> <i class=kw>def</i> <i class=fun>eg_best</i>():</span>
+<span class=t><i class=n>  86</i>   <i class=str>"The best bins, if we could label every row."</i></span>
+<span class=t><i class=n>  87</i>   tbl = Tbl(csv(the.file))</span>
+<span class=t><i class=n>  88</i>   bins = bestBins(xbins(tbl, the.bins), tbl, the.top)</span>
+<span class=t><i class=n>  89</i>   show(tbl, bins)</span>
+<span class=t><i class=n>  90</i>   <i class=kw>assert</i> bins[<i class=num>0</i>][<i class=num>1</i>] &lt; <i class=num>0</i>             <i class=com># the best bin beats the mean row</i></span>
+<span class=t><i class=n>  91</i> </span>
+<span class=t><i class=n>  92</i> <i class=kw>def</i> <i class=fun>eg_main</i>():</span>
+<span class=t><i class=n>  93</i>   <i class=str>"Learn bins on the.file; report wins over the.repeats splits."</i></span>
+<span class=t><i class=n>  94</i>   <i class=kw>assert</i> main(the.file, repeats=the.repeats) &gt; <i class=num>0</i>   <i class=com># beats the mean row</i></span>
+<span class=t><i class=n>  95</i> </span>
+<span class=t><i class=n>  96</i> <i class=kw>def</i> <i class=fun>eg_moot</i>():</span>
+<span class=t><i class=n>  97</i>   <i class=str>"Median win of every csv under the.dir, the.jobs files at a time."</i></span>
+<span class=t><i class=n>  98</i>   ws = many(_plan, the.dir, the.jobs)</span>
+<span class=t><i class=n>  99</i>   <i class=kw>assert</i> ws[len(ws) // <i class=num>2</i>] &gt; <i class=num>50</i></span>
+<span class=t><i class=n> 100</i> </span>
+<span class=t><i class=n> 101</i> <i class=kw>if</i> __name__ == <i class=str>"__main__"</i>: cli(the, globals())</span>
 </pre></div>
 <div class=col style="--c:var(--c4)"><h2>classify.py<span>135 lines</span></h2><pre><i class=n>   1</i> <i class=com>#!/usr/bin/env -S python3 -B</i>
 <i class=n>   2</i> <i class=com># vim: set et ts=2 sw=2 sts=2 cc=75 :</i>
@@ -588,37 +590,37 @@ of the system is on this page.</p>
 <i class=n> 102</i>     <i class=kw>return</i> out
 <i class=n> 103</i>   <i class=kw>return</i> votes
 <i class=n> 104</i> 
-<i class=n> 105</i> <i class=com># -- Tests ----------------------------------------------------------------</i>
-<i class=n> 106</i> <i class=kw>def</i> <i class=fun>eg_binned</i>():
-<i class=n> 107</i>   <i class=str>"Every x value gets a small integer label; '?' gets MISSING."</i>
-<i class=n> 108</i>   tbl = Tbl(csv(the.file))
-<i class=n> 109</i>   z, bins, its = binned(tbl, tbl.rows, <i class=kw>lambda</i> r: <i class=num>0</i>, the.cuts)
-<i class=n> 110</i>   print(<i class=str>" "</i>, tbl.rows[<i class=num>0</i>], <i class=str>"\n "</i>, its[<i class=num>0</i>][<i class=num>0</i>])
-<i class=n> 111</i>   <i class=kw>assert</i> all(v &gt;= MISSING <i class=kw>for</i> u, _ <i class=kw>in</i> its <i class=kw>for</i> v <i class=kw>in</i> u.values())
-<i class=n> 112</i> 
-<i class=n> 113</i> <i class=kw>def</i> <i class=fun>_classify</i>(file):
-<i class=n> 114</i>   <i class=str>"Mean AUC, as a percent, on one file; None if it names no class."</i>
-<i class=n> 115</i>   tbl = Tbl(csv(file)); at = tbl.cols.klass
-<i class=n> 116</i>   <i class=kw>if</i> at <i class=kw>is</i> <i class=kw>None</i>: <i class=kw>return</i> <i class=kw>None</i>
-<i class=n> 117</i>   aucs = []
-<i class=n> 118</i>   <i class=kw>for</i> train, test <i class=kw>in</i> xval(tbl.rows, the.repeats):
-<i class=n> 119</i>     votes = classify(tbl, train, <i class=kw>None</i>, the.cap, the.cuts, the.voters)
-<i class=n> 120</i>     got = [(votes(r), r[at]) <i class=kw>for</i> r <i class=kw>in</i> test[:the.test] <i class=kw>if</i> r[at] != <i class=str>"?"</i>]
-<i class=n> 121</i>     aucs += [mean(auc([(v.get(c, <i class=num>0</i>), k == c) <i class=kw>for</i> v, k <i class=kw>in</i> got])
-<i class=n> 122</i>                   <i class=kw>for</i> c <i class=kw>in</i> {k <i class=kw>for</i> _, k <i class=kw>in</i> got})]   <i class=com># one class vs the rest</i>
-<i class=n> 123</i>   <i class=kw>return</i> round(<i class=num>100</i> * mean(aucs))
-<i class=n> 124</i> 
-<i class=n> 125</i> <i class=kw>def</i> <i class=fun>eg_classify</i>():
-<i class=n> 126</i>   <i class=str>"AUC, as a percent, on the.file over the.repeats splits."</i>
-<i class=n> 127</i>   print(<i class=str>" "</i>, a := _classify(the.file), the.file)
-<i class=n> 128</i>   <i class=kw>assert</i> a &gt; <i class=num>50</i>
-<i class=n> 129</i> 
-<i class=n> 130</i> <i class=kw>def</i> <i class=fun>eg_moot</i>():
-<i class=n> 131</i>   <i class=str>"AUC of every csv under the.dir, the.jobs files at a time."</i>
-<i class=n> 132</i>   aucs = many(_classify, the.dir, the.jobs)
-<i class=n> 133</i>   <i class=kw>assert</i> aucs[len(aucs) // <i class=num>2</i>] &gt; <i class=num>50</i>
-<i class=n> 134</i> 
-<i class=n> 135</i> <i class=kw>if</i> __name__ == <i class=str>"__main__"</i>: cli(the, globals())
+<span class=t><i class=n> 105</i> <i class=com># -- Tests ----------------------------------------------------------------</i></span>
+<span class=t><i class=n> 106</i> <i class=kw>def</i> <i class=fun>eg_binned</i>():</span>
+<span class=t><i class=n> 107</i>   <i class=str>"Every x value gets a small integer label; '?' gets MISSING."</i></span>
+<span class=t><i class=n> 108</i>   tbl = Tbl(csv(the.file))</span>
+<span class=t><i class=n> 109</i>   z, bins, its = binned(tbl, tbl.rows, <i class=kw>lambda</i> r: <i class=num>0</i>, the.cuts)</span>
+<span class=t><i class=n> 110</i>   print(<i class=str>" "</i>, tbl.rows[<i class=num>0</i>], <i class=str>"\n "</i>, its[<i class=num>0</i>][<i class=num>0</i>])</span>
+<span class=t><i class=n> 111</i>   <i class=kw>assert</i> all(v &gt;= MISSING <i class=kw>for</i> u, _ <i class=kw>in</i> its <i class=kw>for</i> v <i class=kw>in</i> u.values())</span>
+<span class=t><i class=n> 112</i> </span>
+<span class=t><i class=n> 113</i> <i class=kw>def</i> <i class=fun>_classify</i>(file):</span>
+<span class=t><i class=n> 114</i>   <i class=str>"Mean AUC, as a percent, on one file; None if it names no class."</i></span>
+<span class=t><i class=n> 115</i>   tbl = Tbl(csv(file)); at = tbl.cols.klass</span>
+<span class=t><i class=n> 116</i>   <i class=kw>if</i> at <i class=kw>is</i> <i class=kw>None</i>: <i class=kw>return</i> <i class=kw>None</i></span>
+<span class=t><i class=n> 117</i>   aucs = []</span>
+<span class=t><i class=n> 118</i>   <i class=kw>for</i> train, test <i class=kw>in</i> xval(tbl.rows, the.repeats):</span>
+<span class=t><i class=n> 119</i>     votes = classify(tbl, train, <i class=kw>None</i>, the.cap, the.cuts, the.voters)</span>
+<span class=t><i class=n> 120</i>     got = [(votes(r), r[at]) <i class=kw>for</i> r <i class=kw>in</i> test[:the.test] <i class=kw>if</i> r[at] != <i class=str>"?"</i>]</span>
+<span class=t><i class=n> 121</i>     aucs += [mean(auc([(v.get(c, <i class=num>0</i>), k == c) <i class=kw>for</i> v, k <i class=kw>in</i> got])</span>
+<span class=t><i class=n> 122</i>                   <i class=kw>for</i> c <i class=kw>in</i> {k <i class=kw>for</i> _, k <i class=kw>in</i> got})]   <i class=com># one class vs the rest</i></span>
+<span class=t><i class=n> 123</i>   <i class=kw>return</i> round(<i class=num>100</i> * mean(aucs))</span>
+<span class=t><i class=n> 124</i> </span>
+<span class=t><i class=n> 125</i> <i class=kw>def</i> <i class=fun>eg_classify</i>():</span>
+<span class=t><i class=n> 126</i>   <i class=str>"AUC, as a percent, on the.file over the.repeats splits."</i></span>
+<span class=t><i class=n> 127</i>   print(<i class=str>" "</i>, a := _classify(the.file), the.file)</span>
+<span class=t><i class=n> 128</i>   <i class=kw>assert</i> a &gt; <i class=num>50</i></span>
+<span class=t><i class=n> 129</i> </span>
+<span class=t><i class=n> 130</i> <i class=kw>def</i> <i class=fun>eg_moot</i>():</span>
+<span class=t><i class=n> 131</i>   <i class=str>"AUC of every csv under the.dir, the.jobs files at a time."</i></span>
+<span class=t><i class=n> 132</i>   aucs = many(_classify, the.dir, the.jobs)</span>
+<span class=t><i class=n> 133</i>   <i class=kw>assert</i> aucs[len(aucs) // <i class=num>2</i>] &gt; <i class=num>50</i></span>
+<span class=t><i class=n> 134</i> </span>
+<span class=t><i class=n> 135</i> <i class=kw>if</i> __name__ == <i class=str>"__main__"</i>: cli(the, globals())</span>
 </pre></div>
 <div class=col style="--c:var(--c5)"><h2>regress.py<span>81 lines</span></h2><pre><i class=n>   1</i> <i class=com>#!/usr/bin/env -S python3 -B</i>
 <i class=n>   2</i> <i class=com># vim: set et ts=2 sw=2 sts=2 cc=75 :</i>
@@ -669,37 +671,37 @@ of the system is on this page.</p>
 <i class=n>  47</i>                 <i class=kw>for</i> leaf <i class=kw>in</i> leaves(u))
 <i class=n>  48</i>   <i class=kw>return</i> guess
 <i class=n>  49</i> 
-<i class=n>  50</i> <i class=com># -- Tests ----------------------------------------------------------------</i>
-<i class=n>  51</i> <i class=kw>def</i> <i class=fun>eg_weight</i>():
-<i class=n>  52</i>   <i class=str>"Print how much each x column says about distance to the ideal."</i>
-<i class=n>  53</i>   tbl = Tbl(csv(the.file))
-<i class=n>  54</i>   z, _, its = binned(tbl, tbl.rows, <i class=kw>lambda</i> r: disty(tbl, r), the.cuts)
-<i class=n>  55</i>   <i class=kw>for</i> at <i class=kw>in</i> z: print(f<i class=str>"  {weight(its, at):.2f}  {tbl.cols.names[at]}"</i>)
-<i class=n>  56</i>   <i class=kw>assert</i> all(<i class=num>0</i> &lt;= weight(its, at) &lt;= <i class=num>1</i> <i class=kw>for</i> at <i class=kw>in</i> z)
-<i class=n>  57</i> 
-<i class=n>  58</i> <i class=kw>def</i> <i class=fun>_regress</i>(file):
-<i class=n>  59</i>   <i class=str>"MAE / MAE of guessing the mean, as a percent, on one file."</i>
-<i class=n>  60</i>   random.seed(<i class=num>1</i>)
-<i class=n>  61</i>   tbl = Tbl(csv(file)); tbl = clone(tbl, shuffle(tbl.rows)[:the.rows])
-<i class=n>  62</i>   y = <i class=kw>lambda</i> r: disty(tbl, r)
-<i class=n>  63</i>   maes = []
-<i class=n>  64</i>   <i class=kw>for</i> train, test <i class=kw>in</i> xval(tbl.rows, the.repeats):
-<i class=n>  65</i>     guess = regress(tbl, y, train, the.cap, the.cuts, the.voters)
-<i class=n>  66</i>     mu = mean(map(y, train))
-<i class=n>  67</i>     maes += [mean(abs(guess(r) - y(r)) <i class=kw>for</i> r <i class=kw>in</i> test)
-<i class=n>  68</i>              / (mean(abs(mu - y(r)) <i class=kw>for</i> r <i class=kw>in</i> test) + 1e-<i class=num>32</i>)]
-<i class=n>  69</i>   <i class=kw>return</i> round(<i class=num>100</i> * mean(maes))
-<i class=n>  70</i> 
-<i class=n>  71</i> <i class=kw>def</i> <i class=fun>eg_regress</i>():
-<i class=n>  72</i>   <i class=str>"MAE / MAE(mean), as a percent, on the.file over the.repeats splits."</i>
-<i class=n>  73</i>   print(<i class=str>" "</i>, m := _regress(the.file), the.file)
-<i class=n>  74</i>   <i class=kw>assert</i> m &lt; <i class=num>100</i>
-<i class=n>  75</i> 
-<i class=n>  76</i> <i class=kw>def</i> <i class=fun>eg_moot</i>():
-<i class=n>  77</i>   <i class=str>"MAE / MAE(mean) of every csv under the.dir, the.jobs at a time."</i>
-<i class=n>  78</i>   maes = many(_regress, the.dir, the.jobs)
-<i class=n>  79</i>   <i class=kw>assert</i> maes[len(maes) // <i class=num>2</i>] &lt; <i class=num>100</i>
-<i class=n>  80</i> 
-<i class=n>  81</i> <i class=kw>if</i> __name__ == <i class=str>"__main__"</i>: cli(the, globals())
+<span class=t><i class=n>  50</i> <i class=com># -- Tests ----------------------------------------------------------------</i></span>
+<span class=t><i class=n>  51</i> <i class=kw>def</i> <i class=fun>eg_weight</i>():</span>
+<span class=t><i class=n>  52</i>   <i class=str>"Print how much each x column says about distance to the ideal."</i></span>
+<span class=t><i class=n>  53</i>   tbl = Tbl(csv(the.file))</span>
+<span class=t><i class=n>  54</i>   z, _, its = binned(tbl, tbl.rows, <i class=kw>lambda</i> r: disty(tbl, r), the.cuts)</span>
+<span class=t><i class=n>  55</i>   <i class=kw>for</i> at <i class=kw>in</i> z: print(f<i class=str>"  {weight(its, at):.2f}  {tbl.cols.names[at]}"</i>)</span>
+<span class=t><i class=n>  56</i>   <i class=kw>assert</i> all(<i class=num>0</i> &lt;= weight(its, at) &lt;= <i class=num>1</i> <i class=kw>for</i> at <i class=kw>in</i> z)</span>
+<span class=t><i class=n>  57</i> </span>
+<span class=t><i class=n>  58</i> <i class=kw>def</i> <i class=fun>_regress</i>(file):</span>
+<span class=t><i class=n>  59</i>   <i class=str>"MAE / MAE of guessing the mean, as a percent, on one file."</i></span>
+<span class=t><i class=n>  60</i>   random.seed(<i class=num>1</i>)</span>
+<span class=t><i class=n>  61</i>   tbl = Tbl(csv(file)); tbl = clone(tbl, shuffle(tbl.rows)[:the.rows])</span>
+<span class=t><i class=n>  62</i>   y = <i class=kw>lambda</i> r: disty(tbl, r)</span>
+<span class=t><i class=n>  63</i>   maes = []</span>
+<span class=t><i class=n>  64</i>   <i class=kw>for</i> train, test <i class=kw>in</i> xval(tbl.rows, the.repeats):</span>
+<span class=t><i class=n>  65</i>     guess = regress(tbl, y, train, the.cap, the.cuts, the.voters)</span>
+<span class=t><i class=n>  66</i>     mu = mean(map(y, train))</span>
+<span class=t><i class=n>  67</i>     maes += [mean(abs(guess(r) - y(r)) <i class=kw>for</i> r <i class=kw>in</i> test)</span>
+<span class=t><i class=n>  68</i>              / (mean(abs(mu - y(r)) <i class=kw>for</i> r <i class=kw>in</i> test) + 1e-<i class=num>32</i>)]</span>
+<span class=t><i class=n>  69</i>   <i class=kw>return</i> round(<i class=num>100</i> * mean(maes))</span>
+<span class=t><i class=n>  70</i> </span>
+<span class=t><i class=n>  71</i> <i class=kw>def</i> <i class=fun>eg_regress</i>():</span>
+<span class=t><i class=n>  72</i>   <i class=str>"MAE / MAE(mean), as a percent, on the.file over the.repeats splits."</i></span>
+<span class=t><i class=n>  73</i>   print(<i class=str>" "</i>, m := _regress(the.file), the.file)</span>
+<span class=t><i class=n>  74</i>   <i class=kw>assert</i> m &lt; <i class=num>100</i></span>
+<span class=t><i class=n>  75</i> </span>
+<span class=t><i class=n>  76</i> <i class=kw>def</i> <i class=fun>eg_moot</i>():</span>
+<span class=t><i class=n>  77</i>   <i class=str>"MAE / MAE(mean) of every csv under the.dir, the.jobs at a time."</i></span>
+<span class=t><i class=n>  78</i>   maes = many(_regress, the.dir, the.jobs)</span>
+<span class=t><i class=n>  79</i>   <i class=kw>assert</i> maes[len(maes) // <i class=num>2</i>] &lt; <i class=num>100</i></span>
+<span class=t><i class=n>  80</i> </span>
+<span class=t><i class=n>  81</i> <i class=kw>if</i> __name__ == <i class=str>"__main__"</i>: cli(the, globals())</span>
 </pre></div>
 </div>

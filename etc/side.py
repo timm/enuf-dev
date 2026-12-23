@@ -32,7 +32,16 @@ def hl(src):
 
 files = sys.argv[1:]
 srcs = {f: open(f).read().rstrip("\n") for f in files}
+
+def splits(src):
+  "Line number where the tests begin, or None: everything after is demo."
+  for n, l in enumerate(src.split("\n"), 1):
+    if re.match(r"# -- Tests? -+", l): return n
+  return None
+
+cut = {f: splits(s) for f, s in srcs.items()}
 tot = sum(len(s.split("\n")) for s in srcs.values())
+test = sum(len(s.split("\n")) - cut[f] + 1 for f, s in srcs.items() if cut[f])
 
 print(f"""<!doctype html><meta charset=utf-8><title>enuf: all of it</title>
 <meta name=viewport content="width=device-width,initial-scale=1">
@@ -63,17 +72,22 @@ i{{font-style:normal}}
 .kw{{color:var(--kw)}} .str{{color:var(--str)}} .num{{color:var(--num)}}
 .fun{{color:var(--fun)}} .com{{color:var(--soft);font-style:italic}}
 .n{{color:var(--line)}}
+.t{{opacity:.42}}                      /* tests: dimmed, no syntax colour */
+.t i{{color:inherit!important;font-style:normal}}
 @media(max-width:560px){{pre{{font-size:9pt}}}}
 </style>
 <h1>enuf &mdash; all of it</h1>
-<p class=sub>{len(files)} files, {tot} lines, no dependencies. Every line
-of the system is on this page.</p>
+<p class=sub>{len(files)} files, <b>{tot - test} lines of system</b> and
+{test} of tests (dimmed), no dependencies. All of it is on this page.</p>
 <div class=cols>""")
 
 for f in files:
   lines = srcs[f].split("\n")
-  body = "".join(f"<i class=n>{n:4}</i> {l}\n"
-                 for n, l in enumerate(hl(srcs[f]).split("\n"), 1))
+  k = cut[f] or 10**9
+  body = "".join(
+    (f'<span class=t><i class=n>{n:4}</i> {l}</span>\n' if n >= k
+     else f"<i class=n>{n:4}</i> {l}\n")
+    for n, l in enumerate(hl(srcs[f]).split("\n"), 1))
   i = files.index(f) % 6
   print(f'<div class=col style="--c:var(--c{i})">'
         f'<h2>{html.escape(f)}<span>{len(lines)} lines</span></h2>'
