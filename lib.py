@@ -58,12 +58,14 @@ def shuffle(xs):
   "A shuffled copy of xs; xs itself is left alone."
   xs = xs[:]; random.shuffle(xs); return xs
 
-def xval(rows, repeats=20):
-  "Yield shuffled (train, test) halves of rows, `repeats` times."
+def xval(rows, repeats=5, ways=2):
+  "Yield (train,test) for each of `ways` folds, `repeats` times: m*n xval."
   for seed in range(repeats):
     random.seed(seed)
-    rows = shuffle(rows); n = len(rows) // 2
-    yield rows[:n], rows[n:]
+    rows = shuffle(rows)
+    for way in range(ways):
+      yield ([r for n, r in enumerate(rows) if n % ways != way],
+             rows[way::ways])
 
 def discretize(lst, bins=5):
   "(lo, hi) for up to `bins` equal-frequency bins, -BIG to BIG; skips '?'."

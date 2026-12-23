@@ -9,7 +9,7 @@ USAGE: python3 -B plan.py [OPTIONS] [COMMANDS]      (read left to right)
 
 OPTIONS:
   -file    csv data  = ~/gits/moot/optimize/misc/auto93.csv
-  -repeats train:test splits       = 20
+  -repeats train:test splits       = 5
   -bins    bins per numeric column = 5
   -top     bins in a model         = 4
   -label   train rows to label     = 45
