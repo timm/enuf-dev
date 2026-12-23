@@ -8,11 +8,12 @@ because files run across column breaks and the eye never finds an end.
 
 Usage: python3 etc/side.py f1.py f2.py ... > docs/code.html
 """
-import html, re, sys
+import html, keyword, re, sys
 
-KW = ("def class return if elif else for while in not and or is None True "
-      "False import from global try except finally with as lambda yield "
-      "pass continue break match case raise assert del").split()
+# Python owns the list of Python keywords; do not retype it. `match` and
+# `case` are soft keywords worth colouring; `_` and `type` are not (both
+# appear as ordinary names far more often than as keywords).
+KW = keyword.kwlist + ["match", "case"]
 TOK = re.compile("|".join([
   r'(?P<str>"""(?:[^\\]|\\.)*?"""|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\')',
   r"(?P<com>#.*)",
