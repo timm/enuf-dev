@@ -32,11 +32,14 @@ enuf: ## generate the enuf package, and its listing, into ../enuf
 	  sed '1s|<title>[^<]*|<title>enuf|' > $(Enuf)/docs/enuf.html
 	cd $(Enuf) && git status --short
 
+ssot: ## one setting, one place
+	gawk -f etc/ssot.awk *.py
+
 check: ## run every file's own tests
 	for f in $(Mods); do python3 -B $$f -all > /dev/null || \
 	  { echo "FAIL $$f"; exit 1; }; echo "ok   $$f"; done
 
-sh: $(Tmp)/bashrc $(Tmp)/nvim.lua ## bash with our prompt; vi = clean nvim
+sh: $(Tmp)/bashrc $(Tmp)/nvim.lua $(Tmp)/catppuccin ## bash with our prompt; vi = clean nvim
 	bash --rcfile $(Tmp)/bashrc -i
 
 $(Tmp):
@@ -47,6 +50,7 @@ H    := \#
 mark  = gawk -v RS= 'index($$0,"$(H)<$(1)>")==1' $(Here)/Makefile | tail -n +2 \
         | sed -e 's/^$(H) \{0,1\}//' -e 's|{Tmp}|$(Tmp)|g' -e 's|{Here}|$(Here)|g'
 
+$(Tmp)/catppuccin: | $(Tmp) ; git clone -q --depth 1 https://github.com/catppuccin/nvim $@
 $(Tmp)/nvim.lua: $(Here)/Makefile | $(Tmp) ; $(call mark,nvim.lua) > $@
 $(Tmp)/bashrc:   $(Here)/Makefile | $(Tmp) ; $(call mark,bashrc)   > $@
 
@@ -71,7 +75,8 @@ $(Tmp)/bashrc:   $(Here)/Makefile | $(Tmp) ; $(call mark,bashrc)   > $@
 # vim.opt.statusline  = "%f %m %r %=%l:%c"
 # vim.cmd [[autocmd BufReadPost * silent! normal! g`"]]
 # vim.cmd [[syntax on]]
-# vim.cmd [[colorscheme lunaperche]]
+# vim.opt.runtimepath:append("{Tmp}/catppuccin")
+# vim.cmd.colorscheme("catppuccin-mocha")
 
 # ──────────────────────────────────────────────────────────────
 
