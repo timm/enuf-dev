@@ -32,130 +32,141 @@ i{font-style:normal}
 @media(max-width:560px){pre{font-size:9pt}}
 </style>
 <h1>enuf &mdash; all of it</h1>
-<p class=sub>6 files, <b>480 lines of system</b> and
-183 of tests (unshaded), no dependencies. All of it is on this page.</p>
+<p class=sub>6 files, <b>484 lines of system</b> and
+204 of tests (unshaded), no dependencies. All of it is on this page.</p>
 <div class=cols>
-<div class=col style="--c:var(--c0)"><h2>lib.py<span>122 lines</span></h2><pre class=code><i class=n>   1</i> <i class=com>#!/usr/bin/env -S python3 -B</i>
+<div class=col style="--c:var(--c0)"><h2>lib.py<span>133 lines</span></h2><pre class=code><i class=n>   1</i> <i class=com>#!/usr/bin/env -S python3 -B</i>
 <i class=n>   2</i> <i class=com># vim: set et ts=2 sw=2 sts=2 cc=75 :</i>
 <i class=n>   3</i> <i class=com># lib : tricks that know nothing about tables or settings</i>
 <i class=n>   4</i> <i class=com># (c) 2027 Tim Menzies &lt;timm@ieee.org&gt;, MIT license</i>
 <i class=n>   5</i> <i class=kw>import</i> glob, multiprocessing, os, random, re, sys, types
-<i class=n>   6</i> BIG = 1E32
-<i class=n>   7</i> 
-<i class=n>   8</i> <i class=com># -- Files ----------------------------------------------------------------</i>
-<i class=n>   9</i> <i class=kw>def</i> <i class=fun>coerce</i>(s):
-<i class=n>  10</i>   <i class=str>"String to int, float or bool, if it looks like one; else stripped."</i>
-<i class=n>  11</i>   <i class=kw>for</i> f <i class=kw>in</i> [int, float]:
-<i class=n>  12</i>     <i class=kw>try</i>: <i class=kw>return</i> f(s)
-<i class=n>  13</i>     <i class=kw>except</i> ValueError: <i class=kw>pass</i>
-<i class=n>  14</i>   <i class=kw>return</i> {<i class=str>"True"</i>: <i class=kw>True</i>, <i class=str>"False"</i>: <i class=kw>False</i>}.get(s, s.strip())
-<i class=n>  15</i> 
-<i class=n>  16</i> <i class=kw>def</i> <i class=fun>settings</i>(doc):
-<i class=n>  17</i>   <i class=str>"Settings, from the '  -key  text = default' lines of a help string."</i>
-<i class=n>  18</i>   <i class=kw>return</i> types.SimpleNamespace(**{k: coerce(v) <i class=kw>for</i> k, v <i class=kw>in</i>
-<i class=n>  19</i>            re.findall(r<i class=str>"\n  -(\w+)[^=\n]*=\s*(\S+)"</i>, doc)})
+<i class=n>   6</i> 
+<i class=n>   7</i> <i class=com># -- Text to data ---------------------------------------------------------</i>
+<i class=n>   8</i> <i class=kw>def</i> <i class=fun>coerce</i>(s):
+<i class=n>   9</i>   <i class=str>"String to int, float or bool, if it looks like one; else stripped."</i>
+<i class=n>  10</i>   <i class=kw>for</i> f <i class=kw>in</i> [int, float]:
+<i class=n>  11</i>     <i class=kw>try</i>: <i class=kw>return</i> f(s)
+<i class=n>  12</i>     <i class=kw>except</i> ValueError: <i class=kw>pass</i>
+<i class=n>  13</i>   <i class=kw>return</i> {<i class=str>"True"</i>: <i class=kw>True</i>, <i class=str>"False"</i>: <i class=kw>False</i>}.get(s, s.strip())
+<i class=n>  14</i> 
+<i class=n>  15</i> <i class=kw>def</i> <i class=fun>csv</i>(f):
+<i class=n>  16</i>   <i class=str>"Yield each non-blank line of file f as a list of coerced cells."</i>
+<i class=n>  17</i>   <i class=kw>with</i> open(os.path.expanduser(f), encoding=<i class=str>"utf-8"</i>) <i class=kw>as</i> fp:
+<i class=n>  18</i>     <i class=kw>for</i> line <i class=kw>in</i> fp:
+<i class=n>  19</i>       <i class=kw>if</i> line := line.strip(): <i class=kw>yield</i> [coerce(x) <i class=kw>for</i> x <i class=kw>in</i> line.split(<i class=str>","</i>)]
 <i class=n>  20</i> 
-<i class=n>  21</i> <i class=kw>def</i> <i class=fun>cli</i>(the, g):
-<i class=n>  22</i>   <i class=str>"-x runs eg_x() (-all: each, bar moot); -key value sets the.key; -h."</i>
-<i class=n>  23</i>   egs = {k[<i class=num>3</i>:]: f <i class=kw>for</i> k, f <i class=kw>in</i> g.items() <i class=kw>if</i> k.startswith(<i class=str>"eg_"</i>)}
-<i class=n>  24</i>   args = sys.argv[<i class=num>1</i>:] <i class=kw>or</i> [<i class=str>"-h"</i>]
-<i class=n>  25</i>   <i class=kw>while</i> args:
-<i class=n>  26</i>     k = args.pop(<i class=num>0</i>).lstrip(<i class=str>"-"</i>)
-<i class=n>  27</i>     <i class=kw>if</i> k == <i class=str>"h"</i>:
-<i class=n>  28</i>       print((g.get(<i class=str>"__doc__"</i>) <i class=kw>or</i> <i class=str>""</i>).strip())
-<i class=n>  29</i>       <i class=kw>for</i> name, f <i class=kw>in</i> egs.items(): print(f<i class=str>"  -{name:9}{f.__doc__ or ''}"</i>)
-<i class=n>  30</i>     <i class=kw>elif</i> k == <i class=str>"all"</i>:
-<i class=n>  31</i>       <i class=kw>for</i> name, f <i class=kw>in</i> egs.items():
-<i class=n>  32</i>         <i class=kw>if</i> name != <i class=str>"moot"</i>: print(<i class=str>"\n# "</i> + name); f()   <i class=com># moot is slow</i>
-<i class=n>  33</i>     <i class=kw>elif</i> f := egs.get(k): f()
-<i class=n>  34</i>     <i class=kw>elif</i> type(v := vars(the).get(k)) <i class=kw>is</i> bool: setattr(the, k, <i class=kw>not</i> v)
-<i class=n>  35</i>     <i class=kw>elif</i> k <i class=kw>in</i> vars(the) <i class=kw>and</i> args: setattr(the, k, coerce(args.pop(<i class=num>0</i>)))
-<i class=n>  36</i>     <i class=kw>else</i>: sys.exit(f<i class=str>"unknown -{k} (try -h)"</i>)
+<i class=n>  21</i> <i class=com># -- Lists ----------------------------------------------------------------</i>
+<i class=n>  22</i> <i class=kw>def</i> <i class=fun>shuffle</i>(xs):
+<i class=n>  23</i>   <i class=str>"A shuffled copy of xs; xs itself is left alone."</i>
+<i class=n>  24</i>   xs = xs[:]; random.shuffle(xs); <i class=kw>return</i> xs
+<i class=n>  25</i> 
+<i class=n>  26</i> <i class=kw>def</i> <i class=fun>le</i>(x, y):
+<i class=n>  27</i>   <i class=str>"True if x &lt;= y; pass as `lt` to make `bisect` find the rightmost place."</i>
+<i class=n>  28</i>   <i class=kw>return</i> x &lt;= y
+<i class=n>  29</i> 
+<i class=n>  30</i> <i class=kw>def</i> <i class=fun>bisect</i>(a, x, key=<i class=kw>lambda</i> z: z, lt=<i class=kw>lambda</i> x, y: x &lt; y):
+<i class=n>  31</i>   <i class=str>"Leftmost place in sorted `a` to insert x (rightmost, if lt=le)."</i>
+<i class=n>  32</i>   lo, hi = <i class=num>0</i>, len(a)
+<i class=n>  33</i>   <i class=kw>while</i> lo &lt; hi:
+<i class=n>  34</i>     mid = (lo + hi) // <i class=num>2</i>
+<i class=n>  35</i>     lo, hi = (mid + <i class=num>1</i>, hi) <i class=kw>if</i> lt(key(a[mid]), x) <i class=kw>else</i> (lo, mid)
+<i class=n>  36</i>   <i class=kw>return</i> lo
 <i class=n>  37</i> 
-<i class=n>  38</i> <i class=kw>def</i> <i class=fun>csv</i>(f):
-<i class=n>  39</i>   <i class=str>"Yield each non-blank line of file f as a list of coerced cells."</i>
-<i class=n>  40</i>   <i class=kw>with</i> open(os.path.expanduser(f), encoding=<i class=str>"utf-8"</i>) <i class=kw>as</i> fp:
-<i class=n>  41</i>     <i class=kw>for</i> line <i class=kw>in</i> fp:
-<i class=n>  42</i>       <i class=kw>if</i> line := line.strip(): <i class=kw>yield</i> [coerce(x) <i class=kw>for</i> x <i class=kw>in</i> line.split(<i class=str>","</i>)]
-<i class=n>  43</i> 
-<i class=n>  44</i> <i class=com># -- Lists ----------------------------------------------------------------</i>
-<i class=n>  45</i> <i class=kw>def</i> <i class=fun>le</i>(x, y):
-<i class=n>  46</i>   <i class=str>"True if x &lt;= y; pass as `lt` to make `bisect` find the rightmost place."</i>
-<i class=n>  47</i>   <i class=kw>return</i> x &lt;= y
-<i class=n>  48</i> 
-<i class=n>  49</i> <i class=kw>def</i> <i class=fun>bisect</i>(a, x, key=<i class=kw>lambda</i> z: z, lt=<i class=kw>lambda</i> x, y: x &lt; y):
-<i class=n>  50</i>   <i class=str>"Leftmost place in sorted `a` to insert x (rightmost, if lt=le)."</i>
-<i class=n>  51</i>   lo, hi = <i class=num>0</i>, len(a)
-<i class=n>  52</i>   <i class=kw>while</i> lo &lt; hi:
-<i class=n>  53</i>     mid = (lo + hi) // <i class=num>2</i>
-<i class=n>  54</i>     lo, hi = (mid + <i class=num>1</i>, hi) <i class=kw>if</i> lt(key(a[mid]), x) <i class=kw>else</i> (lo, mid)
-<i class=n>  55</i>   <i class=kw>return</i> lo
-<i class=n>  56</i> 
-<i class=n>  57</i> <i class=kw>def</i> <i class=fun>shuffle</i>(xs):
-<i class=n>  58</i>   <i class=str>"A shuffled copy of xs; xs itself is left alone."</i>
-<i class=n>  59</i>   xs = xs[:]; random.shuffle(xs); <i class=kw>return</i> xs
-<i class=n>  60</i> 
-<i class=n>  61</i> <i class=kw>def</i> <i class=fun>xval</i>(rows, repeats=<i class=num>20</i>):
-<i class=n>  62</i>   <i class=str>"Yield shuffled (train, test) halves of rows, `repeats` times."</i>
-<i class=n>  63</i>   <i class=kw>for</i> seed <i class=kw>in</i> range(repeats):
-<i class=n>  64</i>     random.seed(seed)
-<i class=n>  65</i>     rows = shuffle(rows); n = len(rows) // <i class=num>2</i>
-<i class=n>  66</i>     <i class=kw>yield</i> rows[:n], rows[n:]
-<i class=n>  67</i> 
-<i class=n>  68</i> <i class=kw>def</i> <i class=fun>discretize</i>(lst, bins=<i class=num>5</i>):
-<i class=n>  69</i>   <i class=str>"(lo, hi) for up to `bins` equal-frequency bins, -BIG to BIG; skips '?'."</i>
-<i class=n>  70</i>   lst = sorted(v <i class=kw>for</i> v <i class=kw>in</i> lst <i class=kw>if</i> v != <i class=str>"?"</i>)
-<i class=n>  71</i>   cuts = sorted(set(lst[::max(<i class=num>1</i>, len(lst) // bins)][:bins]))[<i class=num>1</i>:]
-<i class=n>  72</i>   <i class=kw>return</i> list(zip([-BIG] + cuts, cuts + [BIG]))
-<i class=n>  73</i> 
-<i class=n>  74</i> <i class=kw>def</i> <i class=fun>many</i>(fn, dir, jobs=<i class=num>8</i>):
-<i class=n>  75</i>   <i class=str>"Print, sorted, fn(file) of each csv under dir; `jobs` files at a time."</i>
-<i class=n>  76</i>   files = glob.glob(os.path.expanduser(dir) + <i class=str>"/**/*.csv"</i>, recursive=<i class=kw>True</i>)
-<i class=n>  77</i>   out = []
-<i class=n>  78</i>   <i class=kw>with</i> multiprocessing.get_context(<i class=str>"fork"</i>).Pool(jobs) <i class=kw>as</i> pool:
-<i class=n>  79</i>     <i class=kw>for</i> x <i class=kw>in</i> pool.imap_unordered(fn, files):
-<i class=n>  80</i>       out += [] <i class=kw>if</i> x <i class=kw>is</i> <i class=kw>None</i> <i class=kw>else</i> [x]         <i class=com># None: fn skipped that file</i>
-<i class=n>  81</i>       print(<i class=str>"."</i>, file=sys.stderr, end=<i class=str>""</i>, flush=<i class=kw>True</i>)
-<i class=n>  82</i>   print(file=sys.stderr); out.sort()
-<i class=n>  83</i>   <i class=kw>for</i> i <i class=kw>in</i> range(<i class=num>0</i>, len(out), <i class=num>10</i>):
-<i class=n>  84</i>     print(*[f<i class=str>"{x:4}"</i> <i class=kw>for</i> x <i class=kw>in</i> out[i:i+<i class=num>10</i>]], sep=<i class=str>""</i>)
-<i class=n>  85</i>   print(<i class=str>"\n  n"</i>, len(out),
-<i class=n>  86</i>         *[f<i class=str>"q{p} {out[len(out) * p // 100]}"</i> <i class=kw>for</i> p <i class=kw>in</i> (<i class=num>10</i>, <i class=num>25</i>, <i class=num>50</i>, <i class=num>75</i>)])
-<i class=n>  87</i>   <i class=kw>return</i> out
-<i class=n>  88</i> </pre><pre><i class=n>  89</i> <i class=com># -- Tests ----------------------------------------------------------------</i>
-<i class=n>  90</i> EG = <i class=str>"~/gits/moot/optimize/misc/auto93.csv"</i>      <i class=com># a small example file</i>
-<i class=n>  91</i> 
-<i class=n>  92</i> <i class=kw>def</i> <i class=fun>eg_coerce</i>():
-<i class=n>  93</i>   <i class=str>"Strings become int, float or bool; anything else is stripped."</i>
-<i class=n>  94</i>   got = [coerce(s) <i class=kw>for</i> s <i class=kw>in</i> [<i class=str>"1"</i>, <i class=str>"2.5"</i>, <i class=str>"True"</i>, <i class=str>" a "</i>]]
-<i class=n>  95</i>   <i class=kw>assert</i> got == [<i class=num>1</i>, <i class=num>2.5</i>, <i class=kw>True</i>, <i class=str>"a"</i>]
-<i class=n>  96</i> 
-<i class=n>  97</i> <i class=kw>def</i> <i class=fun>eg_csv</i>():
-<i class=n>  98</i>   <i class=str>"Print the first rows of a csv file; numbers arrive as numbers."</i>
-<i class=n>  99</i>   rows = list(csv(EG))
-<i class=n> 100</i>   <i class=kw>for</i> row <i class=kw>in</i> rows[:<i class=num>3</i>]: print(<i class=str>" "</i>, row)
-<i class=n> 101</i>   <i class=kw>assert</i> len(rows) == <i class=num>399</i> <i class=kw>and</i> type(rows[<i class=num>1</i>][<i class=num>0</i>]) <i class=kw>is</i> int
-<i class=n> 102</i> 
-<i class=n> 103</i> <i class=kw>def</i> <i class=fun>eg_xval</i>():
-<i class=n> 104</i>   <i class=str>"Each split is two halves that, together, hold every row once."</i>
-<i class=n> 105</i>   xs = list(range(<i class=num>21</i>))
-<i class=n> 106</i>   <i class=kw>for</i> train, test <i class=kw>in</i> xval(xs, <i class=num>5</i>):
-<i class=n> 107</i>     <i class=kw>assert</i> len(train) == <i class=num>10</i> <i class=kw>and</i> sorted(train + test) == xs
-<i class=n> 108</i> 
-<i class=n> 109</i> <i class=kw>def</i> <i class=fun>eg_cuts</i>():
-<i class=n> 110</i>   <i class=str>"Bins run from -BIG to BIG; each starts where the last one ended."</i>
-<i class=n> 111</i>   bins = discretize(list(range(<i class=num>100</i>)) + [<i class=str>"?"</i>], <i class=num>4</i>)
-<i class=n> 112</i>   print(<i class=str>" "</i>, bins)
-<i class=n> 113</i>   <i class=kw>assert</i> len(bins) == <i class=num>4</i> <i class=kw>and</i> bins[<i class=num>0</i>][<i class=num>0</i>] == -BIG <i class=kw>and</i> bins[-<i class=num>1</i>][<i class=num>1</i>] == BIG
-<i class=n> 114</i>   <i class=kw>assert</i> all(a[<i class=num>1</i>] == b[<i class=num>0</i>] <i class=kw>for</i> a, b <i class=kw>in</i> zip(bins, bins[<i class=num>1</i>:]))
-<i class=n> 115</i> 
-<i class=n> 116</i> <i class=kw>def</i> <i class=fun>eg_bisect</i>():
-<i class=n> 117</i>   <i class=str>"Finds the leftmost place; or the rightmost, when told lt=le."</i>
-<i class=n> 118</i>   a = [<i class=num>1</i>, <i class=num>3</i>, <i class=num>3</i>, <i class=num>3</i>, <i class=num>7</i>]
-<i class=n> 119</i>   <i class=kw>assert</i> [bisect(a, x) <i class=kw>for</i> x <i class=kw>in</i> [<i class=num>0</i>, <i class=num>3</i>, <i class=num>5</i>, <i class=num>9</i>]] == [<i class=num>0</i>, <i class=num>1</i>, <i class=num>4</i>, <i class=num>5</i>]
-<i class=n> 120</i>   <i class=kw>assert</i> bisect(a, <i class=num>3</i>, lt=le) == <i class=num>4</i>
-<i class=n> 121</i> 
-<i class=n> 122</i> <i class=kw>if</i> __name__ == <i class=str>"__main__"</i>: cli(types.SimpleNamespace(), globals())</pre></div>
+<i class=n>  38</i> <i class=com># -- Experiments ----------------------------------------------------------</i>
+<i class=n>  39</i> <i class=kw>def</i> <i class=fun>xval</i>(rows, repeats=<i class=num>5</i>, ways=<i class=num>2</i>):
+<i class=n>  40</i>   <i class=str>"Yield (train,test) for each of `ways` folds, `repeats` times: m*n xval."</i>
+<i class=n>  41</i>   <i class=kw>for</i> seed <i class=kw>in</i> range(repeats):
+<i class=n>  42</i>     random.seed(seed)
+<i class=n>  43</i>     rows = shuffle(rows)
+<i class=n>  44</i>     <i class=kw>for</i> way <i class=kw>in</i> range(ways):
+<i class=n>  45</i>       <i class=kw>yield</i> ([r <i class=kw>for</i> n, r <i class=kw>in</i> enumerate(rows) <i class=kw>if</i> n % ways != way],
+<i class=n>  46</i>              rows[way::ways])
+<i class=n>  47</i> 
+<i class=n>  48</i> <i class=kw>def</i> <i class=fun>many</i>(fn, dir, jobs=<i class=num>8</i>):
+<i class=n>  49</i>   <i class=str>"Print, sorted, fn(file) of each csv under dir; `jobs` files at a time."</i>
+<i class=n>  50</i>   files = glob.glob(os.path.expanduser(dir) + <i class=str>"/**/*.csv"</i>, recursive=<i class=kw>True</i>)
+<i class=n>  51</i>   out = []
+<i class=n>  52</i>   <i class=kw>with</i> multiprocessing.get_context(<i class=str>"fork"</i>).Pool(jobs) <i class=kw>as</i> pool:
+<i class=n>  53</i>     <i class=kw>for</i> x <i class=kw>in</i> pool.imap_unordered(fn, files):
+<i class=n>  54</i>       out += [] <i class=kw>if</i> x <i class=kw>is</i> <i class=kw>None</i> <i class=kw>else</i> [x]         <i class=com># None: fn skipped that file</i>
+<i class=n>  55</i>       print(<i class=str>"."</i>, file=sys.stderr, end=<i class=str>""</i>, flush=<i class=kw>True</i>)
+<i class=n>  56</i>   print(file=sys.stderr); out.sort()
+<i class=n>  57</i>   <i class=kw>for</i> i <i class=kw>in</i> range(<i class=num>0</i>, len(out), <i class=num>10</i>):
+<i class=n>  58</i>     print(*[f<i class=str>"{x:4}"</i> <i class=kw>for</i> x <i class=kw>in</i> out[i:i+<i class=num>10</i>]], sep=<i class=str>""</i>)
+<i class=n>  59</i>   print(<i class=str>"\n  n"</i>, len(out),
+<i class=n>  60</i>         *[f<i class=str>"q{p} {out[len(out) * p // 100]}"</i> <i class=kw>for</i> p <i class=kw>in</i> (<i class=num>10</i>, <i class=num>25</i>, <i class=num>50</i>, <i class=num>75</i>)])
+<i class=n>  61</i>   <i class=kw>return</i> out
+<i class=n>  62</i> 
+<i class=n>  63</i> <i class=com># -- Control --------------------------------------------------------------</i>
+<i class=n>  64</i> <i class=kw>def</i> <i class=fun>settings</i>(doc):
+<i class=n>  65</i>   <i class=str>"Settings, from the '  -key  text = default' lines of a help string."</i>
+<i class=n>  66</i>   <i class=kw>return</i> types.SimpleNamespace(**{k: coerce(v) <i class=kw>for</i> k, v <i class=kw>in</i>
+<i class=n>  67</i>            re.findall(r<i class=str>"\n  -(\w+)[^=\n]*=\s*(\S+)"</i>, doc)})
+<i class=n>  68</i> 
+<i class=n>  69</i> <i class=kw>def</i> <i class=fun>cli</i>(the, g):
+<i class=n>  70</i>   <i class=str>"-x runs test_x() (-all: each, bar moot); -key value sets the.key; -h."</i>
+<i class=n>  71</i>   egs = {k[<i class=num>5</i>:]: f <i class=kw>for</i> k, f <i class=kw>in</i> g.items() <i class=kw>if</i> k.startswith(<i class=str>"test_"</i>)}
+<i class=n>  72</i>   args = sys.argv[<i class=num>1</i>:] <i class=kw>or</i> [<i class=str>"-h"</i>]
+<i class=n>  73</i>   <i class=kw>while</i> args:
+<i class=n>  74</i>     k = args.pop(<i class=num>0</i>).lstrip(<i class=str>"-"</i>)
+<i class=n>  75</i>     <i class=kw>if</i> k == <i class=str>"h"</i>:
+<i class=n>  76</i>       print((g.get(<i class=str>"__doc__"</i>) <i class=kw>or</i> <i class=str>""</i>).strip())
+<i class=n>  77</i>       <i class=kw>for</i> name, f <i class=kw>in</i> egs.items(): print(f<i class=str>"  -{name:9}{f.__doc__ or ''}"</i>)
+<i class=n>  78</i>     <i class=kw>elif</i> k == <i class=str>"all"</i>:
+<i class=n>  79</i>       <i class=kw>for</i> name, f <i class=kw>in</i> egs.items():
+<i class=n>  80</i>         <i class=kw>if</i> name != <i class=str>"moot"</i>: print(<i class=str>"\n# "</i> + name); f()   <i class=com># moot is slow</i>
+<i class=n>  81</i>     <i class=kw>elif</i> f := egs.get(k): f()
+<i class=n>  82</i>     <i class=kw>elif</i> type(v := vars(the).get(k)) <i class=kw>is</i> bool: setattr(the, k, <i class=kw>not</i> v)
+<i class=n>  83</i>     <i class=kw>elif</i> k <i class=kw>in</i> vars(the) <i class=kw>and</i> args: setattr(the, k, coerce(args.pop(<i class=num>0</i>)))
+<i class=n>  84</i>     <i class=kw>else</i>: sys.exit(f<i class=str>"unknown -{k} (try -h)"</i>)
+<i class=n>  85</i> </pre><pre><i class=n>  86</i> <i class=com># -- Tests ----------------------------------------------------------------</i>
+<i class=n>  87</i> EG = <i class=str>"~/gits/moot/optimize/misc/auto93.csv"</i>      <i class=com># a small example file</i>
+<i class=n>  88</i> 
+<i class=n>  89</i> <i class=kw>def</i> <i class=fun>test_coerce</i>():
+<i class=n>  90</i>   <i class=str>"Strings become int, float or bool; anything else is stripped."</i>
+<i class=n>  91</i>   got = [coerce(s) <i class=kw>for</i> s <i class=kw>in</i> [<i class=str>"1"</i>, <i class=str>"2.5"</i>, <i class=str>"True"</i>, <i class=str>" a "</i>, <i class=str>"?"</i>]]
+<i class=n>  92</i>   print(<i class=str>" "</i>, got)
+<i class=n>  93</i>   <i class=kw>assert</i> got == [<i class=num>1</i>, <i class=num>2.5</i>, <i class=kw>True</i>, <i class=str>"a"</i>, <i class=str>"?"</i>]
+<i class=n>  94</i> 
+<i class=n>  95</i> <i class=kw>def</i> <i class=fun>test_csv</i>():
+<i class=n>  96</i>   <i class=str>"Print the first rows of a csv file; numbers arrive as numbers."</i>
+<i class=n>  97</i>   rows = list(csv(EG))
+<i class=n>  98</i>   <i class=kw>for</i> row <i class=kw>in</i> rows[:<i class=num>3</i>]: print(<i class=str>" "</i>, row)
+<i class=n>  99</i>   <i class=kw>assert</i> len(rows) == <i class=num>399</i> <i class=kw>and</i> type(rows[<i class=num>1</i>][<i class=num>0</i>]) <i class=kw>is</i> int
+<i class=n> 100</i> 
+<i class=n> 101</i> <i class=kw>def</i> <i class=fun>test_shuffle</i>():
+<i class=n> 102</i>   <i class=str>"A shuffled copy holds the same items; the original is left alone."</i>
+<i class=n> 103</i>   random.seed(<i class=num>1</i>)
+<i class=n> 104</i>   xs = list(range(<i class=num>10</i>)); ys = shuffle(xs)
+<i class=n> 105</i>   print(<i class=str>" "</i>, xs); print(<i class=str>" "</i>, ys)
+<i class=n> 106</i>   <i class=kw>assert</i> xs == list(range(<i class=num>10</i>)) <i class=kw>and</i> sorted(ys) == xs <i class=kw>and</i> ys != xs
+<i class=n> 107</i> 
+<i class=n> 108</i> <i class=kw>def</i> <i class=fun>test_bisect</i>():
+<i class=n> 109</i>   <i class=str>"Finds the leftmost place; or the rightmost, when told lt=le."</i>
+<i class=n> 110</i>   a = [<i class=num>1</i>, <i class=num>3</i>, <i class=num>3</i>, <i class=num>3</i>, <i class=num>7</i>]
+<i class=n> 111</i>   <i class=kw>for</i> x <i class=kw>in</i> [<i class=num>0</i>, <i class=num>3</i>, <i class=num>5</i>, <i class=num>9</i>]:
+<i class=n> 112</i>     print(f<i class=str>"  {x} in {a}: leftmost {bisect(a, x)},"</i>
+<i class=n> 113</i>           f<i class=str>" rightmost {bisect(a, x, lt=le)}"</i>)
+<i class=n> 114</i>   <i class=kw>assert</i> [bisect(a, x) <i class=kw>for</i> x <i class=kw>in</i> [<i class=num>0</i>, <i class=num>3</i>, <i class=num>5</i>, <i class=num>9</i>]] == [<i class=num>0</i>, <i class=num>1</i>, <i class=num>4</i>, <i class=num>5</i>]
+<i class=n> 115</i>   <i class=kw>assert</i> bisect(a, <i class=num>3</i>, lt=le) == <i class=num>4</i>
+<i class=n> 116</i> 
+<i class=n> 117</i> <i class=kw>def</i> <i class=fun>test_xval</i>():
+<i class=n> 118</i>   <i class=str>"Each split is two near-halves that, together, hold every row once."</i>
+<i class=n> 119</i>   xs = list(range(<i class=num>21</i>))
+<i class=n> 120</i>   <i class=kw>for</i> n, (train, test) <i class=kw>in</i> enumerate(xval(xs, <i class=num>5</i>)):
+<i class=n> 121</i>     <i class=kw>if</i> n &lt; <i class=num>4</i>: print(f<i class=str>"  train {len(train)}  test {len(test)} "</i>, test)
+<i class=n> 122</i>     <i class=kw>assert</i> abs(len(train) - len(test)) &lt;= <i class=num>1</i> <i class=kw>and</i> sorted(train + test) == xs
+<i class=n> 123</i>   <i class=kw>assert</i> n + <i class=num>1</i> == <i class=num>10</i>
+<i class=n> 124</i> 
+<i class=n> 125</i> <i class=kw>def</i> <i class=fun>test_settings</i>():
+<i class=n> 126</i>   <i class=str>"Each '  -key  text = default' line of a help string is one setting."</i>
+<i class=n> 127</i>   the = settings(<i class=str>"demo: a help string with two settings"</i>
+<i class=n> 128</i>                  <i class=str>"\n  -bins   how many bins   = 5"</i>
+<i class=n> 129</i>                  <i class=str>"\n  -file   where to look   = a.csv"</i>)
+<i class=n> 130</i>   print(<i class=str>" "</i>, the)
+<i class=n> 131</i>   <i class=kw>assert</i> the.bins == <i class=num>5</i> <i class=kw>and</i> the.file == <i class=str>"a.csv"</i>
+<i class=n> 132</i> 
+<i class=n> 133</i> <i class=kw>if</i> __name__ == <i class=str>"__main__"</i>: cli(types.SimpleNamespace(), globals())</pre></div>
 <div class=col style="--c:var(--c1)"><h2>stats.py<span>79 lines</span></h2><pre class=code><i class=n>   1</i> <i class=com>#!/usr/bin/env -S python3 -B</i>
 <i class=n>   2</i> <i class=com># vim: set et ts=2 sw=2 sts=2 cc=75 :</i>
 <i class=n>   3</i> <i class=str>"""
@@ -210,7 +221,7 @@ i{font-style:normal}
 <i class=n>  52</i>   n = sum(bisect(no, s) + bisect(no, s, lt=le) <i class=kw>for</i> s <i class=kw>in</i> yes)  <i class=com># ties: half</i>
 <i class=n>  53</i>   <i class=kw>return</i> n / (<i class=num>2</i> * len(yes) * len(no) + 1e-<i class=num>32</i>)
 <i class=n>  54</i> </pre><pre><i class=n>  55</i> <i class=com># -- Tests ----------------------------------------------------------------</i>
-<i class=n>  56</i> <i class=kw>def</i> <i class=fun>eg_same</i>():
+<i class=n>  56</i> <i class=kw>def</i> <i class=fun>test_same</i>():
 <i class=n>  57</i>   <i class=str>"A list is the same as a slightly noisy copy; not as a shifted copy."</i>
 <i class=n>  58</i>   random.seed(<i class=num>1</i>)
 <i class=n>  59</i>   a = [random.gauss(<i class=num>10</i>, <i class=num>2</i>) <i class=kw>for</i> _ <i class=kw>in</i> range(<i class=num>50</i>)]
@@ -219,7 +230,7 @@ i{font-style:normal}
 <i class=n>  62</i>   <i class=kw>assert</i> same(a, near, the.cliff, the.conf)
 <i class=n>  63</i>   <i class=kw>assert</i> <i class=kw>not</i> same(a, [x + <i class=num>3</i> <i class=kw>for</i> x <i class=kw>in</i> a], the.cliff, the.conf)
 <i class=n>  64</i> 
-<i class=n>  65</i> <i class=kw>def</i> <i class=fun>eg_rank</i>():
+<i class=n>  65</i> <i class=kw>def</i> <i class=fun>test_rank</i>():
 <i class=n>  66</i>   <i class=str>"Four treatments, two of them alike: three ranks."</i>
 <i class=n>  67</i>   random.seed(<i class=num>1</i>)
 <i class=n>  68</i>   g = <i class=kw>lambda</i> mu: [random.gauss(mu, <i class=num>1</i>) <i class=kw>for</i> _ <i class=kw>in</i> range(<i class=num>50</i>)]
@@ -227,157 +238,171 @@ i{font-style:normal}
 <i class=n>  70</i>   print(<i class=str>" "</i>, ranks := rank(d, the.cliff, the.conf))
 <i class=n>  71</i>   <i class=kw>assert</i> ranks == dict(a=<i class=num>1</i>, b=<i class=num>1</i>, c=<i class=num>2</i>, d=<i class=num>3</i>)
 <i class=n>  72</i> 
-<i class=n>  73</i> <i class=kw>def</i> <i class=fun>eg_auc</i>():
+<i class=n>  73</i> <i class=kw>def</i> <i class=fun>test_auc</i>():
 <i class=n>  74</i>   <i class=str>"A perfect ranking scores 1, a reversed one 0, all ties .5."</i>
 <i class=n>  75</i>   yes = [(s, s &gt; <i class=num>5</i>) <i class=kw>for</i> s <i class=kw>in</i> range(<i class=num>10</i>)]
 <i class=n>  76</i>   <i class=kw>assert</i> auc(yes) == <i class=num>1</i> <i class=kw>and</i> auc([(-s, w) <i class=kw>for</i> s, w <i class=kw>in</i> yes]) == <i class=num>0</i>
 <i class=n>  77</i>   <i class=kw>assert</i> auc([(<i class=num>1</i>, w) <i class=kw>for</i> _, w <i class=kw>in</i> yes]) == .5
 <i class=n>  78</i> 
 <i class=n>  79</i> <i class=kw>if</i> __name__ == <i class=str>"__main__"</i>: cli(the, globals())</pre></div>
-<div class=col style="--c:var(--c2)"><h2>data.py<span>145 lines</span></h2><pre class=code><i class=n>   1</i> <i class=com>#!/usr/bin/env -S python3 -B</i>
+<div class=col style="--c:var(--c2)"><h2>data.py<span>159 lines</span></h2><pre class=code><i class=n>   1</i> <i class=com>#!/usr/bin/env -S python3 -B</i>
 <i class=n>   2</i> <i class=com># vim: set et ts=2 sw=2 sts=2 cc=75 :</i>
 <i class=n>   3</i> <i class=com># data : the simplest data model: Num, Sym, and tables of them</i>
 <i class=n>   4</i> <i class=com># (c) 2027 Tim Menzies &lt;timm@ieee.org&gt;, MIT license</i>
 <i class=n>   5</i> <i class=kw>import</i> math
 <i class=n>   6</i> <i class=kw>from</i> types <i class=kw>import</i> SimpleNamespace <i class=kw>as</i> o
-<i class=n>   7</i> <i class=kw>from</i> lib <i class=kw>import</i> cli, csv, discretize, EG
-<i class=n>   8</i> 
-<i class=n>   9</i> <i class=com># -- Columns --------------------------------------------------------------</i>
-<i class=n>  10</i> Sym = dict                  <i class=com># symbol -&gt; how often it was seen</i>
-<i class=n>  11</i> Num = <i class=kw>lambda</i>: (<i class=num>0</i>, <i class=num>0</i>, <i class=num>0</i>)     <i class=com># n, mu, m2: enough for a mean and an sd</i>
-<i class=n>  12</i> 
-<i class=n>  13</i> <i class=kw>def</i> <i class=fun>welford</i>(num,v):
-<i class=n>  14</i>   <i class=str>"Num, updated with one more value v (Welford's running mean, sd)."</i>
-<i class=n>  15</i>   n,mu,m2=num
-<i class=n>  16</i>   n += <i class=num>1</i>; d = v - mu; mu += d / n
-<i class=n>  17</i>   <i class=kw>return</i> n, mu, m2 + d * (v - mu)
-<i class=n>  18</i> 
-<i class=n>  19</i> <i class=kw>def</i> <i class=fun>sd</i>(num):
-<i class=n>  20</i>   <i class=str>"Standard deviation of a Num."</i>
-<i class=n>  21</i>   n, _, m2 = num
-<i class=n>  22</i>   <i class=kw>return</i> <i class=num>0</i> <i class=kw>if</i> n &lt; <i class=num>2</i> <i class=kw>else</i> (m2 / (n - <i class=num>1</i>)) ** .5
-<i class=n>  23</i> 
-<i class=n>  24</i> <i class=com># -- Tables ---------------------------------------------------------------</i>
-<i class=n>  25</i> <i class=kw>def</i> <i class=fun>add</i>(i, v):
-<i class=n>  26</i>   <i class=str>"Update a Sym, a Num or a Tbl with v; skips '?'. Returns the update."</i>
-<i class=n>  27</i>   <i class=kw>if</i> v == <i class=str>"?"</i>: <i class=kw>return</i> i
-<i class=n>  28</i>   <i class=kw>match</i> i:
-<i class=n>  29</i>     <i class=kw>case</i> dict()      : i[v] = i.get(v, <i class=num>0</i>) + <i class=num>1</i>
-<i class=n>  30</i>     <i class=kw>case</i> (n, mu, m2) : <i class=kw>return</i> welford(i, v)
-<i class=n>  31</i>     <i class=kw>case</i> o(rows=_)   :
-<i class=n>  32</i>       i.rows += [v]
-<i class=n>  33</i>       i.cols.all = [add(c, x) <i class=kw>for</i> c, x <i class=kw>in</i> zip(i.cols.all, v)]
-<i class=n>  34</i>   <i class=kw>return</i> i
-<i class=n>  35</i> 
-<i class=n>  36</i> <i class=kw>def</i> <i class=fun>adds</i>(xs, i=<i class=kw>None</i>):
-<i class=n>  37</i>   <i class=str>"Add many xs to i (a new Num, if no i)."</i>
-<i class=n>  38</i>   i = Num() <i class=kw>if</i> i <i class=kw>is</i> <i class=kw>None</i> <i class=kw>else</i> i
-<i class=n>  39</i>   <i class=kw>for</i> x <i class=kw>in</i> xs: i = add(i, x)
-<i class=n>  40</i>   <i class=kw>return</i> i
-<i class=n>  41</i> 
-<i class=n>  42</i> <i class=kw>def</i> <i class=fun>mean</i>(xs):
-<i class=n>  43</i>   <i class=str>"Mean of some numbers."</i>
-<i class=n>  44</i>   <i class=kw>return</i> adds(xs)[<i class=num>1</i>]
-<i class=n>  45</i> 
-<i class=n>  46</i> <i class=kw>def</i> <i class=fun>Tbl</i>(src):
-<i class=n>  47</i>   <i class=str>"Rows + cols. Names: Upper = Num; ends + or - = goal, ! class, X skip."</i>
-<i class=n>  48</i>   src = iter(src); names = next(src)
-<i class=n>  49</i>   i = o(rows=[], cols=o(names=names, all=[], x=[], y={}, klass=<i class=kw>None</i>))
-<i class=n>  50</i>   <i class=kw>for</i> at, s <i class=kw>in</i> enumerate(names):
-<i class=n>  51</i>     i.cols.all += [Num() <i class=kw>if</i> s[<i class=num>0</i>].isupper() <i class=kw>else</i> Sym()]
-<i class=n>  52</i>     <i class=kw>if</i> s[-<i class=num>1</i>] <i class=kw>not</i> <i class=kw>in</i> <i class=str>"+-!X"</i>: i.cols.x += [at]
-<i class=n>  53</i>     <i class=kw>if</i> s[-<i class=num>1</i>] <i class=kw>in</i> <i class=str>"+-"</i>: i.cols.y[at] = s[-<i class=num>1</i>] != <i class=str>"-"</i> 
-<i class=n>  54</i>     <i class=kw>if</i> s[-<i class=num>1</i>] == <i class=str>"!"</i>: i.cols.klass = at
-<i class=n>  55</i>   <i class=kw>for</i> row <i class=kw>in</i> src: add(i, row)
-<i class=n>  56</i>   <i class=kw>return</i> i
-<i class=n>  57</i> 
-<i class=n>  58</i> <i class=kw>def</i> <i class=fun>clone</i>(tbl, rows=[]):
-<i class=n>  59</i>   <i class=str>"A new table with tbl's columns, holding rows."</i>
-<i class=n>  60</i>   <i class=kw>return</i> Tbl([tbl.cols.names] + rows)
-<i class=n>  61</i> 
-<i class=n>  62</i> <i class=com># -- Bins -----------------------------------------------------------------</i>
-<i class=n>  63</i> <i class=kw>def</i> <i class=fun>xbins</i>(tbl, bins=<i class=num>5</i>):
-<i class=n>  64</i>   <i class=str>"Yield (at, lo, hi) for every bin of every x column."</i>
-<i class=n>  65</i>   <i class=kw>for</i> at <i class=kw>in</i> tbl.cols.x:
-<i class=n>  66</i>     col = tbl.cols.all[at]
-<i class=n>  67</i>     <i class=kw>if</i> type(col) <i class=kw>is</i> Sym:
-<i class=n>  68</i>       <i class=kw>for</i> x <i class=kw>in</i> col: 
-<i class=n>  69</i>         <i class=kw>yield</i> at,x,x
-<i class=n>  70</i>     <i class=kw>else</i>:
-<i class=n>  71</i>       <i class=kw>for</i> lo,hi <i class=kw>in</i> discretize((r[at] <i class=kw>for</i> r <i class=kw>in</i> tbl.rows), bins):
-<i class=n>  72</i>         <i class=kw>yield</i> at,lo,hi
-<i class=n>  73</i> 
-<i class=n>  74</i> <i class=kw>def</i> <i class=fun>within</i>(x, lo, hi):
-<i class=n>  75</i>   <i class=str>"True if x is the symbol lo, or lo &lt;= x &lt; hi. Unknowns are never in."</i>
-<i class=n>  76</i>   <i class=kw>if</i> x == <i class=str>"?"</i>: <i class=kw>return</i> <i class=kw>False</i>
-<i class=n>  77</i>   <i class=kw>return</i> x == lo <i class=kw>if</i> lo == hi <i class=kw>else</i> lo &lt;= x &lt; hi
-<i class=n>  78</i> 
-<i class=n>  79</i> <i class=com># -- Distance -------------------------------------------------------------</i>
-<i class=n>  80</i> <i class=kw>def</i> <i class=fun>norm</i>(num, v):
-<i class=n>  81</i>   <i class=str>"Squash v to 0..1: the logistic of its z-score."</i>
-<i class=n>  82</i>   <i class=kw>if</i> v == <i class=str>"?"</i>: <i class=kw>return</i> v
-<i class=n>  83</i>   z = (v - num[<i class=num>1</i>]) / (sd(num) + 1e-<i class=num>32</i>)
-<i class=n>  84</i>   <i class=kw>return</i> <i class=num>1</i> / (<i class=num>1</i> + math.exp(-<i class=num>1.7</i> * max(-<i class=num>3</i>, min(<i class=num>3</i>, z))))
+<i class=n>   7</i> <i class=kw>from</i> lib <i class=kw>import</i> cli, csv, EG
+<i class=n>   8</i> BIG = 1E32
+<i class=n>   9</i> 
+<i class=n>  10</i> <i class=com># -- Columns --------------------------------------------------------------</i>
+<i class=n>  11</i> Sym = dict                  <i class=com># symbol -&gt; how often it was seen</i>
+<i class=n>  12</i> Num = <i class=kw>lambda</i>: (<i class=num>0</i>, <i class=num>0</i>, <i class=num>0</i>)     <i class=com># n, mu, m2: enough for a mean and an sd</i>
+<i class=n>  13</i> 
+<i class=n>  14</i> <i class=kw>def</i> <i class=fun>welford</i>(num,v):
+<i class=n>  15</i>   <i class=str>"Num, updated with one more value v (Welford's running mean, sd)."</i>
+<i class=n>  16</i>   n,mu,m2=num
+<i class=n>  17</i>   n += <i class=num>1</i>; d = v - mu; mu += d / n
+<i class=n>  18</i>   <i class=kw>return</i> n, mu, m2 + d * (v - mu)
+<i class=n>  19</i> 
+<i class=n>  20</i> <i class=kw>def</i> <i class=fun>sd</i>(num):
+<i class=n>  21</i>   <i class=str>"Standard deviation of a Num."</i>
+<i class=n>  22</i>   n, _, m2 = num
+<i class=n>  23</i>   <i class=kw>return</i> <i class=num>0</i> <i class=kw>if</i> n &lt; <i class=num>2</i> <i class=kw>else</i> (m2 / (n - <i class=num>1</i>)) ** .5
+<i class=n>  24</i> 
+<i class=n>  25</i> <i class=com># -- Tables ---------------------------------------------------------------</i>
+<i class=n>  26</i> <i class=kw>def</i> <i class=fun>add</i>(i, v):
+<i class=n>  27</i>   <i class=str>"Update a Sym, a Num or a Tbl with v; skips '?'. Returns the update."</i>
+<i class=n>  28</i>   <i class=kw>if</i> v == <i class=str>"?"</i>: <i class=kw>return</i> i
+<i class=n>  29</i>   <i class=kw>match</i> i:
+<i class=n>  30</i>     <i class=kw>case</i> dict()      : i[v] = i.get(v, <i class=num>0</i>) + <i class=num>1</i>
+<i class=n>  31</i>     <i class=kw>case</i> (n, mu, m2) : <i class=kw>return</i> welford(i, v)
+<i class=n>  32</i>     <i class=kw>case</i> o(rows=_)   :
+<i class=n>  33</i>       i.rows += [v]
+<i class=n>  34</i>       i.cols.all = [add(c, x) <i class=kw>for</i> c, x <i class=kw>in</i> zip(i.cols.all, v)]
+<i class=n>  35</i>   <i class=kw>return</i> i
+<i class=n>  36</i> 
+<i class=n>  37</i> <i class=kw>def</i> <i class=fun>adds</i>(xs, i=<i class=kw>None</i>):
+<i class=n>  38</i>   <i class=str>"Add many xs to i (a new Num, if no i)."</i>
+<i class=n>  39</i>   i = Num() <i class=kw>if</i> i <i class=kw>is</i> <i class=kw>None</i> <i class=kw>else</i> i
+<i class=n>  40</i>   <i class=kw>for</i> x <i class=kw>in</i> xs: i = add(i, x)
+<i class=n>  41</i>   <i class=kw>return</i> i
+<i class=n>  42</i> 
+<i class=n>  43</i> <i class=kw>def</i> <i class=fun>mean</i>(xs):
+<i class=n>  44</i>   <i class=str>"Mean of some numbers."</i>
+<i class=n>  45</i>   <i class=kw>return</i> adds(xs)[<i class=num>1</i>]
+<i class=n>  46</i> 
+<i class=n>  47</i> <i class=kw>def</i> <i class=fun>Tbl</i>(src):
+<i class=n>  48</i>   <i class=str>"Rows + cols. Names: Upper = Num; ends + or - = goal, ! class, X skip."</i>
+<i class=n>  49</i>   src = iter(src); names = next(src)
+<i class=n>  50</i>   i = o(rows=[], cols=o(names=names, all=[], x=[], y={}, klass=<i class=kw>None</i>))
+<i class=n>  51</i>   <i class=kw>for</i> at, s <i class=kw>in</i> enumerate(names):
+<i class=n>  52</i>     i.cols.all += [Num() <i class=kw>if</i> s[<i class=num>0</i>].isupper() <i class=kw>else</i> Sym()]
+<i class=n>  53</i>     <i class=kw>if</i> s[-<i class=num>1</i>] <i class=kw>not</i> <i class=kw>in</i> <i class=str>"+-!X"</i>: i.cols.x += [at]
+<i class=n>  54</i>     <i class=kw>if</i> s[-<i class=num>1</i>] <i class=kw>in</i> <i class=str>"+-"</i>: i.cols.y[at] = s[-<i class=num>1</i>] != <i class=str>"-"</i> 
+<i class=n>  55</i>     <i class=kw>if</i> s[-<i class=num>1</i>] == <i class=str>"!"</i>: i.cols.klass = at
+<i class=n>  56</i>   <i class=kw>for</i> row <i class=kw>in</i> src: add(i, row)
+<i class=n>  57</i>   <i class=kw>return</i> i
+<i class=n>  58</i> 
+<i class=n>  59</i> <i class=kw>def</i> <i class=fun>clone</i>(tbl, rows=[]):
+<i class=n>  60</i>   <i class=str>"A new table with tbl's columns, holding rows."</i>
+<i class=n>  61</i>   <i class=kw>return</i> Tbl([tbl.cols.names] + rows)
+<i class=n>  62</i> 
+<i class=n>  63</i> <i class=com># -- Bins -----------------------------------------------------------------</i>
+<i class=n>  64</i> <i class=kw>def</i> <i class=fun>discretize</i>(lst, bins=<i class=num>5</i>):
+<i class=n>  65</i>   <i class=str>"(lo, hi) for up to `bins` equal-frequency bins, -BIG to BIG; skips '?'."</i>
+<i class=n>  66</i>   lst = sorted(v <i class=kw>for</i> v <i class=kw>in</i> lst <i class=kw>if</i> v != <i class=str>"?"</i>)
+<i class=n>  67</i>   cuts = sorted(set(lst[::max(<i class=num>1</i>, len(lst) // bins)][:bins]))[<i class=num>1</i>:]
+<i class=n>  68</i>   <i class=kw>return</i> list(zip([-BIG] + cuts, cuts + [BIG]))
+<i class=n>  69</i> 
+<i class=n>  70</i> <i class=kw>def</i> <i class=fun>xbins</i>(tbl, bins=<i class=num>5</i>):
+<i class=n>  71</i>   <i class=str>"Yield (at, lo, hi) for every bin of every x column."</i>
+<i class=n>  72</i>   <i class=kw>for</i> at <i class=kw>in</i> tbl.cols.x:
+<i class=n>  73</i>     col = tbl.cols.all[at]
+<i class=n>  74</i>     <i class=kw>if</i> type(col) <i class=kw>is</i> Sym:
+<i class=n>  75</i>       <i class=kw>for</i> x <i class=kw>in</i> col: 
+<i class=n>  76</i>         <i class=kw>yield</i> at,x,x
+<i class=n>  77</i>     <i class=kw>else</i>:
+<i class=n>  78</i>       <i class=kw>for</i> lo,hi <i class=kw>in</i> discretize((r[at] <i class=kw>for</i> r <i class=kw>in</i> tbl.rows), bins):
+<i class=n>  79</i>         <i class=kw>yield</i> at,lo,hi
+<i class=n>  80</i> 
+<i class=n>  81</i> <i class=kw>def</i> <i class=fun>within</i>(x, lo, hi):
+<i class=n>  82</i>   <i class=str>"True if x is the symbol lo, or lo &lt;= x &lt; hi. Unknowns are never in."</i>
+<i class=n>  83</i>   <i class=kw>if</i> x == <i class=str>"?"</i>: <i class=kw>return</i> <i class=kw>False</i>
+<i class=n>  84</i>   <i class=kw>return</i> x == lo <i class=kw>if</i> lo == hi <i class=kw>else</i> lo &lt;= x &lt; hi
 <i class=n>  85</i> 
-<i class=n>  86</i> <i class=kw>def</i> <i class=fun>minkowski</i>(xs, p=<i class=num>2</i>):
-<i class=n>  87</i>   <i class=str>"Combine some gaps into one distance, 0..1 (p=2: Euclidean)."</i>
-<i class=n>  88</i>   n, d = <i class=num>0</i>, <i class=num>0</i>
-<i class=n>  89</i>   <i class=kw>for</i> x <i class=kw>in</i> xs: n += <i class=num>1</i>; d += x ** p
-<i class=n>  90</i>   <i class=kw>return</i> (d / n) ** (<i class=num>1</i> / p)
-<i class=n>  91</i> 
-<i class=n>  92</i> <i class=kw>def</i> <i class=fun>disty</i>(tbl, row, p=<i class=num>2</i>):
-<i class=n>  93</i>   <i class=str>"Distance of row's y values to the ideal (0 if minimize, 1 if maximize)."</i>
-<i class=n>  94</i>   <i class=kw>return</i> minkowski((abs(norm(tbl.cols.all[at], row[at]) - goal)
-<i class=n>  95</i>                     <i class=kw>for</i> at, goal <i class=kw>in</i> tbl.cols.y.items()), p)
-<i class=n>  96</i> 
-<i class=n>  97</i> <i class=kw>def</i> <i class=fun>win</i>(tbl):
-<i class=n>  98</i>   <i class=str>"A function: row -&gt; 100 if as good as tbl's best row, 0 if average."</i>
-<i class=n>  99</i>   ds = [disty(tbl, r) <i class=kw>for</i> r <i class=kw>in</i> tbl.rows]
-<i class=n> 100</i>   lo, mu = min(ds), mean(ds)
-<i class=n> 101</i>   <i class=kw>return</i> <i class=kw>lambda</i> row: <i class=num>100</i> * (mu - disty(tbl, row)) / (mu - lo + 1e-<i class=num>32</i>)
-<i class=n> 102</i> 
-<i class=n> 103</i> <i class=com># -- Validate -------------------------------------------------------------</i>
-<i class=n> 104</i> <i class=kw>def</i> <i class=fun>validate</i>(tbl, train, test, maker, score, label=<i class=num>45</i>, check=<i class=num>5</i>):
-<i class=n> 105</i>   <i class=str>"Model from a few train labels; the best of the test rows it ranks top."</i>
-<i class=n> 106</i>   lab = clone(tbl, train[:label])           <i class=com># all we know about y, so far</i>
-<i class=n> 107</i>   model = maker(lab)
-<i class=n> 108</i>   top = sorted(test, key=<i class=kw>lambda</i> r: score(model, r))[:check]  <i class=com># x only</i>
-<i class=n> 109</i>   lab = clone(tbl, lab.rows + top)          <i class=com># label those few as well</i>
-<i class=n> 110</i>   <i class=kw>return</i> model, min(top, key=<i class=kw>lambda</i> r: disty(lab, r))
-<i class=n> 111</i> </pre><pre><i class=n> 112</i> <i class=com># -- Tests ----------------------------------------------------------------</i>
-<i class=n> 113</i> <i class=kw>def</i> <i class=fun>eg_num</i>():
-<i class=n> 114</i>   <i class=str>"A Num's mean and sd match the textbook answer."</i>
-<i class=n> 115</i>   num = adds([<i class=num>2</i>, <i class=num>4</i>, <i class=num>4</i>, <i class=num>4</i>, <i class=num>5</i>, <i class=num>5</i>, <i class=num>7</i>, <i class=num>9</i>])
-<i class=n> 116</i>   <i class=kw>assert</i> num[<i class=num>0</i>] == <i class=num>8</i> <i class=kw>and</i> round(num[<i class=num>1</i>], <i class=num>3</i>) == <i class=num>5</i>
-<i class=n> 117</i>   <i class=kw>assert</i> round(sd(num), <i class=num>3</i>) == <i class=num>2.138</i>
-<i class=n> 118</i> 
-<i class=n> 119</i> <i class=kw>def</i> <i class=fun>eg_sym</i>():
-<i class=n> 120</i>   <i class=str>"A Sym counts its symbols; '?' is skipped."</i>
-<i class=n> 121</i>   <i class=kw>assert</i> adds(<i class=str>"aaab?"</i>, Sym()) == {<i class=str>"a"</i>: <i class=num>3</i>, <i class=str>"b"</i>: <i class=num>1</i>}
-<i class=n> 122</i> 
-<i class=n> 123</i> <i class=kw>def</i> <i class=fun>eg_tbl</i>():
-<i class=n> 124</i>   <i class=str>"Column names say which columns are x, which are y goals."</i>
-<i class=n> 125</i>   tbl = Tbl(csv(EG)); names = tbl.cols.names
-<i class=n> 126</i>   print(<i class=str>"  x"</i>, *[names[at] <i class=kw>for</i> at <i class=kw>in</i> tbl.cols.x])
-<i class=n> 127</i>   print(<i class=str>"  y"</i>, *[names[at] <i class=kw>for</i> at <i class=kw>in</i> tbl.cols.y])
-<i class=n> 128</i>   <i class=kw>assert</i> len(tbl.rows) == <i class=num>398</i> <i class=kw>and</i> len(tbl.cols.x) == <i class=num>4</i>
-<i class=n> 129</i>   <i class=kw>assert</i> tbl.cols.y == {<i class=num>5</i>: <i class=kw>False</i>, <i class=num>6</i>: <i class=kw>True</i>, <i class=num>7</i>: <i class=kw>True</i>}
-<i class=n> 130</i> 
-<i class=n> 131</i> <i class=kw>def</i> <i class=fun>eg_disty</i>():
-<i class=n> 132</i>   <i class=str>"Sort rows by distance to the ideal; print the two best and worst."</i>
-<i class=n> 133</i>   tbl = Tbl(csv(EG))
-<i class=n> 134</i>   rows = sorted(tbl.rows, key=<i class=kw>lambda</i> r: disty(tbl, r))
-<i class=n> 135</i>   <i class=kw>for</i> row <i class=kw>in</i> rows[:<i class=num>2</i>] + rows[-<i class=num>2</i>:]: print(f<i class=str>"  {disty(tbl, row):.2f}"</i>, row)
-<i class=n> 136</i>   <i class=kw>assert</i> <i class=num>0</i> &lt;= disty(tbl, rows[<i class=num>0</i>]) &lt; disty(tbl, rows[-<i class=num>1</i>]) &lt;= <i class=num>1</i>
+<i class=n>  86</i> <i class=com># -- Distance -------------------------------------------------------------</i>
+<i class=n>  87</i> <i class=kw>def</i> <i class=fun>norm</i>(num, v):
+<i class=n>  88</i>   <i class=str>"Squash v to 0..1: the logistic of its z-score."</i>
+<i class=n>  89</i>   <i class=kw>if</i> v == <i class=str>"?"</i>: <i class=kw>return</i> v
+<i class=n>  90</i>   z = (v - num[<i class=num>1</i>]) / (sd(num) + 1e-<i class=num>32</i>)
+<i class=n>  91</i>   <i class=kw>return</i> <i class=num>1</i> / (<i class=num>1</i> + math.exp(-<i class=num>1.7</i> * max(-<i class=num>3</i>, min(<i class=num>3</i>, z))))
+<i class=n>  92</i> 
+<i class=n>  93</i> <i class=kw>def</i> <i class=fun>minkowski</i>(xs, p=<i class=num>2</i>):
+<i class=n>  94</i>   <i class=str>"Combine some gaps into one distance, 0..1 (p=2: Euclidean)."</i>
+<i class=n>  95</i>   n, d = <i class=num>0</i>, <i class=num>0</i>
+<i class=n>  96</i>   <i class=kw>for</i> x <i class=kw>in</i> xs: n += <i class=num>1</i>; d += x ** p
+<i class=n>  97</i>   <i class=kw>return</i> (d / n) ** (<i class=num>1</i> / p)
+<i class=n>  98</i> 
+<i class=n>  99</i> <i class=kw>def</i> <i class=fun>disty</i>(tbl, row, p=<i class=num>2</i>):
+<i class=n> 100</i>   <i class=str>"Distance of row's y values to the ideal (0 if minimize, 1 if maximize)."</i>
+<i class=n> 101</i>   <i class=kw>return</i> minkowski((abs(norm(tbl.cols.all[at], row[at]) - goal)
+<i class=n> 102</i>                     <i class=kw>for</i> at, goal <i class=kw>in</i> tbl.cols.y.items()), p)
+<i class=n> 103</i> 
+<i class=n> 104</i> <i class=kw>def</i> <i class=fun>win</i>(tbl):
+<i class=n> 105</i>   <i class=str>"A function: row -&gt; 100 if as good as tbl's best row, 0 if average."</i>
+<i class=n> 106</i>   ds = [disty(tbl, r) <i class=kw>for</i> r <i class=kw>in</i> tbl.rows]
+<i class=n> 107</i>   lo, mu = min(ds), mean(ds)
+<i class=n> 108</i>   <i class=kw>return</i> <i class=kw>lambda</i> row: <i class=num>100</i> * (mu - disty(tbl, row)) / (mu - lo + 1e-<i class=num>32</i>)
+<i class=n> 109</i> 
+<i class=n> 110</i> <i class=com># -- Validate -------------------------------------------------------------</i>
+<i class=n> 111</i> <i class=kw>def</i> <i class=fun>validate</i>(tbl, train, test, maker, score, label=<i class=num>45</i>, check=<i class=num>5</i>):
+<i class=n> 112</i>   <i class=str>"Model from a few train labels; the best of the test rows it ranks top."</i>
+<i class=n> 113</i>   lab = clone(tbl, train[:label])           <i class=com># all we know about y, so far</i>
+<i class=n> 114</i>   model = maker(lab)
+<i class=n> 115</i>   top = sorted(test, key=<i class=kw>lambda</i> r: score(model, r))[:check]  <i class=com># x only</i>
+<i class=n> 116</i>   lab = clone(tbl, lab.rows + top)          <i class=com># label those few as well</i>
+<i class=n> 117</i>   <i class=kw>return</i> model, min(top, key=<i class=kw>lambda</i> r: disty(lab, r))
+<i class=n> 118</i> </pre><pre><i class=n> 119</i> <i class=com># -- Tests ----------------------------------------------------------------</i>
+<i class=n> 120</i> <i class=kw>def</i> <i class=fun>test_num</i>():
+<i class=n> 121</i>   <i class=str>"A Num's mean and sd match the textbook answer."</i>
+<i class=n> 122</i>   num = adds([<i class=num>2</i>, <i class=num>4</i>, <i class=num>4</i>, <i class=num>4</i>, <i class=num>5</i>, <i class=num>5</i>, <i class=num>7</i>, <i class=num>9</i>])
+<i class=n> 123</i>   <i class=kw>assert</i> num[<i class=num>0</i>] == <i class=num>8</i> <i class=kw>and</i> round(num[<i class=num>1</i>], <i class=num>3</i>) == <i class=num>5</i>
+<i class=n> 124</i>   <i class=kw>assert</i> round(sd(num), <i class=num>3</i>) == <i class=num>2.138</i>
+<i class=n> 125</i> 
+<i class=n> 126</i> <i class=kw>def</i> <i class=fun>test_sym</i>():
+<i class=n> 127</i>   <i class=str>"A Sym counts its symbols; '?' is skipped."</i>
+<i class=n> 128</i>   <i class=kw>assert</i> adds(<i class=str>"aaab?"</i>, Sym()) == {<i class=str>"a"</i>: <i class=num>3</i>, <i class=str>"b"</i>: <i class=num>1</i>}
+<i class=n> 129</i> 
+<i class=n> 130</i> <i class=kw>def</i> <i class=fun>test_tbl</i>():
+<i class=n> 131</i>   <i class=str>"Column names say which columns are x, which are y goals."</i>
+<i class=n> 132</i>   tbl = Tbl(csv(EG)); names = tbl.cols.names
+<i class=n> 133</i>   print(<i class=str>"  x"</i>, *[names[at] <i class=kw>for</i> at <i class=kw>in</i> tbl.cols.x])
+<i class=n> 134</i>   print(<i class=str>"  y"</i>, *[names[at] <i class=kw>for</i> at <i class=kw>in</i> tbl.cols.y])
+<i class=n> 135</i>   <i class=kw>assert</i> len(tbl.rows) == <i class=num>398</i> <i class=kw>and</i> len(tbl.cols.x) == <i class=num>4</i>
+<i class=n> 136</i>   <i class=kw>assert</i> tbl.cols.y == {<i class=num>5</i>: <i class=kw>False</i>, <i class=num>6</i>: <i class=kw>True</i>, <i class=num>7</i>: <i class=kw>True</i>}
 <i class=n> 137</i> 
-<i class=n> 138</i> <i class=kw>def</i> <i class=fun>eg_win</i>():
-<i class=n> 139</i>   <i class=str>"The best row wins 100; the average win is 0."</i>
-<i class=n> 140</i>   tbl = Tbl(csv(EG))
-<i class=n> 141</i>   wins = sorted(map(win(tbl), tbl.rows))
-<i class=n> 142</i>   print(<i class=str>"  wins"</i>, *[round(w) <i class=kw>for</i> w <i class=kw>in</i> wins[::<i class=num>50</i>]])
-<i class=n> 143</i>   <i class=kw>assert</i> round(wins[-<i class=num>1</i>]) == <i class=num>100</i> <i class=kw>and</i> round(mean(wins)) == <i class=num>0</i>
+<i class=n> 138</i> <i class=kw>def</i> <i class=fun>test_cuts</i>():
+<i class=n> 139</i>   <i class=str>"Bins run from -BIG to BIG; each starts where the last one ended."</i>
+<i class=n> 140</i>   bins = discretize(list(range(<i class=num>100</i>)) + [<i class=str>"?"</i>], <i class=num>4</i>)
+<i class=n> 141</i>   print(<i class=str>" "</i>, bins)
+<i class=n> 142</i>   <i class=kw>assert</i> len(bins) == <i class=num>4</i> <i class=kw>and</i> bins[<i class=num>0</i>][<i class=num>0</i>] == -BIG <i class=kw>and</i> bins[-<i class=num>1</i>][<i class=num>1</i>] == BIG
+<i class=n> 143</i>   <i class=kw>assert</i> all(a[<i class=num>1</i>] == b[<i class=num>0</i>] <i class=kw>for</i> a, b <i class=kw>in</i> zip(bins, bins[<i class=num>1</i>:]))
 <i class=n> 144</i> 
-<i class=n> 145</i> <i class=kw>if</i> __name__ == <i class=str>"__main__"</i>: cli(o(), globals())</pre></div>
+<i class=n> 145</i> <i class=kw>def</i> <i class=fun>test_disty</i>():
+<i class=n> 146</i>   <i class=str>"Sort rows by distance to the ideal; print the two best and worst."</i>
+<i class=n> 147</i>   tbl = Tbl(csv(EG))
+<i class=n> 148</i>   rows = sorted(tbl.rows, key=<i class=kw>lambda</i> r: disty(tbl, r))
+<i class=n> 149</i>   <i class=kw>for</i> row <i class=kw>in</i> rows[:<i class=num>2</i>] + rows[-<i class=num>2</i>:]: print(f<i class=str>"  {disty(tbl, row):.2f}"</i>, row)
+<i class=n> 150</i>   <i class=kw>assert</i> <i class=num>0</i> &lt;= disty(tbl, rows[<i class=num>0</i>]) &lt; disty(tbl, rows[-<i class=num>1</i>]) &lt;= <i class=num>1</i>
+<i class=n> 151</i> 
+<i class=n> 152</i> <i class=kw>def</i> <i class=fun>test_win</i>():
+<i class=n> 153</i>   <i class=str>"The best row wins 100; the average win is 0."</i>
+<i class=n> 154</i>   tbl = Tbl(csv(EG))
+<i class=n> 155</i>   wins = sorted(map(win(tbl), tbl.rows))
+<i class=n> 156</i>   print(<i class=str>"  wins"</i>, *[round(w) <i class=kw>for</i> w <i class=kw>in</i> wins[::<i class=num>50</i>]])
+<i class=n> 157</i>   <i class=kw>assert</i> round(wins[-<i class=num>1</i>]) == <i class=num>100</i> <i class=kw>and</i> round(mean(wins)) == <i class=num>0</i>
+<i class=n> 158</i> 
+<i class=n> 159</i> <i class=kw>if</i> __name__ == <i class=str>"__main__"</i>: cli(o(), globals())</pre></div>
 <div class=col style="--c:var(--c3)"><h2>plan.py<span>101 lines</span></h2><pre class=code><i class=n>   1</i> <i class=com>#!/usr/bin/env -S python3 -B</i>
 <i class=n>   2</i> <i class=com># vim: set et ts=2 sw=2 sts=2 cc=75 :</i>
 <i class=n>   3</i> <i class=str>"""
@@ -389,7 +414,7 @@ i{font-style:normal}
 <i class=n>   9</i> 
 <i class=n>  10</i> OPTIONS:
 <i class=n>  11</i>   -file    csv data  = ~/gits/moot/optimize/misc/auto93.csv
-<i class=n>  12</i>   -repeats train:test splits       = 20
+<i class=n>  12</i>   -repeats train:test splits       = 5
 <i class=n>  13</i>   -bins    bins per numeric column = 5
 <i class=n>  14</i>   -top     bins in a model         = 4
 <i class=n>  15</i>   -label   train rows to label     = 45
@@ -452,7 +477,7 @@ i{font-style:normal}
 <i class=n>  72</i>   print(<i class=str>"  win"</i>, ws[len(ws) // <i class=num>2</i>])
 <i class=n>  73</i>   <i class=kw>return</i> ws[len(ws) // <i class=num>2</i>]
 <i class=n>  74</i> </pre><pre><i class=n>  75</i> <i class=com># -- Tests ----------------------------------------------------------------</i>
-<i class=n>  76</i> <i class=kw>def</i> <i class=fun>eg_xbins</i>():
+<i class=n>  76</i> <i class=kw>def</i> <i class=fun>test_xbins</i>():
 <i class=n>  77</i>   <i class=str>"Print each x bin; check every known value sits in just one of them."</i>
 <i class=n>  78</i>   tbl = Tbl(csv(the.file)); bins = list(xbins(tbl, the.bins))
 <i class=n>  79</i>   show(tbl, [(bin, <i class=num>0</i>) <i class=kw>for</i> bin <i class=kw>in</i> bins])
@@ -461,18 +486,18 @@ i{font-style:normal}
 <i class=n>  82</i>       n = sum(within(row[at], lo, hi) <i class=kw>for</i> a, lo, hi <i class=kw>in</i> bins <i class=kw>if</i> a == at)
 <i class=n>  83</i>       <i class=kw>assert</i> n == (row[at] != <i class=str>"?"</i>)
 <i class=n>  84</i> 
-<i class=n>  85</i> <i class=kw>def</i> <i class=fun>eg_best</i>():
+<i class=n>  85</i> <i class=kw>def</i> <i class=fun>test_best</i>():
 <i class=n>  86</i>   <i class=str>"The best bins, if we could label every row."</i>
 <i class=n>  87</i>   tbl = Tbl(csv(the.file))
 <i class=n>  88</i>   bins = bestBins(xbins(tbl, the.bins), tbl, the.top)
 <i class=n>  89</i>   show(tbl, bins)
 <i class=n>  90</i>   <i class=kw>assert</i> bins[<i class=num>0</i>][<i class=num>1</i>] &lt; <i class=num>0</i>             <i class=com># the best bin beats the mean row</i>
 <i class=n>  91</i> 
-<i class=n>  92</i> <i class=kw>def</i> <i class=fun>eg_main</i>():
+<i class=n>  92</i> <i class=kw>def</i> <i class=fun>test_main</i>():
 <i class=n>  93</i>   <i class=str>"Learn bins on the.file; report wins over the.repeats splits."</i>
 <i class=n>  94</i>   <i class=kw>assert</i> main(the.file, repeats=the.repeats) &gt; <i class=num>0</i>   <i class=com># beats the mean row</i>
 <i class=n>  95</i> 
-<i class=n>  96</i> <i class=kw>def</i> <i class=fun>eg_moot</i>():
+<i class=n>  96</i> <i class=kw>def</i> <i class=fun>test_moot</i>():
 <i class=n>  97</i>   <i class=str>"Median win of every csv under the.dir, the.jobs files at a time."</i>
 <i class=n>  98</i>   ws = many(_plan, the.dir, the.jobs)
 <i class=n>  99</i>   <i class=kw>assert</i> ws[len(ws) // <i class=num>2</i>] &gt; <i class=num>50</i>
@@ -582,7 +607,7 @@ i{font-style:normal}
 <i class=n> 102</i>     <i class=kw>return</i> out
 <i class=n> 103</i>   <i class=kw>return</i> votes
 <i class=n> 104</i> </pre><pre><i class=n> 105</i> <i class=com># -- Tests ----------------------------------------------------------------</i>
-<i class=n> 106</i> <i class=kw>def</i> <i class=fun>eg_binned</i>():
+<i class=n> 106</i> <i class=kw>def</i> <i class=fun>test_binned</i>():
 <i class=n> 107</i>   <i class=str>"Every x value gets a small integer label; '?' gets MISSING."</i>
 <i class=n> 108</i>   tbl = Tbl(csv(the.file))
 <i class=n> 109</i>   z, bins, its = binned(tbl, tbl.rows, <i class=kw>lambda</i> r: <i class=num>0</i>, the.cuts)
@@ -601,12 +626,12 @@ i{font-style:normal}
 <i class=n> 122</i>                   <i class=kw>for</i> c <i class=kw>in</i> {k <i class=kw>for</i> _, k <i class=kw>in</i> got})]   <i class=com># one class vs the rest</i>
 <i class=n> 123</i>   <i class=kw>return</i> round(<i class=num>100</i> * mean(aucs))
 <i class=n> 124</i> 
-<i class=n> 125</i> <i class=kw>def</i> <i class=fun>eg_classify</i>():
+<i class=n> 125</i> <i class=kw>def</i> <i class=fun>test_classify</i>():
 <i class=n> 126</i>   <i class=str>"AUC, as a percent, on the.file over the.repeats splits."</i>
 <i class=n> 127</i>   print(<i class=str>" "</i>, a := _classify(the.file), the.file)
 <i class=n> 128</i>   <i class=kw>assert</i> a &gt; <i class=num>50</i>
 <i class=n> 129</i> 
-<i class=n> 130</i> <i class=kw>def</i> <i class=fun>eg_moot</i>():
+<i class=n> 130</i> <i class=kw>def</i> <i class=fun>test_moot</i>():
 <i class=n> 131</i>   <i class=str>"AUC of every csv under the.dir, the.jobs files at a time."</i>
 <i class=n> 132</i>   aucs = many(_classify, the.dir, the.jobs)
 <i class=n> 133</i>   <i class=kw>assert</i> aucs[len(aucs) // <i class=num>2</i>] &gt; <i class=num>50</i>
@@ -661,7 +686,7 @@ i{font-style:normal}
 <i class=n>  47</i>                 <i class=kw>for</i> leaf <i class=kw>in</i> leaves(u))
 <i class=n>  48</i>   <i class=kw>return</i> guess
 <i class=n>  49</i> </pre><pre><i class=n>  50</i> <i class=com># -- Tests ----------------------------------------------------------------</i>
-<i class=n>  51</i> <i class=kw>def</i> <i class=fun>eg_weight</i>():
+<i class=n>  51</i> <i class=kw>def</i> <i class=fun>test_weight</i>():
 <i class=n>  52</i>   <i class=str>"Print how much each x column says about distance to the ideal."</i>
 <i class=n>  53</i>   tbl = Tbl(csv(the.file))
 <i class=n>  54</i>   z, _, its = binned(tbl, tbl.rows, <i class=kw>lambda</i> r: disty(tbl, r), the.cuts)
@@ -681,12 +706,12 @@ i{font-style:normal}
 <i class=n>  68</i>              / (mean(abs(mu - y(r)) <i class=kw>for</i> r <i class=kw>in</i> test) + 1e-<i class=num>32</i>)]
 <i class=n>  69</i>   <i class=kw>return</i> round(<i class=num>100</i> * mean(maes))
 <i class=n>  70</i> 
-<i class=n>  71</i> <i class=kw>def</i> <i class=fun>eg_regress</i>():
+<i class=n>  71</i> <i class=kw>def</i> <i class=fun>test_regress</i>():
 <i class=n>  72</i>   <i class=str>"MAE / MAE(mean), as a percent, on the.file over the.repeats splits."</i>
 <i class=n>  73</i>   print(<i class=str>" "</i>, m := _regress(the.file), the.file)
 <i class=n>  74</i>   <i class=kw>assert</i> m &lt; <i class=num>100</i>
 <i class=n>  75</i> 
-<i class=n>  76</i> <i class=kw>def</i> <i class=fun>eg_moot</i>():
+<i class=n>  76</i> <i class=kw>def</i> <i class=fun>test_moot</i>():
 <i class=n>  77</i>   <i class=str>"MAE / MAE(mean) of every csv under the.dir, the.jobs at a time."</i>
 <i class=n>  78</i>   maes = many(_regress, the.dir, the.jobs)
 <i class=n>  79</i>   <i class=kw>assert</i> maes[len(maes) // <i class=num>2</i>] &lt; <i class=num>100</i>

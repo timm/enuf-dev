@@ -44,7 +44,7 @@ python3 -B data.py | lib.py | stats.py  [-<i>command</i> ...]
 <h2>Description</h2>
 <p>
 Arguments read left to right: <b>-key value</b> sets an option,
-<b>-name</b> runs the demo <b>eg_name</b>, <b>-all</b> runs every
+<b>-name</b> runs the demo <b>test_name</b>, <b>-all</b> runs every
 demo (bar the slow <b>-moot</b>), <b>-h</b> lists them.
 Each learner can sweep a whole corpus:
 <b>-moot</b> runs it on every csv under <b>-dir</b>,
@@ -87,7 +87,7 @@ is its <b>d2h</b>; <b>win</b> rescales that so 0 = an average row,
   like one; else stripped</dd>
 <dt>settings(doc)</dt><dd>options, parsed from the
   "<b>-key text = default</b>" lines of a module's help string</dd>
-<dt>cli(the, globals)</dt><dd>the shared command line: -x runs eg_x,
+<dt>cli(the, globals)</dt><dd>the shared command line: -x runs test_x,
   -key value sets the.key, -h lists, -all runs each demo</dd>
 <dt>csv(file)</dt><dd>each non-blank line as a list of coerced cells</dd>
 <dt>bisect(a, x, key, lt)</dt><dd>leftmost place to insert x
