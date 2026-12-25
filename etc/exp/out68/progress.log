@@ -1,0 +1,8 @@
+00:41:16 START reg
+00:45:49 DONE  reg  274s        72 rows
+00:45:50 START reg4
+00:46:24 DONE  reg4  34s        72 rows
+00:46:24 START regsk
+00:46:26 DONE  regsk  2s        72 rows
+00:46:26 ALL DONE
+00:46:35 REBUILT regrules.pdf + rules_reg.png

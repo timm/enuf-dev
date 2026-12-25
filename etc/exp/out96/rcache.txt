@@ -1,0 +1,5 @@
+tabicl     n=57   29.9   56.4   75.9  min -9
+lgbm       n=59   11.1   40.0   64.9  min -20
+fornumall  n=59   23.4   41.8   57.5  min -5
+rmeansall  n=59   11.5   22.7   37.5  min -3
+pyall      n=57   23.3   41.6   58.8  min -6

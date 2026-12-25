@@ -2,8 +2,9 @@
 """reg4 : EXPERIMENT. fourth round: tune the additive-median-interp model
 (rounds, shrink) and add points for PAIRS of bins from the top attributes."""
 import glob, json, os, sys, multiprocessing
+import random
 from itertools import combinations
-from data import mean, Tbl, within, xbins
+from data import disty, mean, Tbl, within, xbins
 from lib import csv, xval
 from classify import perClass
 from reg import med, TOPS, tname
@@ -36,14 +37,20 @@ def paired(idx, rows, ys, bs, order, P, base, rounds=2, k=4):
 def go(file):
   try:
     tbl = Tbl(csv(file)); at = tbl.cols.klass
-    if at is None or type(tbl.cols.all[at]) is dict: return None
-    y = lambda r: r[at]; out = {}; idx = {}
+    if at is None and len(tbl.cols.y) == 1:   # config: one goal
+      at = next(iter(tbl.cols.y))
+    multi = at is None and len(tbl.cols.y) > 1   # many goals: use d2h
+    if not multi and (at is None or type(tbl.cols.all[at]) is dict):
+      return None
+    y = (lambda r: disty(tbl, r)) if multi else (lambda r: r[at])
+    out = {}; idx = {}
     bs = list(xbins(tbl, 5)); cols = {}
     for i, (a, lo, hi) in enumerate(bs): cols.setdefault(a, []).append(i)
     at_ = lambda r: [i for a, c in cols.items() for i in c
                      if within(r[a], bs[i][1], bs[i][2])]
     for train, test in xval([r for r in tbl.rows if y(r) != "?"], 5):
-      rows = perClass(train, 1000); test = test[:1000]
+      rows = perClass(train, 1000)             # train: <=1000
+      test = random.sample(test, min(1000, len(test)))  # test: 1000 random
       ys = [y(r) for r in rows]; mu = mean(ys); fns = {}
       for r in rows + test:
         if id(r) not in idx: idx[id(r)] = at_(r)
@@ -83,7 +90,8 @@ def go(file):
     return {"file": os.path.basename(file), "ERR": traceback.format_exc()[-300:]}
 
 if __name__ == "__main__":
-  files = sorted(glob.glob(os.path.expanduser("~/gits/moot/regression/*.csv")),
+  files = sorted(glob.glob(os.path.expanduser("~/gits/moot/regression/*.csv"))
+                 + glob.glob(os.path.expanduser("~/gits/moot/optimize/config/*.csv")),
                  key=os.path.getsize)
   if len(sys.argv) > 1: files = files[:int(sys.argv[1])]
   with multiprocessing.get_context("fork").Pool(8) as pool:

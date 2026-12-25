@@ -27,7 +27,8 @@ def go(file):
 if __name__ == "__main__":
   files = sorted(glob.glob(os.path.expanduser("~/gits/moot/classify/*.csv")),
                  key=os.path.getsize)
-  done = {l.split()[-1] for l in open(os.path.expanduser("~/tmp/allp.out"))}
+  done = {l.split()[-1] for l in open(os.environ.get("ALLP",
+          os.path.expanduser("~/gh/enuf-dev/etc/exp/out10/allp.out")))}
   files = [f for f in files if os.path.basename(f) in done]
   with multiprocessing.get_context("fork").Pool(8) as pool:
     for x in pool.imap_unordered(go, files):

@@ -1,0 +1,9 @@
+00:57:26 START reg
+00:59:17 tabicl SS-N/W/X done
+01:03:43 DONE  reg  377s        96 rows
+01:03:43 START reg4
+01:04:28 DONE  reg4  45s        96 rows
+01:04:28 START regsk
+01:04:32 DONE  regsk  4s        96 rows
+01:04:32 ALL DONE
+01:04:41 REBUILT  57 files
