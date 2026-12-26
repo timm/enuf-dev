@@ -11,15 +11,17 @@
 \toprule
 rank & learner & mean $\pm$ sd & AUC, 0 \dotfill 100 \\
 \midrule
-\multirow{2}{*}{1} & TabICL (cache) & 90 $\pm$ 16 & \auc{29.6}{36.0}{40.0} \\
- & LightGBM (cache) & 87 $\pm$ 18 & \auc{27.6}{34.8}{40.0} \\
+\multirow{2}{*}{1} & TabICL & 89 $\pm$ 15 & \auc{29.6}{35.6}{40.0} \\
+ & LightGBM & 85 $\pm$ 18 & \auc{26.8}{34.0}{40.0} \\
 \midrule
-\multirow{2}{*}{2} & enuf forest & 84 $\pm$ 15 & \auc{27.6}{33.6}{39.6} \\
+\multirow{3}{*}{2} & enuf forest & 84 $\pm$ 15 & \auc{27.6}{33.6}{39.6} \\
+ & rules, best bin per attribute, plus pairs of the top 6 & 82 $\pm$ 15 & \auc{26.8}{32.8}{38.8} \\
  & rules, best bin, all attributes & 80 $\pm$ 14 & \auc{26.4}{32.0}{37.6} \\
 \midrule
-\multirow{1}{*}{3} & rules, best bin, top 4 attributes & 78 $\pm$ 14 & \auc{25.6}{31.2}{36.8} \\
+\multirow{1}{*}{3} & rules, best bin, top 4 attributes & 78 $\pm$ 13 & \auc{26.0}{31.2}{36.4} \\
 \bottomrule
-\multicolumn{4}{l}{\footnotesize 104 data sets. Bar: mean $\pm$ one standard deviation; square: mean.}\\
-\multicolumn{4}{l}{\footnotesize Same rank: differ by a small effect (Cliff's delta) or not significantly (KS).}
+\multicolumn{4}{l}{\footnotesize 111 data sets. Bar: mean $\pm$ one standard deviation; square: mean.}\\
+\multicolumn{4}{l}{\footnotesize Same rank: differ by a small effect (Cliff's delta) or not significantly (KS).}\\
+\multicolumn{4}{l}{\footnotesize All arms share one protocol: 5$\times$2 splits (10 folds), at most 4000 training rows, the same 1000 test rows.}
 \end{tabular}
 \end{document}

@@ -12,6 +12,7 @@ def go(file):
                      if within(r[a], bs[i][1], bs[i][2])]
     idx = {}; y = lambda r: r[at]; out = []
     for train, test in xval(tbl.rows, 5):
+      train = train[:4000]                     # harness hands N
       rows = perClass([r for r in train if y(r) != "?"], 200, y)
       test = [r for r in test[:1000] if y(r) != "?"]
       for r in rows + test:

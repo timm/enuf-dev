@@ -1,0 +1,11 @@
+10:39:33 START tabicl reg
+10:39:33 START lgbm reg
+10:40:19 DONE  lgbm reg  96
+10:40:19 START lgbm cls
+10:44:55 DONE  lgbm cls  120
+12:56:46 RESUME tabicl reg (92 done)
+14:27:41 START tabicl reg (cpu, cells<=250k)
+15:23:44 DONE  tabicl reg 96
+15:23:44 START tabicl cls
+17:09:10 DONE  tabicl cls 120
+17:09:10 ALL DONE

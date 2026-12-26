@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025) (preloaded format=pdflatex 2026.2.2)  25 DEC 2026 01:04
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025) (preloaded format=pdflatex 2026.2.2)  26 DEC 2026 00:10
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -115,13 +115,13 @@ LaTeX Font Info:    External font `cmex10' loaded for size
 LaTeX Font Info:    External font `cmex10' loaded for size
 (Font)              <5> on input line 10.
 LaTeX Font Info:    External font `cmex10' loaded for size
-(Font)              <8> on input line 38.
+(Font)              <8> on input line 20.
 LaTeX Font Info:    External font `cmex10' loaded for size
-(Font)              <6> on input line 38.
+(Font)              <6> on input line 20.
 [1
 
 Non-PDF special ignored!
-<special> papersize=487.5061pt,333.18314pt
+<special> papersize=451.66727pt,124.16235pt
 {/Users/timm/Library/TinyTeX/texmf-var/fonts/map/pdftex/updmap/pdftex.map}] (./regrules.aux)
  ***********
 LaTeX2e <2025-11-01>
@@ -131,13 +131,13 @@ L3 programming layer <2026-01-19>
 Here is how much of TeX's memory you used:
  1871 strings out of 469514
  31789 string characters out of 5469207
- 457756 words of memory out of 5000000
+ 440756 words of memory out of 5000000
  30546 multiletter control sequences out of 15000+600000
  629544 words of font info for 46 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
  57i,9n,71p,233b,212s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </Users/timm/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></Users/timm/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></Users/timm/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></Users/timm/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></Users/timm/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb>
-Output written on regrules.pdf (1 page, 63833 bytes).
+Output written on regrules.pdf (1 page, 60366 bytes).
 PDF statistics:
  33 PDF objects out of 1000 (max. 8388607)
  19 compressed objects within 1 object stream

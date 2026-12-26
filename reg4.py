@@ -49,8 +49,9 @@ def go(file):
     at_ = lambda r: [i for a, c in cols.items() for i in c
                      if within(r[a], bs[i][1], bs[i][2])]
     for train, test in xval([r for r in tbl.rows if y(r) != "?"], 5):
-      rows = perClass(train, 1000)             # train: <=1000
-      test = random.sample(test, min(1000, len(test)))  # test: 1000 random
+      train = train[:4000]                     # harness hands N
+      rows = perClass(train, 1000)             # learner keeps <=1000
+      test = test[:1000]        # xval shuffled: same rows for all
       ys = [y(r) for r in rows]; mu = mean(ys); fns = {}
       for r in rows + test:
         if id(r) not in idx: idx[id(r)] = at_(r)

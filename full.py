@@ -22,6 +22,7 @@ def go(file):
     y = lambda r: r[at]
     names = ["k4", "k4z", "k8", "k8z", "forest"]; out = {n: [] for n in names}
     for train, test in xval(tbl.rows, 5):
+      train = train[:4000]                     # harness hands N
       rows = perClass([r for r in train if y(r) != "?"], 200, y)
       test = [r for r in test[:1000] if y(r) != "?"]
       for r in rows + test:

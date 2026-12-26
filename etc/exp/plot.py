@@ -10,16 +10,19 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import tex                                   # reuse its loading, do not copy it
 
-KEY = "TabICL (cache)"      # sort by the strongest arm
-short = lambda k: (k.replace(" (cache)", "").replace("rules, best bin, ", "rules: ")
+KEY = "TabICL"      # sort by the strongest arm
+short = lambda k: (k.replace("rules, best bin per attribute, plus pairs of the top 6",
+                             "rules + pairs of top 6")
+                    .replace("rules, best bin, ", "rules: ")
                     .replace(" attributes", " attrs").replace(" attribute", " attr"))
 order = sorted(range(len(tex.both)), key=lambda i: tex.V[KEY][i])
 sets = [tex.both[i] for i in order]
 
 STYLE = {                                    # colour, width, z
- "TabICL (cache)":                    ("#111111", 1.8, 5),
- "LightGBM (cache)":                  ("#2563a8", 1.6, 4),
+ "TabICL":                    ("#111111", 1.8, 5),
+ "LightGBM":                  ("#2563a8", 1.6, 4),
  "enuf forest":                       ("#b03a48", 2.4, 6),
+ "rules, best bin per attribute, plus pairs of the top 6": ("#8a5a00", 2.0, 4),
  "rules, best bin, all attributes":   ("#0b7d60", 1.3, 3),
  "rules, best bin, top 4 attributes": ("#6fb89b", 1.4, 2)}
 

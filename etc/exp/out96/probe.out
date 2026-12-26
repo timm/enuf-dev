@@ -1,0 +1,6 @@
+# set kind n250 n500 n1000 n2000 n4000
+GesturePhaseSegmentationProcessed cla 71 73 74 77 78 8s
+PhishingWebsites cla 96 97 97 98 97 5s
+adult cla 85 86 88 88 88 7s
+bank-marketing cla 80 80 85 85 88 7s
+electricity cla 81 82 83 85 86 6s

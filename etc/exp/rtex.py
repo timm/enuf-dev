@@ -1,29 +1,22 @@
 import os, statistics as st, sys, json
 sys.path.insert(0, os.path.expanduser("~/gh/enuf-dev"))
 from stats import rank
-T = os.path.dirname(os.path.abspath(__file__)) + "/out96/"   # data with the code
+# One protocol for every arm (see etc/exp/tex.py): the cached 80:20
+# numbers are gone; nn2.py runs TabICL and LightGBM in OUR folds.
+T = os.path.dirname(os.path.abspath(__file__)) + "/out4k/"
 load = lambda f: {r["file"]: r for r in map(json.loads, open(T + f)) if "ERR" not in r}
-A, B = load("reg.out"), load("reg4.out"); S = load("regsk.out"); C = json.load(open(T + "rcache.json"))
-ROWS = [("TabICL (cache)", C, "tabicl"), ("LightGBM (cache)", C, "lgbm"),
+A, B = load("reg.out"), load("reg4.out")
+D = load("groups.out")        # bins.py: group the rows, rules per group
+jl = lambda f, k: {n: r[k] for n, r in load(f).items() if k in r}
+C = {"tabicl": jl("tabicl_reg.out", "tabicl"), "lgbm": jl("lgbm_reg.out", "lgbm")}
+ROWS = [("TabICL", C["tabicl"], None), ("LightGBM", C["lgbm"], None),
   ("enuf forest", A, "enuf forest"),
-  ("rules: tree depth 2, then points per bin, top 8 attributes", B, "tree depth=2 + add top=8"),
-  ("rules: points per bin, plus pairs of top 2 attributes", B, "add + pairs of top 2"),
-  ("rules: points per bin, all attributes", B, "add top=all"),
-  ("rules: points per bin, top 8 attributes", B, "add top=8"),
-  ("rules: points per bin, top 4 attributes", B, "add top=4"),
-  ("rules: points per bin, top 2 attributes", B, "add top=2"),
-  ("rules: points per bin, top 1 attribute", B, "add top=1"),
-  ("bands: 10 equal-count bands, blend of bands", A, "bands frq B=10 top=8 mix"),
-  ("bands: 3 equal-count bands, best band only", A, "bands frq B=3 top=all best"),
-  ("bands: width 2 sd (2 bands), blend of bands", A, "bands sd B=2 top=all mix"),
-  ("bands: width 0.4 sd (10 bands), blend of bands", A, "bands sd B=10 top=all mix"),
-  ("bin tree alone, depth 5", A, "bintree depth=5"),
-  ] + [
-  ("simple: " + k, S, k) for k in ("linear regression", "ridge regression",
-   "nearest neighbours, k=5", "nearest neighbour, k=1",
-   "one decision tree (CART), leaf>=5", "one decision tree (CART), depth 3")]
-files = [f for f in A if f in B and f in S and all(k in C.get(f, {}) for k in ("tabicl", "lgbm"))]
-V = {n: [src[f][k] for f in files] for n, src, k in ROWS}
+  ("groups, then points per bin, top 8 attributes", D, "groups + add top=8")]
+files = [f for f in A if f in B and f in D and f in C["tabicl"] and f in C["lgbm"]
+         and "enuf forest" in A[f] and "add top=4" in B[f]
+         and "groups + add top=8" in D[f]]
+V = {n: [(src[f] if k is None else src[f][k]) for f in files]
+     for n, src, k in ROWS}
 R = rank({k: [-x for x in v] for k, v in V.items()})
 q = lambda xs, p: sorted(xs)[len(xs) * p // 100]
 mu = lambda xs: round(st.mean(xs))
@@ -56,7 +49,7 @@ while i < len(rows):
   i += len(g); out += [r"\midrule" if i < len(rows) else r"\bottomrule"]
 out += [rf"""\multicolumn{{4}}{{l}}{{\footnotesize {len(files)} regression data sets, one numeric $y$ each. Score $= 100\,(1 - \mathrm{{MAE}} / \mathrm{{MAE}}$ of always guessing the training mean$)$.}}\\
 \multicolumn{{4}}{{l}}{{\footnotesize Bar: mean $\pm$ one standard deviation; square: mean. Same rank: small effect (Cliff's delta) or not significant (KS).}}\\
-\multicolumn{{4}}{{l}}{{\footnotesize Cache rows: 10 repeats, all training rows. Other rows: 5$\times$2 splits (10 folds), at most 1000 training rows.}}
+\multicolumn{{4}}{{l}}{{\footnotesize All arms share one protocol: 5$\times$2 splits (10 folds), at most 4000 training rows, the same 1000 test rows.}}
 \end{{tabular}}
 \end{{document}}"""]
 open(os.path.expanduser("~/gh/enuf-dev/docs/regrules.tex"), "w").write("\n".join(out) + "\n")

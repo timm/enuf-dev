@@ -11,32 +11,14 @@
 \toprule
 rank & learner & mean $\pm$ sd & score, 0 \dotfill 80 \\
 \midrule
-\multirow{1}{*}{1} & TabICL (cache) & 51 $\pm$ 31 & \sco{10.0}{25.5}{40.0} \\
+\multirow{1}{*}{1} & TabICL & 62 $\pm$ 31 & \sco{15.5}{31.0}{40.0} \\
 \midrule
-\multirow{16}{*}{2} & LightGBM (cache) & 37 $\pm$ 32 & \sco{2.5}{18.5}{34.5} \\
- & enuf forest & 37 $\pm$ 26 & \sco{5.5}{18.5}{31.5} \\
- & rules: tree depth 2, then points per bin, top 8 attributes & 36 $\pm$ 22 & \sco{7.0}{18.0}{29.0} \\
- & rules: points per bin, plus pairs of top 2 attributes & 36 $\pm$ 22 & \sco{7.0}{18.0}{29.0} \\
- & rules: points per bin, all attributes & 35 $\pm$ 21 & \sco{7.0}{17.5}{28.0} \\
- & rules: points per bin, top 8 attributes & 34 $\pm$ 21 & \sco{6.5}{17.0}{27.5} \\
- & rules: points per bin, top 4 attributes & 33 $\pm$ 20 & \sco{6.5}{16.5}{26.5} \\
- & simple: nearest neighbours, k=5 & 33 $\pm$ 25 & \sco{4.0}{16.5}{29.0} \\
- & simple: ridge regression & 32 $\pm$ 29 & \sco{1.5}{16.0}{30.5} \\
- & simple: one decision tree (CART), leaf$\geq$5 & 32 $\pm$ 29 & \sco{1.5}{16.0}{30.5} \\
- & simple: one decision tree (CART), depth 3 & 31 $\pm$ 25 & \sco{3.0}{15.5}{28.0} \\
- & rules: points per bin, top 2 attributes & 30 $\pm$ 19 & \sco{5.5}{15.0}{24.5} \\
- & bin tree alone, depth 5 & 29 $\pm$ 26 & \sco{1.5}{14.5}{27.5} \\
- & simple: linear regression & 29 $\pm$ 33 & \sco{0.0}{14.5}{31.0} \\
- & bands: 10 equal-count bands, blend of bands & 28 $\pm$ 23 & \sco{2.5}{14.0}{25.5} \\
- & simple: nearest neighbour, k=1 & 23 $\pm$ 33 & \sco{0.0}{11.5}{28.0} \\
-\midrule
-\multirow{4}{*}{3} & rules: points per bin, top 1 attribute & 25 $\pm$ 18 & \sco{3.5}{12.5}{21.5} \\
- & bands: 3 equal-count bands, best band only & 19 $\pm$ 22 & \sco{0.0}{9.5}{20.5} \\
- & bands: width 2 sd (2 bands), blend of bands & 16 $\pm$ 21 & \sco{0.0}{8.0}{18.5} \\
- & bands: width 0.4 sd (10 bands), blend of bands & -4 $\pm$ 127 & \sco{0.0}{0.0}{40.0} \\
+\multirow{3}{*}{2} & enuf forest & 52 $\pm$ 30 & \sco{11.0}{26.0}{40.0} \\
+ & groups, then points per bin, top 8 attributes & 52 $\pm$ 29 & \sco{11.5}{26.0}{40.0} \\
+ & LightGBM & 51 $\pm$ 36 & \sco{7.5}{25.5}{40.0} \\
 \bottomrule
-\multicolumn{4}{l}{\footnotesize 57 regression data sets, one numeric $y$ each. Score $= 100\,(1 - \mathrm{MAE} / \mathrm{MAE}$ of always guessing the training mean$)$.}\\
+\multicolumn{4}{l}{\footnotesize 94 regression data sets, one numeric $y$ each. Score $= 100\,(1 - \mathrm{MAE} / \mathrm{MAE}$ of always guessing the training mean$)$.}\\
 \multicolumn{4}{l}{\footnotesize Bar: mean $\pm$ one standard deviation; square: mean. Same rank: small effect (Cliff's delta) or not significant (KS).}\\
-\multicolumn{4}{l}{\footnotesize Cache rows: 10 repeats, all training rows. Other rows: 5$\times$2 splits (10 folds), at most 1000 training rows.}
+\multicolumn{4}{l}{\footnotesize All arms share one protocol: 5$\times$2 splits (10 folds), at most 4000 training rows, the same 1000 test rows.}
 \end{tabular}
 \end{document}

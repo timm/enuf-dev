@@ -1,24 +1,24 @@
-import os, statistics as st, sys
+import os, json, statistics as st, sys
 sys.path.insert(0, os.path.expanduser("~/gh/enuf-dev"))
 from stats import rank
-T=os.path.dirname(os.path.abspath(__file__))+"/out10/"   # data lives with the code
-C=os.path.expanduser("~/gh/tab-dev/cache/classify/")
-def cached(name, arm):
-  f=C+f"{name}/{arm}auc.csv"
-  if not os.path.exists(f): return None
-  rows=[l.strip().split(",") for l in open(f)]
-  i=rows[0].index("macroauc")
-  # 10 reps, to match the 5x2 the local arms get (the cache holds 20)
-  v=[float(r[i]) for r in rows[1:11] if len(r)>i and r[i] not in ("","nan")]
-  return 100*sum(v)/len(v) if v else None
-rd=lambda f,i:{l.split()[-1][:-4]:int(l.split()[i]) for l in open(T+f) if not l.startswith("ERR")}
-names=sorted(os.listdir(C))
-D={"TabICL (cache)":{n:cached(n,"tabicl") for n in names},
-   "LightGBM (cache)":{n:cached(n,"lgbm") for n in names},
+# One protocol for every arm: 5x2 folds, train <= 4000 rows handed over,
+# test = the same 1000 rows.  The old cache held an 80:20 split with no
+# train cap, so joining it to these numbers compared protocols, not
+# learners.  nn2.py now runs TabICL and LightGBM in OUR folds.
+T=os.path.dirname(os.path.abspath(__file__))+"/out4k/"
+jl=lambda f,k:{r["file"]:r[k] for r in
+               (json.loads(l) for l in open(T+f) if l.startswith("{"))
+               if k in r}
+rd=lambda f,i:{l.split()[-1]:int(l.split()[i]) for l in open(T+f)
+               if not l.startswith("ERR")}
+D={"TabICL":jl("tabicl_cls.out","tabicl"),
+   "LightGBM":jl("lgbm_cls.out","lgbm"),
    "enuf forest":rd("full.out",8),
+   "rules, best bin per attribute, plus pairs of the top 6":
+     jl("clsp.out","rules + pairs of top 6"),
    "rules, best bin, all attributes":rd("allp.out",0),
    "rules, best bin, top 4 attributes":rd("allp4.out",0)}
-both=[n for n in names if all(d.get(n) is not None for d in D.values())]
+both=sorted(set.intersection(*(set(d) for d in D.values())))
 V={k:[d[n] for n in both] for k,d in D.items()}
 R=rank({k:[-x for x in v] for k,v in V.items()})
 q=lambda xs,p: round(sorted(xs)[len(xs)*p//100])
@@ -52,7 +52,8 @@ while i<len(rows):
   i+=len(g)
   out+=[r"\midrule" if i<len(rows) else r"\bottomrule"]
 out+=[rf"""\multicolumn{{4}}{{l}}{{\footnotesize {len(both)} data sets. Bar: mean $\pm$ one standard deviation; square: mean.}}\\
-\multicolumn{{4}}{{l}}{{\footnotesize Same rank: differ by a small effect (Cliff's delta) or not significantly (KS).}}
+\multicolumn{{4}}{{l}}{{\footnotesize Same rank: differ by a small effect (Cliff's delta) or not significantly (KS).}}\\
+\multicolumn{{4}}{{l}}{{\footnotesize All arms share one protocol: 5$\times$2 splits (10 folds), at most 4000 training rows, the same 1000 test rows.}}
 \end{{tabular}}
 \end{{document}}"""]
 open(os.path.expanduser("~/gh/enuf-dev/docs/rules.tex"),"w").write("\n".join(out)+"\n")
