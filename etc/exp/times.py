@@ -9,10 +9,10 @@ Usage: python3 -B etc/exp/times.py cls|reg [N]       (json per set)
 """
 import glob, json, os, sys, time
 sys.path.insert(0, os.path.expanduser("~/gh/enuf-dev"))
-from classify import classify, perClass, rules as crules
+from classify import perClass, rules as crules
 from data import disty, mean, Tbl
 from lib import csv, xval
-from regress import regress, rules as rrules
+from regress import rules as rrules
 
 def clock(f):
   "Seconds to build a model and score the test rows."
@@ -27,8 +27,7 @@ def cls_go(file):
   test = [r for r in test[:1000] if y(r) != "?"]
   if len(set(y(r) for r in rows)) < 2 or not test: return None
   out = {}
-  for nm, mk in (("enuf forest", lambda: classify(tbl, rows, None, 10**9)),
-                 ("enuf rules", lambda: crules(tbl, rows, y))):
+  for nm, mk in (("enuf rules", lambda: crules(tbl, rows, y)),):
     g, t = clock(mk)
     t0 = time.time()
     for r in test: g(r)
@@ -46,8 +45,7 @@ def reg_go(file):
   train, test = next(iter(xval(rows0, 5)))
   rows = perClass(train[:4000], 1000); test = test[:1000]
   out = {}
-  for nm, mk in (("enuf forest", lambda: regress(tbl, y, rows, 1000)),
-                 ("enuf rules", lambda: rrules(tbl, y, rows))):
+  for nm, mk in (("enuf rules", lambda: rrules(tbl, y, rows)),):
     g, t = clock(mk)
     t0 = time.time()
     for r in test: g(r)

@@ -1,8 +1,11 @@
 #!/usr/bin/env -S python3 -B
 # vim: set et ts=2 sw=2 sts=2 cc=75 :
 """
-regress : classify's trees, with two changes: columns that predict y
-          get more say; each leaf answers with its nearest row's y.
+regress : what a numeric y asks of groups' five verbs.  Points for
+          every bin of every attribute, backfit (a quantity is read
+          off a curve), pruned, and summed onto a group's median --
+          with the groups grown, since one additive model cannot bend
+          where a table has regimes.
 (c) 2027 Tim Menzies <timm@ieee.org>, MIT license
 
 USAGE: python3 -B regress.py [OPTIONS] [COMMANDS]   (read left to right)
@@ -10,49 +13,25 @@ USAGE: python3 -B regress.py [OPTIONS] [COMMANDS]   (read left to right)
 OPTIONS:
   -file    csv data           = ~/gits/moot/optimize/misc/auto93.csv
   -repeats train:test splits  = 5
-  -cuts    bins per x column  = 16
-  -voters  how many trees     = 30
   -cap     train rows         = 1000
+  -bins    bins per x column  = 5
   -rows    rows sampled per file = 1000
   -dir     many csv files     = ~/gits/moot/optimize
   -jobs    processes, for -moot = 8
 
 COMMANDS:"""
 import random
-from math import sqrt
-import xplain
-from classify import binned, distb, forest, perClass
-from data import add, adds, clone, disty, mean, med, Num, Tbl
+import groups
+from data import adds, clone, disty, mean, med, Num, Tbl
 from lib import cli, csv, many, settings, shuffle, xval
 
 the = settings(__doc__)
 
 # -- Learn ----------------------------------------------------------------
-def weight(its, at):
-  "Correlation ratio, 0..1: how much of y's variance column `at` explains."
-  g = {}
-  for u, y in its: g[u[at]] = add(g.get(u[at], Num()), y)
-  return max(0, 1 - sum(m2 for _, _, m2 in g.values())
-                    / (adds(y for _, y in its)[2] + 1e-32))
-
-def regress(tbl, y, rows=None, cap=1000, cuts=16, voters=30):
-  "A function: row -> its guessed y."
-  z, bins, its = binned(tbl, perClass(rows or tbl.rows, cap), y, cuts)
-  w = {at: weight(its, at) + 1e-3 for at in z}; top = max(w.values())
-  near = distb([(at, z[at] * sqrt(w[at] / top)) for at in z])
-  few = lambda its: random.sample(its, min(16, len(its)))
-  leaves = forest(z, its, 16, few, w, voters)
-  def guess(row):
-    u = bins(row)
-    return mean(min(leaf, key=lambda it: near(it[0], u))[1]
-                for leaf in leaves(u))
-  return guess
-
-# -- Rules: what a numeric y asks of xplain -------------------------------
 def order(idx, rows, ys, bs):
   "Attributes, most y-variance explained first."
   w = {}
-  for b, num in sorted(xplain.label(idx, rows, ys, Num).items()):
+  for b, num in sorted(groups.label(idx, rows, ys, Num).items()):
     w[bs[b][0]] = w.get(bs[b][0], 0) + num[2]
   return sorted(w, key=lambda a: w[a])
 
@@ -67,7 +46,7 @@ def backfit(idx, rows, ys, bs, attrs, rounds=3, k=2):
       for i, b in enumerate(col):
         if b is not None:
           pred[i] -= f.get(b, 0); g.setdefault(b, []).append(ys[i] - pred[i])
-      for b, v in g.items(): f[b] = med(v) * xplain.shrink(len(v), k)
+      for b, v in g.items(): f[b] = med(v) * groups.shrink(len(v), k)
       for i, b in enumerate(col):
         if b is not None: pred[i] += f[b]
   return mu, f
@@ -109,17 +88,24 @@ def vote(rows, ys, w, matched):
 def rules(tbl, y, rows):
   """A function: row -> its guessed y.  Grouped: one additive model is
   one theory for the whole table and cannot bend where the table has
-  regimes (+9.3 over no groups).  See xplain.py for the five verbs."""
+  regimes (+9.3 over no groups).  See groups.py for the five verbs."""
   cuts = 10 if len(tbl.rows) >= 500 else 5
-  return xplain.rules(tbl, rows, y, weigh, vote, cuts, grouped=True)
+  return groups.rules(tbl, rows, y, weigh, vote, cuts, grouped=True)
 
 # -- Tests ----------------------------------------------------------------
-def test_weight():
-  "Print how much each x column says about distance to the ideal."
-  tbl = Tbl(csv(the.file))
-  z, _, its = binned(tbl, tbl.rows, lambda r: disty(tbl, r), the.cuts)
-  for at in z: print(f"  {weight(its, at):.2f}  {tbl.cols.names[at]}")
-  assert all(0 <= weight(its, at) <= 1 for at in z)
+def test_rules():
+  "The points table: every bin of the strongest attributes, backfit."
+  tbl = Tbl(csv(the.file)); y = lambda r: disty(tbl, r)
+  bs, at_ = groups.index(tbl, the.bins)
+  idx = {id(r): at_(r) for r in tbl.rows}
+  ys = [y(r) for r in tbl.rows]
+  mu, f = backfit(idx, tbl.rows, ys, bs, order(idx, tbl.rows, ys, bs)[:4])
+  print(f"  median {mu:.3f}, then:")
+  for b, w in sorted(groups.prune(f, .1).items(), key=lambda z: -abs(z[1]))[:6]:
+    a, lo, hi = bs[b]
+    print(f"   {w:+7.3f}  if {tbl.cols.names[a]} = "
+          f"{lo if lo == hi else f'{lo:g} .. {hi:g}'}")
+  assert f
 
 def _regress(file):
   "MAE / MAE of guessing the mean, as a percent, on one file."
@@ -128,7 +114,7 @@ def _regress(file):
   y = lambda r: disty(tbl, r)
   maes = []
   for train, test in xval(tbl.rows, the.repeats):
-    guess = regress(tbl, y, train, the.cap, the.cuts, the.voters)
+    guess = rules(tbl, y, train[:the.cap])
     mu = mean(map(y, train))
     maes += [mean(abs(guess(r) - y(r)) for r in test)
              / (mean(abs(mu - y(r)) for r in test) + 1e-32)]

@@ -22,7 +22,7 @@ import glob, json, math, os, sys, multiprocessing
 sys.path.insert(0, os.path.expanduser("~/gh/enuf-dev"))
 from data import disty, mean, Tbl, validate, win
 from lib import csv, xval
-from xplain import within, xbins
+from groups import within, xbins
 
 TOP, BINS, LABEL, CHECK, REPEATS = 4, 5, 45, 5, 20
 

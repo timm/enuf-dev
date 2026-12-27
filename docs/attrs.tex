@@ -1,0 +1,22 @@
+\documentclass[border=6pt]{standalone}
+\usepackage{multirow,booktabs,xcolor}
+\definecolor{bar}{HTML}{BCD8F6}\definecolor{dot}{HTML}{257DE0}
+% \bar{lo}{mid}{hi}: a 40mm strip
+\newcommand{\sbar}[3]{\makebox[40mm][l]{%
+  \rlap{\color{black!12}\rule[.6ex]{40mm}{.3pt}}%
+  \rlap{\hspace{#1mm}\color{bar}\rule[.25ex]{\dimexpr#3mm-#1mm}{.9ex}}%
+  \rlap{\hspace{\dimexpr#2mm-.7ex}\color{dot}\rule[.05ex]{1.4ex}{1.3ex}}}}
+\begin{document}
+\begin{tabular}{lccccl}
+\toprule
+task & attributes & of & quartiles & median & \makebox[40mm][l]{0\%\dotfill 100\%} \\
+\midrule
+\multirow{1}{*}{optimize\\(128 sets)} & 4.9 & 9 & 33--74 & 57\% & \sbar{13.4}{22.8}{29.7} \\
+\midrule
+\multirow{1}{*}{classification\\(119 sets)} & 15.3 & 21 & 59--93 & 82\% & \sbar{23.7}{33.0}{37.3} \\
+\midrule
+\multirow{1}{*}{regression\\(94 sets)} & 2.3 & 9 & 17--49 & 32\% & \sbar{6.9}{13.0}{19.5} \\
+\bottomrule
+\multicolumn{6}{@{}p{125mm}@{}}{\footnotesize Per prediction, the distinct attributes it touches, and that as a fraction of the table's columns (medians over data sets).  Optimize counts attributes REWRITTEN; the predictors count the attributes of the containers a row matched -- what a reader must consult to justify the answer.  Bar: the middle half of the data sets.}
+\end{tabular}
+\end{document}

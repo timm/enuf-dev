@@ -42,7 +42,7 @@ that plan, classify and regress from tabular data.</p>
 
 <h2>Synopsis</h2>
 <pre>
-python3 -B plan.py     [-<i>key</i> <i>value</i> ...] [-<i>command</i> ...]
+python3 -B optimize.py [-<i>key</i> <i>value</i> ...] [-<i>command</i> ...]
 python3 -B classify.py [-<i>key</i> <i>value</i> ...] [-<i>command</i> ...]
 python3 -B regress.py  [-<i>key</i> <i>value</i> ...] [-<i>command</i> ...]
 python3 -B xplain.py   [-<i>key</i> <i>value</i> ...] [-<i>command</i> ...]
@@ -71,9 +71,9 @@ their 10,25,50,75th percentiles.
   <dd>columns become bins; bins become rules you can read. Five
       verbs — bin, group, weigh, prune, vote — and nothing here
       knows what a class or a quantity is</dd>
-<dt><a href="#plan">plan.py (the optimizer)</a></dt>
+<dt><a href="#plan">optimize.py</a></dt>
   <dd>label a few rows; find the x ranges where good rows live;
-      use them to pick the best of the rest</dd>
+      then say what to change to get there</dd>
 <dt><a href="#classify">classify.py</a></dt>
   <dd>a forest (bin the x values; many small trees; the leaves vote)
       and <b>rules</b>: xplain's verbs, told what a discrete y wants</dd>
@@ -207,24 +207,36 @@ a random forest, and the regression rules edge LightGBM.
   one; pairs of (score, wanted); ties count half</dd>
 </dl>
 
-<h2 id="plan">plan.py — the optimizer</h2>
+<h2 id="plan">optimize.py</h2>
 <pre>
-python3 -B plan.py -file x.csv -main     # bins, wins, median win
-python3 -B plan.py -moot                 # every csv under -dir
+python3 -B optimize.py -file x.csv -main # the plan, wins, median win
+python3 -B optimize.py -moot             # every csv under -dir
 </pre>
 <p>
 Bin every x column once (<b>xbins</b>: equal-frequency, no labels
 needed). Then, per split: label <b>-label</b> (45) random train
-rows; <b>bestBins</b> keeps the <b>-top</b> (4) bins whose rows fall
-furthest below the mean d2h; rank the test rows by the sum of their
-bins' scores (x only); label the <b>-check</b> (5) ranked best; keep
-the best of those. Score it with <b>win</b>. Median over
-<b>-repeats</b> (20) splits.
+rows; <b>weigh</b> each bin by the summed (d2h &minus; mean) of its
+rows; <b>plan</b> keeps one bin per attribute (only one value per
+attribute can be written, so a second bin of the same attribute is
+the first one contradicted) and then everything at least <b>-eps</b>
+(0.1) of the strongest, at most <b>-most</b> (12).  <b>changes</b>
+moves a row into any planned bin it is not already in; <b>score</b>
+ranks rows instead, for the pick-the-best-of-the-rest test: label the
+<b>-check</b> (5) best ranked, keep the best of those, score it with
+<b>win</b>.  Median over <b>-repeats</b> (20) splits.
+</p>
+<p>
+Against the old fixed top-4: +0.9 win on this ranking test, and on
+the paper's mutation test +0.09 gain (0.43 to 0.52), which draws
+level with TabICL at about a thousandth of its run time.  The gain
+is in <em>selecting</em> bins, not scoring them -- two contrast
+weighings were tried and neither beat the plain summed deviation.
 </p>
 <dl>
 <dt>-file ~/gits/moot/optimize/misc/auto93.csv</dt><dd>the data</dd>
-<dt>-repeats 20, -bins 5, -top 4, -label 45, -check 5</dt>
-  <dd>splits; bins per numeric column; bins in a model; train rows
+<dt>-repeats 20, -bins 5, -eps 0.1, -most 12, -label 45, -check 5</dt>
+  <dd>splits; bins per numeric column; how strong a bin must be;
+  bins in a model at most; train rows
   to label; test rows to label</dd>
 <dt>-dir ~/gits/moot/optimize, -jobs 8</dt><dd>for -moot</dd>
 </dl>

@@ -1,7 +1,7 @@
 #!/usr/bin/env -S python3 -B
 # vim: set et ts=2 sw=2 sts=2 cc=75 :
 """
-xplain : columns become bins; bins become rules you can read.
+groups : columns become bins; bins become rules you can read.
 
 Nothing here knows what a class or a quantity is.  A task supplies two
 functions -- `weigh(idx, rows, ys, bs)` and `vote(rows, ys, w, m)` --
@@ -27,7 +27,7 @@ preference; see docs/rules.pdf and docs/regrules.pdf):
 (c) 2027 Tim Menzies <timm@ieee.org>, MIT license
 """
 from itertools import combinations
-from data import add as inc, BIG, Num, adds, mean
+from data import add as inc, adds, discretize, mean, Num, within, xbins
 
 shrink = lambda n, k: n / (n + k)   # damp the verdict of small samples
 
@@ -44,34 +44,29 @@ def rules(tbl, rows, y, weigh, vote, cuts=5, eps=.1, grouped=False):
     return vote(rs, yy, prune(w, eps), matched)
   return group(idx, rows, ys, bs, mk) if grouped else mk(rows, ys)
 
-# -- bin: columns to bins --------------------------------------------------
-def discretize(lst, bins=5):
-  "(lo, hi) for up to `bins` equal-frequency bins, -BIG to BIG; skips '?'."
-  lst = sorted(v for v in lst if v != "?")
-  cuts = sorted(set(lst[::max(1, len(lst) // bins)][:bins]))[1:]
-  return list(zip([-BIG] + cuts, cuts + [BIG]))
-
-def xbins(tbl, bins=5):
-  "Yield (at, lo, hi) for every bin of every x column."
-  for at in tbl.cols.x:
-    col = tbl.cols.all[at]
-    if type(col) is dict:
-      for x in col: yield at, x, x
-    else:
-      for lo, hi in discretize((r[at] for r in tbl.rows), bins):
-        yield at, lo, hi
-
-def within(x, lo, hi):
-  "True if x is the symbol lo, or lo <= x < hi. Unknowns are never in."
-  if x == "?": return False
-  return x == lo if lo == hi else lo <= x < hi
-
+# -- bin: a row's bins ---------------------------------------------------
 def index(tbl, bins=5):
-  "The bins, and a function: row -> which of those bins hold it."
-  bs = list(xbins(tbl, bins)); cols = {}
-  for i, (a, _, _) in enumerate(bs): cols.setdefault(a, []).append(i)
-  return bs, lambda r: [i for a, c in cols.items() for i in c
-                        if within(r[a], bs[i][1], bs[i][2])]
+  """The bins, and a function: row -> which of those bins hold it.
+  A column's bins do not overlap, so stop that column at its first
+  hit; and a symbol's bin is found by name, never by scanning.  The
+  plain scan is columns x bins per row, which a 785-column table pays
+  a billion times over."""
+  bs = list(xbins(tbl, bins)); num, sym = {}, {}
+  for i, (a, lo, hi) in enumerate(bs):
+    (sym.setdefault(a, {}).__setitem__(lo, i) if lo == hi
+     else num.setdefault(a, []).append(i))
+  def at_(r):
+    out = []
+    for a, want in sym.items():
+      i = want.get(r[a])
+      if i is not None: out.append(i)
+    for a, c in num.items():
+      v = r[a]
+      if v != "?":
+        for i in c:
+          if bs[i][1] <= v < bs[i][2]: out.append(i); break
+    return out
+  return bs, at_
 
 def label(idx, rows, ys, maker):
   "Per bin, a Num or Sym of the y values of the rows it holds."
@@ -151,13 +146,6 @@ def prune(w, eps=.1):
           if vals and isinstance(vals[0], dict) else cull(w))
 
 # -- Tests -----------------------------------------------------------------
-def test_cuts():
-  "Bins run from -BIG to BIG; each starts where the last one ended."
-  bins = discretize(list(range(100)) + ["?"], 4)
-  print(" ", bins)
-  assert len(bins) == 4 and bins[0][0] == -BIG and bins[-1][1] == BIG
-  assert all(a[1] == b[0] for a, b in zip(bins, bins[1:]))
-
 def test_prune():
   "Pruning drops exactly the entries below eps of the strongest."
   out = prune({"a": {1: 1.0, 2: 0.5, 3: 0.04, 4: -0.2}}, .1)["a"]

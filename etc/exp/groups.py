@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.expanduser("~/gh/enuf-dev"))
 from classify import perClass
 from data import disty, mean, Tbl
 from lib import csv, xval
-from regress import regress, rules
+from regress import rules
 
 def go(file):
   try:
@@ -23,8 +23,7 @@ def go(file):
     for train, test in xval([r for r in tbl.rows if y(r) != "?"], 5):
       rows = perClass(train[:4000], 1000)
       test = test[:1000]
-      fns = {"rules": rules(tbl, y, rows),
-             "enuf forest": regress(tbl, y, rows, 1000)}
+      fns = {"rules": rules(tbl, y, rows)}
       mu = mean(y(r) for r in rows)
       base = mean(abs(mu - y(r)) for r in test) + 1e-32
       for n, f in fns.items():

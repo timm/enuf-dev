@@ -6,7 +6,7 @@ arms now come from classify.rules (which composes bins.py).
 Usage: python3 -B etc/exp/cls.py [N]"""
 import glob, json, os, sys, multiprocessing
 sys.path.insert(0, os.path.expanduser("~/gh/enuf-dev"))
-from classify import classify, perClass, rules
+from classify import perClass, rules
 from data import mean, Tbl
 from lib import csv, xval
 from stats import auc
@@ -21,8 +21,7 @@ def go(file):
       test = [r for r in test[:1000] if y(r) != "?"]
       ks = [y(r) for r in rows]
       if len(set(ks)) < 2 or not test: continue
-      fns = {"enuf forest": classify(tbl, rows, None, 10**9),
-             "rules": rules(tbl, rows, y)}
+      fns = {"rules": rules(tbl, rows, y)}
       for n, f in fns.items():
         got = [(f(r), y(r)) for r in test]
         out.setdefault(n, []).append(100 * mean(

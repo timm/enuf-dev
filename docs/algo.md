@@ -11,22 +11,46 @@ no such flag -- `classify.rules()` and `regress.rules()` are the two
 settings -- but one function reads better than two, and it puts the
 asymmetry where you can see it.
 
-## The five verbs
+## One algorithm, found twice
+
+The method was worked out on the optimizer, where the job is concrete:
+label 45 rows, find the x ranges where good rows live, say what to
+change.  Four steps did it -- **bin** the columns, **weigh** each bin
+against the goal, **prune** the weak ones, **vote** by adding up what
+a row matches.
+
+Classification and regression turned out to be the same four steps
+with one addition.  A quantity has no classes to reason within, so its
+rows must first be cut into **groups**; a discrete y arrives already
+grouped, by its own classes.  That is the whole difference:
 
 ```python
-def rules(table, rows, y, classify=False):
+def rules(table, rows, y, classify=False, group=False):
   "bin, group, weigh, prune, vote."
-  bins   = discretize(table, 5 if classify else 10)
-  groups = [rows] if classify else group(rows, y)
-  for g in groups:
-    w[g] = prune(weigh(g, bins, y, classify), eps=0.1)
-  return lambda row: vote(w[groupOf(row)], containers(row, bins), classify)
+  bins = discretize(table)              # 1. bin:   5 or 10 per column
+  for g in (regions(rows, y) if group else [rows]):     # 2. group
+    w = weigh(g, bins, y, classify)                     # 3. weigh
+    w = {c: v for c, v in w.items()                     # 4. prune
+         if abs(v) >= 0.1 * max(abs(w.values()))}
+  return lambda row: vote(w[region(row)], matched(row, bins), classify)
 ```
 
-A **container** is a bin, or a pair of bins. A **weight** says how far
-a container's rows depart from the baseline. A **prediction** is the
-sum of the weights of the containers a row falls in. Nothing else
-happens.
+| | optimize | classify | regress |
+|---|---|---|---|
+| **bin** | 5 per column | 5 | 10 if big, else 5 |
+| **group** | none: 45 labels is one group | none: the classes ARE the groups | grown, while a cut pays |
+| **weigh** | a bin's summed (d2h − mean) | per class, its best bin per attribute, plus bin pairs | points for every bin, backfit |
+| **prune** | eps = 0.1, at most 12 | eps = 0.1 | eps = 0.1 |
+| **vote** | add the matched points, then WRITE them into the row | argmax of per-class z-scored tallies | add the matched points to the group's median |
+
+Only `group` and the two task-specific halves of `weigh`/`vote` differ,
+and every one of those differences is a measurement (below), not a
+preference.  The code says it the same way: `groups.py` holds bin,
+group and prune, knowing nothing of classes or quantities, while
+`classify.py` and `regress.py` each supply their `weigh` and `vote`.
+`optimize.py` needs none of it -- it imports only `data` and `lib`.
+
+## The verbs, one at a time
 
 ## bin
 
@@ -40,9 +64,10 @@ def discretize(table, n):
 
 ## group
 
-Only a numeric goal asks for groups. A discrete goal already arrives
-in groups -- its classes -- and cutting those further only fragments
-them.
+The verb the optimizer never needed.  Its 45 labels are one group, and
+a discrete goal arrives already grouped by its classes -- cutting those
+further only fragments them (-0.9, -6.1, -0.24 AUC, measured three
+ways).  Only a quantity asks for regions, and they pay: +9.3.
 
 ```python
 def group(rows, y):
