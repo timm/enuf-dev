@@ -19,12 +19,12 @@ push: ## git add this dir, commit (msg="..."), push
 	git add . && { git commit -m "$(msg)" || true; } && git push
 
 Enuf := $(HOME)/gh/enuf
-Mods := lib.py stats.py data.py plan.py classify.py regress.py
+Mods := lib.py stats.py data.py optimize.py groups.py classify.py regress.py
 
 enuf: ## generate the enuf package, and its listing, into ../enuf
 	mkdir -p $(Enuf)/enuf $(Enuf)/docs
 	for f in $(Mods); do sed -E \
-	  -e 's/^from (lib|data|stats|classify) import/from .\1 import/' \
+	  -e 's/^from (lib|data|stats|groups|classify) import/from .\1 import/' \
 	  -e 's/python3 -B ([a-z]+)\.py/python3 -m enuf.\1/' \
 	  $$f > $(Enuf)/enuf/$$f; done
 	echo '"enuf: just enough to plan, classify and regress."' \
@@ -35,6 +35,14 @@ enuf: ## generate the enuf package, and its listing, into ../enuf
 
 docs/code.html: $(Mods) etc/side.py Makefile ## all modules, one column each
 	python3 etc/side.py $(Mods) > $@
+
+doc: enuf.pdf ## build the paper and show it
+	open -a Skim enuf.pdf
+
+enuf.pdf: enuf.tex ## the paper; twice, so refs and cites settle
+	pdflatex -interaction=batchmode enuf.tex > /dev/null
+	pdflatex -interaction=batchmode enuf.tex > /dev/null
+	grep -c "undefined" enuf.log | sed "s/^/undefined refs: /"
 
 ssot: ## one setting, one place
 	gawk -f etc/ssot.awk *.py
