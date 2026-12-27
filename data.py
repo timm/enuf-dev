@@ -44,6 +44,12 @@ def mean(xs):
   "Mean of some numbers."
   return adds(xs)[1]
 
+def med(xs):
+  """Median of some numbers.  This model prefers medians to means:
+  the y values here are skewed, and a mean chases the tail."""
+  xs = sorted(xs)
+  return xs[len(xs) // 2]
+
 def Tbl(src):
   "Rows + cols. Names: Upper = Num; ends + or - = goal, ! class, X skip."
   src = iter(src); names = next(src)
@@ -59,29 +65,6 @@ def Tbl(src):
 def clone(tbl, rows=[]):
   "A new table with tbl's columns, holding rows."
   return Tbl([tbl.cols.names] + rows)
-
-# -- Bins -----------------------------------------------------------------
-def discretize(lst, bins=5):
-  "(lo, hi) for up to `bins` equal-frequency bins, -BIG to BIG; skips '?'."
-  lst = sorted(v for v in lst if v != "?")
-  cuts = sorted(set(lst[::max(1, len(lst) // bins)][:bins]))[1:]
-  return list(zip([-BIG] + cuts, cuts + [BIG]))
-
-def xbins(tbl, bins=5):
-  "Yield (at, lo, hi) for every bin of every x column."
-  for at in tbl.cols.x:
-    col = tbl.cols.all[at]
-    if type(col) is Sym:
-      for x in col: 
-        yield at,x,x
-    else:
-      for lo,hi in discretize((r[at] for r in tbl.rows), bins):
-        yield at,lo,hi
-
-def within(x, lo, hi):
-  "True if x is the symbol lo, or lo <= x < hi. Unknowns are never in."
-  if x == "?": return False
-  return x == lo if lo == hi else lo <= x < hi
 
 # -- Distance -------------------------------------------------------------
 def norm(num, v):
@@ -134,13 +117,6 @@ def test_tbl():
   print("  y", *[names[at] for at in tbl.cols.y])
   assert len(tbl.rows) == 398 and len(tbl.cols.x) == 4
   assert tbl.cols.y == {5: False, 6: True, 7: True}
-
-def test_cuts():
-  "Bins run from -BIG to BIG; each starts where the last one ended."
-  bins = discretize(list(range(100)) + ["?"], 4)
-  print(" ", bins)
-  assert len(bins) == 4 and bins[0][0] == -BIG and bins[-1][1] == BIG
-  assert all(a[1] == b[0] for a, b in zip(bins, bins[1:]))
 
 def test_disty():
   "Sort rows by distance to the ideal; print the two best and worst."

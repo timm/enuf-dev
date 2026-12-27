@@ -18,7 +18,8 @@ OPTIONS:
   -jobs    processes, for -moot    = 8
 
 COMMANDS:"""
-from data import disty, mean, Tbl, validate, win, within, xbins
+from xplain import within, xbins
+from data import disty, mean, Tbl, validate, win
 from lib import cli, csv, many, settings, xval
 
 the = settings(__doc__)

@@ -9,16 +9,14 @@
 \begin{document}
 \begin{tabular}{clcl}
 \toprule
-rank & learner & mean $\pm$ sd & score, 0 \dotfill 80 \\
+rank & learner & score & \makebox[40mm][l]{0\dotfill 80} \\
 \midrule
 \multirow{1}{*}{1} & TabICL & 62 $\pm$ 31 & \sco{15.5}{31.0}{40.0} \\
 \midrule
 \multirow{3}{*}{2} & enuf forest & 52 $\pm$ 30 & \sco{11.0}{26.0}{40.0} \\
- & groups, then points per bin, top 8 attributes & 52 $\pm$ 29 & \sco{11.5}{26.0}{40.0} \\
+ & enuf rules(regress) & 52 $\pm$ 30 & \sco{11.0}{26.0}{40.0} \\
  & LightGBM & 51 $\pm$ 36 & \sco{7.5}{25.5}{40.0} \\
 \bottomrule
-\multicolumn{4}{l}{\footnotesize 94 regression data sets, one numeric $y$ each. Score $= 100\,(1 - \mathrm{MAE} / \mathrm{MAE}$ of always guessing the training mean$)$.}\\
-\multicolumn{4}{l}{\footnotesize Bar: mean $\pm$ one standard deviation; square: mean. Same rank: small effect (Cliff's delta) or not significant (KS).}\\
-\multicolumn{4}{l}{\footnotesize All arms share one protocol: 5$\times$2 splits (10 folds), at most 4000 training rows, the same 1000 test rows.}
+\multicolumn{4}{@{}p{103mm}@{}}{\footnotesize 94 regression data sets, one numeric $y$ each. Score $= 100\,(1 - \mathrm{MAE} / \mathrm{MAE}$ of always guessing the training mean$)$. Bar: mean $\pm$ one standard deviation; square: mean. Same rank: small effect (Cliff's delta) or not significant (KS). All treatments share one protocol: 5$\times$2 splits (10 folds), at most 4000 training rows, the same 1000 test rows.}
 \end{tabular}
 \end{document}

@@ -13,18 +13,14 @@ import rtex                                 # reuse its loading, do not copy it
 
 KEY = "TabICL"      # sort by the strongest arm
 SHOW = ["TabICL", "enuf forest",              # legend in rank order
-        "groups, then points per bin, top 8 attributes", "LightGBM"]
+        "enuf rules(regress)", "LightGBM"]
 STYLE = {"TabICL":                         ("#111111", 1.8),
          "LightGBM":                       ("#2563a8", 1.6),
          "enuf forest":                            ("#b03a48", 2.4),
-         "groups, then points per bin, top 8 attributes":("#8a5a00", 2.0),
+         "enuf rules(regress)":  ("#8a5a00", 2.0),
          "rules: points per bin, top 8 attributes":("#0b7d60", 1.3),
          "rules: points per bin, top 4 attributes":("#6fb89b", 1.4)}
-short = lambda k: (k
-                    .replace("groups, then points per bin, ", "groups + rules: ")
-                    .replace("rules: points per bin, ", "rules: ")
-                    .replace(" attributes", " attrs").replace(" attribute", " attr")
-                    )
+short = lambda k: k            # labels are already short
 
 order = sorted(range(len(rtex.files)), key=lambda i: rtex.V[KEY][i])
 

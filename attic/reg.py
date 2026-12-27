@@ -4,7 +4,8 @@
 score = 100 * (1 - MAE / MAE of always guessing the training mean)."""
 import glob, json, math, os, random, sys, multiprocessing
 from bisect import bisect_right
-from data import disty, adds, mean, sd, Tbl, within, xbins
+from bins import within, xbins
+from data import disty, adds, mean, sd, Tbl
 from lib import csv, xval
 from classify import perClass
 from regress import regress

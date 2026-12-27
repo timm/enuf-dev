@@ -15,6 +15,12 @@
   p, pre, dl, ul, ol { margin: .4em 0 .4em 4ch }
   pre { overflow-x: auto; padding: .5em 0 }
   dt { font-weight: 700; margin-top: .6em }
+  table { margin: .6em 0 .6em 4ch; border-collapse: collapse;
+          font-size: .93em }
+  th, td { text-align: left; vertical-align: top; padding: .25em .9em
+           .25em 0; border-bottom: 1px solid currentColor }
+  th { font-weight: 700 }
+  tr:first-child th { border-bottom-width: 2px }
   dd { margin-left: 4ch }
   b, dt { font-weight: 700 }
   a { color: inherit }
@@ -25,12 +31,13 @@
 <h1><span>ENUF-DEV(1)</span> <span>User Commands</span>
 <span>ENUF-DEV(1)</span></h1>
 <p style="margin-left:0">[
+<a href="algo.md">the algorithm</a> |
 <a href="code.html">browse the source</a> |
 <a href="https://github.com/timm/enuf-dev">github.com/timm/enuf-dev</a> |
 <a href="https://timm.github.io/enuf/">the enuf package</a> ]</p>
 
 <h2>Name</h2>
-<p><b>enuf-dev</b> — six small files: tables, stats, and learners
+<p><b>enuf-dev</b> — seven small files: tables, stats, and learners
 that plan, classify and regress from tabular data.</p>
 
 <h2>Synopsis</h2>
@@ -38,6 +45,7 @@ that plan, classify and regress from tabular data.</p>
 python3 -B plan.py     [-<i>key</i> <i>value</i> ...] [-<i>command</i> ...]
 python3 -B classify.py [-<i>key</i> <i>value</i> ...] [-<i>command</i> ...]
 python3 -B regress.py  [-<i>key</i> <i>value</i> ...] [-<i>command</i> ...]
+python3 -B xplain.py   [-<i>key</i> <i>value</i> ...] [-<i>command</i> ...]
 python3 -B data.py | lib.py | stats.py  [-<i>command</i> ...]
 </pre>
 
@@ -59,14 +67,20 @@ their 10,25,50,75th percentiles.
   <dd>the simplest data model: Num, Sym, and tables of them</dd>
 <dt><a href="#stats">stats.py</a></dt>
   <dd>when are two lists of numbers too alike to tell apart</dd>
+<dt><a href="#xplain">xplain.py</a></dt>
+  <dd>columns become bins; bins become rules you can read. Five
+      verbs — bin, group, weigh, prune, vote — and nothing here
+      knows what a class or a quantity is</dd>
 <dt><a href="#plan">plan.py (the optimizer)</a></dt>
   <dd>label a few rows; find the x ranges where good rows live;
       use them to pick the best of the rest</dd>
 <dt><a href="#classify">classify.py</a></dt>
-  <dd>bin the x values; many small trees; the leaves vote</dd>
+  <dd>a forest (bin the x values; many small trees; the leaves vote)
+      and <b>rules</b>: xplain's verbs, told what a discrete y wants</dd>
 <dt><a href="#regress">regress.py</a></dt>
-  <dd>classify's trees; predictive columns get more say; each leaf
-      answers with its nearest row's y</dd>
+  <dd>the same forest, weighted toward predictive columns, each leaf
+      answering with its nearest row's y; and <b>rules</b>: xplain's
+      verbs, told what a numeric y wants</dd>
 </dl>
 
 <h2>Data format</h2>
@@ -112,10 +126,8 @@ count. A <b>Tbl</b> is rows plus columns built from the csv header.
   value, or many; "?" is skipped</dd>
 <dt>Tbl(src), clone(tbl, rows)</dt><dd>a table from a row source; a
   new table with the same columns</dd>
-<dt>xbins(tbl, bins)</dt><dd>(at, lo, hi) for every bin of every x
-  column, from the x values alone: no labels used</dd>
-<dt>within(x, lo, hi)</dt><dd>is x the symbol lo, or lo &le; x &lt;
-  hi; unknowns are never in</dd>
+<dt>mean(xs), med(xs)</dt><dd>this code prefers medians: the y
+  values here are skewed, and a mean chases the tail</dd>
 <dt>norm, minkowski, disty</dt><dd>squash a number to 0..1 (logistic
   of its z-score); combine gaps into one distance; a row's distance
   to the ideal y</dd>
@@ -127,6 +139,59 @@ count. A <b>Tbl</b> is rows plus columns built from the csv header.
   whole honesty argument in one function: y is seen only through
   label+check purchases</dd>
 </dl>
+
+<h2 id="xplain">xplain.py</h2>
+<p>
+Cut every column into bins; weigh the bins against y; throw away the
+weak ones; add up what is left. A task supplies two functions —
+<b>weigh</b> and <b>vote</b> — and xplain runs the five verbs in
+order. Nothing here knows what a class or a quantity is.
+</p>
+<dl>
+<dt>rules(tbl, rows, y, weigh, vote, cuts, eps, grouped)</dt>
+  <dd>bin &rarr; group &rarr; weigh &rarr; prune &rarr; vote</dd>
+<dt>discretize(lst, bins), xbins(tbl, bins)</dt><dd>(lo, hi) pairs
+  for up to <b>bins</b> equal-frequency bins; every bin of every x
+  column, from the x values alone: no labels used</dd>
+<dt>within(x, lo, hi), index(tbl, bins)</dt><dd>is x inside this
+  bin; and row &rarr; which bins hold it</dd>
+<dt>label(idx, rows, ys, maker)</dt><dd>per bin, a Num or Sym of the
+  y values of the rows it holds</dd>
+<dt>duos(mine, bs, attrs)</dt><dd>the (bin, bin) cells a row makes:
+  conjunctions no sum of single bins can say</dd>
+<dt>cut, grow, group</dt><dd>split on the bin that drops the y spread
+  most, while a cut pays its way; keep the tree only if a 30% holdout
+  prefers it to one flat model</dd>
+<dt>prune(w, eps)</dt><dd>drop entries weaker than <b>eps</b> of
+  their rule's strongest. At eps=0.1 a rule halves for about one
+  point</dd>
+</dl>
+<p>
+The two tasks fill those verbs differently, and every difference is a
+measurement, not a preference:
+</p>
+<table>
+<tr><th></th><th>classify</th><th>regress</th></tr>
+<tr><td>groups</td>
+    <td>none: the classes already partition y, and x-regions only
+        fragment them (&minus;0.9, &minus;6.1, &minus;0.24)</td>
+    <td>grown while cuts pay (+9.3 over no groups)</td></tr>
+<tr><td>bins per attribute</td>
+    <td>one, the class's best: a class <b>peaks</b> somewhere</td>
+    <td>all of them: a quantity is read off a <b>curve</b></td></tr>
+<tr><td>pairs of bins</td>
+    <td>yes, over its top 8 (+2.4, winning on 86 of 120 sets)</td>
+    <td>no: &minus;18.9, losing on 76 of 94 sets</td></tr>
+<tr><td>vote</td>
+    <td>argmax of per-class z-scored tallies</td>
+    <td>group median plus the matched points</td></tr>
+</table>
+<p>
+Scores: see <a href="rules.pdf">rules.pdf</a> (classification, 111
+data sets) and <a href="regrules.pdf">regrules.pdf</a> (regression,
+94 data sets). Both learners sit one rank below TabICL, level with
+a random forest, and the regression rules edge LightGBM.
+</p>
 
 <h2 id="stats">stats.py</h2>
 <dl>

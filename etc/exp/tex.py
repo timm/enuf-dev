@@ -9,15 +9,11 @@ T=os.path.dirname(os.path.abspath(__file__))+"/out4k/"
 jl=lambda f,k:{r["file"]:r[k] for r in
                (json.loads(l) for l in open(T+f) if l.startswith("{"))
                if k in r}
-rd=lambda f,i:{l.split()[-1]:int(l.split()[i]) for l in open(T+f)
-               if not l.startswith("ERR")}
 D={"TabICL":jl("tabicl_cls.out","tabicl"),
    "LightGBM":jl("lgbm_cls.out","lgbm"),
-   "enuf forest":rd("full.out",8),
-   "rules, best bin per attribute, plus pairs of the top 6":
-     jl("clsp.out","rules + pairs of top 6"),
-   "rules, best bin, all attributes":rd("allp.out",0),
-   "rules, best bin, top 4 attributes":rd("allp4.out",0)}
+   "enuf forest":jl("cls.out","enuf forest"),
+   "enuf rules(class)":
+     jl("cls.out","rules")}
 both=sorted(set.intersection(*(set(d) for d in D.values())))
 V={k:[d[n] for n in both] for k,d in D.items()}
 R=rank({k:[-x for x in v] for k,v in V.items()})
@@ -40,7 +36,7 @@ out=[r"""\documentclass[border=6pt]{standalone}
 \begin{document}
 \begin{tabular}{clcl}
 \toprule
-rank & learner & mean $\pm$ sd & AUC, 0 \dotfill 100 \\
+rank & learner & AUC & \makebox[40mm][l]{0\dotfill 100} \\
 \midrule"""]
 i=0
 while i<len(rows):
@@ -51,9 +47,7 @@ while i<len(rows):
     out+=[rf"{lead} & {k} & {m} $\pm$ {d} & \auc{{{x(lo):.1f}}}{{{x(m):.1f}}}{{{x(hi):.1f}}} \\"]
   i+=len(g)
   out+=[r"\midrule" if i<len(rows) else r"\bottomrule"]
-out+=[rf"""\multicolumn{{4}}{{l}}{{\footnotesize {len(both)} data sets. Bar: mean $\pm$ one standard deviation; square: mean.}}\\
-\multicolumn{{4}}{{l}}{{\footnotesize Same rank: differ by a small effect (Cliff's delta) or not significantly (KS).}}\\
-\multicolumn{{4}}{{l}}{{\footnotesize All arms share one protocol: 5$\times$2 splits (10 folds), at most 4000 training rows, the same 1000 test rows.}}
+out+=[rf"""\multicolumn{{4}}{{@{{}}p{{100mm}}@{{}}}}{{\footnotesize {len(both)} data sets. Bar: mean $\pm$ one standard deviation; square: mean. Same rank: differ by a small effect (Cliff's delta) or not significantly (KS). All treatments share one protocol: 5$\times$2 splits (10 folds), at most 4000 training rows, the same 1000 test rows.}}
 \end{{tabular}}
 \end{{document}}"""]
 open(os.path.expanduser("~/gh/enuf-dev/docs/rules.tex"),"w").write("\n".join(out)+"\n")

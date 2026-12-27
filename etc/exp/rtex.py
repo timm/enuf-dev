@@ -5,16 +5,14 @@ from stats import rank
 # numbers are gone; nn2.py runs TabICL and LightGBM in OUR folds.
 T = os.path.dirname(os.path.abspath(__file__)) + "/out4k/"
 load = lambda f: {r["file"]: r for r in map(json.loads, open(T + f)) if "ERR" not in r}
-A, B = load("reg.out"), load("reg4.out")
 D = load("groups.out")        # bins.py: group the rows, rules per group
 jl = lambda f, k: {n: r[k] for n, r in load(f).items() if k in r}
 C = {"tabicl": jl("tabicl_reg.out", "tabicl"), "lgbm": jl("lgbm_reg.out", "lgbm")}
 ROWS = [("TabICL", C["tabicl"], None), ("LightGBM", C["lgbm"], None),
-  ("enuf forest", A, "enuf forest"),
-  ("groups, then points per bin, top 8 attributes", D, "groups + add top=8")]
-files = [f for f in A if f in B and f in D and f in C["tabicl"] and f in C["lgbm"]
-         and "enuf forest" in A[f] and "add top=4" in B[f]
-         and "groups + add top=8" in D[f]]
+  ("enuf forest", D, "enuf forest"),
+  ("enuf rules(regress)", D, "rules")]
+files = [f for f in D if f in C["tabicl"] and f in C["lgbm"]
+         and "enuf forest" in D[f] and "rules" in D[f]]
 V = {n: [(src[f] if k is None else src[f][k]) for f in files]
      for n, src, k in ROWS}
 R = rank({k: [-x for x in v] for k, v in V.items()})
@@ -37,7 +35,7 @@ out = [r"""\documentclass[border=6pt]{standalone}
 \begin{document}
 \begin{tabular}{clcl}
 \toprule
-rank & learner & mean $\pm$ sd & score, 0 \dotfill 80 \\
+rank & learner & score & \makebox[40mm][l]{0\dotfill 80} \\
 \midrule"""]
 i = 0
 while i < len(rows):
@@ -47,9 +45,7 @@ while i < len(rows):
     lo, hi = clip(m - d), clip(m + d)
     out += [rf"{lead} & {k.replace('>=', '$\\geq$')} & {m} $\pm$ {d} & \sco{{{x(lo):.1f}}}{{{x(m):.1f}}}{{{x(hi):.1f}}} \\"]
   i += len(g); out += [r"\midrule" if i < len(rows) else r"\bottomrule"]
-out += [rf"""\multicolumn{{4}}{{l}}{{\footnotesize {len(files)} regression data sets, one numeric $y$ each. Score $= 100\,(1 - \mathrm{{MAE}} / \mathrm{{MAE}}$ of always guessing the training mean$)$.}}\\
-\multicolumn{{4}}{{l}}{{\footnotesize Bar: mean $\pm$ one standard deviation; square: mean. Same rank: small effect (Cliff's delta) or not significant (KS).}}\\
-\multicolumn{{4}}{{l}}{{\footnotesize All arms share one protocol: 5$\times$2 splits (10 folds), at most 4000 training rows, the same 1000 test rows.}}
+out += [rf"""\multicolumn{{4}}{{@{{}}p{{103mm}}@{{}}}}{{\footnotesize {len(files)} regression data sets, one numeric $y$ each. Score $= 100\,(1 - \mathrm{{MAE}} / \mathrm{{MAE}}$ of always guessing the training mean$)$. Bar: mean $\pm$ one standard deviation; square: mean. Same rank: small effect (Cliff's delta) or not significant (KS). All treatments share one protocol: 5$\times$2 splits (10 folds), at most 4000 training rows, the same 1000 test rows.}}
 \end{{tabular}}
 \end{{document}}"""]
 open(os.path.expanduser("~/gh/enuf-dev/docs/regrules.tex"), "w").write("\n".join(out) + "\n")
