@@ -1,0 +1,23 @@
+57 files
+1 TabICL (cache) 51 31
+2 LightGBM (cache) 37 32
+2 enuf forest 37 26
+2 rules: tree depth 2, then points per bin, top 8 attributes 36 22
+2 rules: points per bin, plus pairs of top 2 attributes 36 22
+2 rules: points per bin, all attributes 35 21
+2 rules: points per bin, top 8 attributes 34 21
+2 rules: points per bin, top 4 attributes 33 20
+2 simple: nearest neighbours, k=5 33 25
+2 simple: ridge regression 32 29
+2 simple: one decision tree (CART), leaf>=5 32 29
+2 simple: one decision tree (CART), depth 3 31 25
+2 rules: points per bin, top 2 attributes 30 19
+2 bin tree alone, depth 5 29 26
+2 simple: linear regression 29 33
+2 bands: 10 equal-count bands, blend of bands 28 23
+2 simple: nearest neighbour, k=1 23 33
+3 rules: points per bin, top 1 attribute 25 18
+3 bands: 3 equal-count bands, best band only 19 22
+3 bands: width 2 sd (2 bands), blend of bands 16 21
+3 bands: width 0.4 sd (10 bands), blend of bands -4 127
+wrote /Users/timm/gh/enuf-dev/docs/rules_reg.png and .pdf; 57 data sets

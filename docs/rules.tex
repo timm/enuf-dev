@@ -1,0 +1,22 @@
+\documentclass[border=6pt]{standalone}
+\usepackage{multirow,booktabs,xcolor}
+\definecolor{bar}{HTML}{BCD8F6}\definecolor{dot}{HTML}{257DE0}
+% \auc{lo}{mean}{hi}: a 40mm strip for AUC 0..100
+\newcommand{\auc}[3]{\makebox[40mm][l]{%
+  \rlap{\color{black!12}\rule[.6ex]{40mm}{.3pt}}%
+  \rlap{\hspace{#1mm}\color{bar}\rule[.25ex]{\dimexpr#3mm-#1mm}{.9ex}}%
+  \rlap{\hspace{\dimexpr#2mm-.7ex}\color{dot}\rule[.05ex]{1.4ex}{1.3ex}}}}
+\begin{document}
+\begin{tabular}{clcl}
+\toprule
+rank & learner & AUC & \makebox[40mm][l]{0\dotfill 100} \\
+\midrule
+\multirow{2}{*}{1} & TabICL & 89 $\pm$ 15 & \auc{29.6}{35.6}{40.0} \\
+ & LightGBM & 85 $\pm$ 18 & \auc{26.8}{34.0}{40.0} \\
+\midrule
+\multirow{2}{*}{2} & enuf forest & 84 $\pm$ 16 & \auc{27.2}{33.6}{40.0} \\
+ & enuf rules(class) & 82 $\pm$ 15 & \auc{26.8}{32.8}{38.8} \\
+\bottomrule
+\multicolumn{4}{@{}p{100mm}@{}}{\footnotesize 111 data sets. Bar: mean $\pm$ one standard deviation; square: mean. Same rank: differ by a small effect (Cliff's delta) or not significantly (KS). All treatments share one protocol: 5$\times$2 splits (10 folds), at most 4000 training rows, the same 1000 test rows.}
+\end{tabular}
+\end{document}

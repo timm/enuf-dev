@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/Users/timm/gh/enuf-dev/etc/exp/rtex.py", line 27, in <module>
+    R = rank({k: [-x for x in v] for k, v in V.items()})
+  File "/Users/timm/gh/enuf-dev/stats.py", line 43, in rank
+    for k, xs in sorted(d.items(), key=mid):
+                 ~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/Users/timm/gh/enuf-dev/stats.py", line 42, in <lambda>
+    mid = lambda kv: sorted(kv[1])[len(kv[1]) // 2]
+                     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+IndexError: list index out of range

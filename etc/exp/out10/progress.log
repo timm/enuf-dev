@@ -1,0 +1,15 @@
+18:47:14 START full
+19:05:23 DONE  full  1089s       120 rows
+19:05:23 START allp
+19:15:12 DONE  allp  589s       120 rows
+19:15:12 START allp4
+19:15:12 DONE  allp4  0s         0 rows
+19:15:12 START reg
+19:19:10 DONE  reg  238s        61 rows
+19:19:10 START reg4
+19:19:41 DONE  reg4  31s        61 rows
+19:19:41 START regsk
+19:19:41 DONE  regsk  0s         0 rows
+19:19:41 ALL DONE
+19:22:25 DONE  regsk (venv python)  3s        61 rows
+19:26:21 DONE  allp4 (relaunched)  518s       120 rows

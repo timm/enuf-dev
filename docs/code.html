@@ -1,0 +1,993 @@
+<!doctype html><meta charset=utf-8><title>enuf: all of it</title>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:#fbfaf7;--ink:#1d2321;--soft:#6a737d;
+ --line:#dcd9d1;--kw:#0033b3;--str:#a31515;--num:#098658;--fun:#795e26;
+ --c0:#0b7d60;--c1:#2563a8;--c2:#7b3fa0;--c3:#8a5a00;--c4:#b03a48;--c5:#3f6b2a}
+@media (prefers-color-scheme:dark){:root{--bg:#14181a;--ink:#e2e8e5;
+ --soft:#7c8a84;--line:#2b3336;--kw:#96cbfe;--str:#a8ff60;--num:#ff73fd;
+ --fun:#f9ee98;--c0:#4fd1a5;--c1:#74aaf0;--c2:#c391e6;--c3:#e0b04a;
+ --c4:#f08591;--c5:#9ccf7c}}
+body{margin:0;padding:14px 16px 40px;background:var(--bg);color:var(--ink);
+ font:14px/1.5 system-ui,-apple-system,sans-serif}
+h1{font:700 20px/1.2 system-ui;margin:0 0 2px}
+p.sub{color:var(--soft);margin:0 0 14px;font-size:13px}
+.cols{display:grid;gap:16px 18px;align-items:start;
+ grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}
+.col{min-width:0;border-top:3px solid var(--c);padding:7px 0 9px}
+.col h2{font:700 26px/1 ui-monospace,Menlo,monospace;margin:0 9px 7px;
+ padding-bottom:6px;border-bottom:1px solid var(--line);color:var(--c);
+ letter-spacing:-.02em;display:flex;justify-content:space-between;
+ align-items:baseline}
+.col h2 span{color:var(--soft);font:400 11px ui-monospace,Menlo,monospace}
+pre{margin:0;padding:3px 9px;font:7.6pt/1.35 ui-monospace,Menlo,monospace;
+ white-space:pre;overflow:hidden}
+pre.code{background:color-mix(in srgb,var(--c) 7%, transparent);
+ border-radius:3px}
+i{font-style:normal}
+.kw{color:var(--kw)} .str{color:var(--str)} .num{color:var(--num)}
+.fun{color:var(--fun)} .com{color:var(--soft);font-style:italic}
+.n{color:var(--line)}
+
+@media(max-width:560px){pre{font-size:9pt}}
+</style>
+<h1>enuf &mdash; all of it</h1>
+<p class=sub>7 files, <b>747 lines of system</b> and
+215 of tests (unshaded), no dependencies. All of it is on this page.</p>
+<div class=cols>
+<div class=col style="--c:var(--c0)"><h2>lib.py<span>133 lines</span></h2><pre class=code><i class=n>   1</i> <i class=com>#!/usr/bin/env -S python3 -B</i>
+<i class=n>   2</i> <i class=com># vim: set et ts=2 sw=2 sts=2 cc=75 :</i>
+<i class=n>   3</i> <i class=com># lib : tricks that know nothing about tables or settings</i>
+<i class=n>   4</i> <i class=com># (c) 2027 Tim Menzies &lt;timm@ieee.org&gt;, MIT license</i>
+<i class=n>   5</i> <i class=kw>import</i> glob, multiprocessing, os, random, re, sys, types
+<i class=n>   6</i> 
+<i class=n>   7</i> <i class=com># -- Text to data ---------------------------------------------------------</i>
+<i class=n>   8</i> <i class=kw>def</i> <i class=fun>coerce</i>(s):
+<i class=n>   9</i>   <i class=str>"String to int, float or bool, if it looks like one; else stripped."</i>
+<i class=n>  10</i>   <i class=kw>for</i> f <i class=kw>in</i> [int, float]:
+<i class=n>  11</i>     <i class=kw>try</i>: <i class=kw>return</i> f(s)
+<i class=n>  12</i>     <i class=kw>except</i> ValueError: <i class=kw>pass</i>
+<i class=n>  13</i>   <i class=kw>return</i> {<i class=str>"True"</i>: <i class=kw>True</i>, <i class=str>"False"</i>: <i class=kw>False</i>}.get(s, s.strip())
+<i class=n>  14</i> 
+<i class=n>  15</i> <i class=kw>def</i> <i class=fun>csv</i>(f):
+<i class=n>  16</i>   <i class=str>"Yield each non-blank line of file f as a list of coerced cells."</i>
+<i class=n>  17</i>   <i class=kw>with</i> open(os.path.expanduser(f), encoding=<i class=str>"utf-8"</i>) <i class=kw>as</i> fp:
+<i class=n>  18</i>     <i class=kw>for</i> line <i class=kw>in</i> fp:
+<i class=n>  19</i>       <i class=kw>if</i> line := line.strip(): <i class=kw>yield</i> [coerce(x) <i class=kw>for</i> x <i class=kw>in</i> line.split(<i class=str>","</i>)]
+<i class=n>  20</i> 
+<i class=n>  21</i> <i class=com># -- Lists ----------------------------------------------------------------</i>
+<i class=n>  22</i> <i class=kw>def</i> <i class=fun>shuffle</i>(xs):
+<i class=n>  23</i>   <i class=str>"A shuffled copy of xs; xs itself is left alone."</i>
+<i class=n>  24</i>   xs = xs[:]; random.shuffle(xs); <i class=kw>return</i> xs
+<i class=n>  25</i> 
+<i class=n>  26</i> <i class=kw>def</i> <i class=fun>le</i>(x, y):
+<i class=n>  27</i>   <i class=str>"True if x &lt;= y; pass as `lt` to make `bisect` find the rightmost place."</i>
+<i class=n>  28</i>   <i class=kw>return</i> x &lt;= y
+<i class=n>  29</i> 
+<i class=n>  30</i> <i class=kw>def</i> <i class=fun>bisect</i>(a, x, key=<i class=kw>lambda</i> z: z, lt=<i class=kw>lambda</i> x, y: x &lt; y):
+<i class=n>  31</i>   <i class=str>"Leftmost place in sorted `a` to insert x (rightmost, if lt=le)."</i>
+<i class=n>  32</i>   lo, hi = <i class=num>0</i>, len(a)
+<i class=n>  33</i>   <i class=kw>while</i> lo &lt; hi:
+<i class=n>  34</i>     mid = (lo + hi) // <i class=num>2</i>
+<i class=n>  35</i>     lo, hi = (mid + <i class=num>1</i>, hi) <i class=kw>if</i> lt(key(a[mid]), x) <i class=kw>else</i> (lo, mid)
+<i class=n>  36</i>   <i class=kw>return</i> lo
+<i class=n>  37</i> 
+<i class=n>  38</i> <i class=com># -- Experiments ----------------------------------------------------------</i>
+<i class=n>  39</i> <i class=kw>def</i> <i class=fun>xval</i>(rows, repeats=<i class=num>5</i>, ways=<i class=num>2</i>):
+<i class=n>  40</i>   <i class=str>"Yield (train,test) for each of `ways` folds, `repeats` times: m*n xval."</i>
+<i class=n>  41</i>   <i class=kw>for</i> seed <i class=kw>in</i> range(repeats):
+<i class=n>  42</i>     random.seed(seed)
+<i class=n>  43</i>     rows = shuffle(rows)
+<i class=n>  44</i>     <i class=kw>for</i> way <i class=kw>in</i> range(ways):
+<i class=n>  45</i>       <i class=kw>yield</i> ([r <i class=kw>for</i> n, r <i class=kw>in</i> enumerate(rows) <i class=kw>if</i> n % ways != way],
+<i class=n>  46</i>              rows[way::ways])
+<i class=n>  47</i> 
+<i class=n>  48</i> <i class=kw>def</i> <i class=fun>many</i>(fn, dir, jobs=<i class=num>8</i>):
+<i class=n>  49</i>   <i class=str>"Print, sorted, fn(file) of each csv under dir; `jobs` files at a time."</i>
+<i class=n>  50</i>   files = glob.glob(os.path.expanduser(dir) + <i class=str>"/**/*.csv"</i>, recursive=<i class=kw>True</i>)
+<i class=n>  51</i>   out = []
+<i class=n>  52</i>   <i class=kw>with</i> multiprocessing.get_context(<i class=str>"fork"</i>).Pool(jobs) <i class=kw>as</i> pool:
+<i class=n>  53</i>     <i class=kw>for</i> x <i class=kw>in</i> pool.imap_unordered(fn, files):
+<i class=n>  54</i>       out += [] <i class=kw>if</i> x <i class=kw>is</i> <i class=kw>None</i> <i class=kw>else</i> [x]         <i class=com># None: fn skipped that file</i>
+<i class=n>  55</i>       print(<i class=str>"."</i>, file=sys.stderr, end=<i class=str>""</i>, flush=<i class=kw>True</i>)
+<i class=n>  56</i>   print(file=sys.stderr); out.sort()
+<i class=n>  57</i>   <i class=kw>for</i> i <i class=kw>in</i> range(<i class=num>0</i>, len(out), <i class=num>10</i>):
+<i class=n>  58</i>     print(*[f<i class=str>"{x:4}"</i> <i class=kw>for</i> x <i class=kw>in</i> out[i:i+<i class=num>10</i>]], sep=<i class=str>""</i>)
+<i class=n>  59</i>   print(<i class=str>"\n  n"</i>, len(out),
+<i class=n>  60</i>         *[f<i class=str>"q{p} {out[len(out) * p // 100]}"</i> <i class=kw>for</i> p <i class=kw>in</i> (<i class=num>10</i>, <i class=num>25</i>, <i class=num>50</i>, <i class=num>75</i>)])
+<i class=n>  61</i>   <i class=kw>return</i> out
+<i class=n>  62</i> 
+<i class=n>  63</i> <i class=com># -- Control --------------------------------------------------------------</i>
+<i class=n>  64</i> <i class=kw>def</i> <i class=fun>settings</i>(doc):
+<i class=n>  65</i>   <i class=str>"Settings, from the '  -key  text = default' lines of a help string."</i>
+<i class=n>  66</i>   <i class=kw>return</i> types.SimpleNamespace(**{k: coerce(v) <i class=kw>for</i> k, v <i class=kw>in</i>
+<i class=n>  67</i>            re.findall(r<i class=str>"\n  -(\w+)[^=\n]*=\s*(\S+)"</i>, doc)})
+<i class=n>  68</i> 
+<i class=n>  69</i> <i class=kw>def</i> <i class=fun>cli</i>(the, g):
+<i class=n>  70</i>   <i class=str>"-x runs test_x() (-all: each, bar moot); -key value sets the.key; -h."</i>
+<i class=n>  71</i>   egs = {k[<i class=num>5</i>:]: f <i class=kw>for</i> k, f <i class=kw>in</i> g.items() <i class=kw>if</i> k.startswith(<i class=str>"test_"</i>)}
+<i class=n>  72</i>   args = sys.argv[<i class=num>1</i>:] <i class=kw>or</i> [<i class=str>"-h"</i>]
+<i class=n>  73</i>   <i class=kw>while</i> args:
+<i class=n>  74</i>     k = args.pop(<i class=num>0</i>).lstrip(<i class=str>"-"</i>)
+<i class=n>  75</i>     <i class=kw>if</i> k == <i class=str>"h"</i>:
+<i class=n>  76</i>       print((g.get(<i class=str>"__doc__"</i>) <i class=kw>or</i> <i class=str>""</i>).strip())
+<i class=n>  77</i>       <i class=kw>for</i> name, f <i class=kw>in</i> egs.items(): print(f<i class=str>"  -{name:9}{f.__doc__ or ''}"</i>)
+<i class=n>  78</i>     <i class=kw>elif</i> k == <i class=str>"all"</i>:
+<i class=n>  79</i>       <i class=kw>for</i> name, f <i class=kw>in</i> egs.items():
+<i class=n>  80</i>         <i class=kw>if</i> name != <i class=str>"moot"</i>: print(<i class=str>"\n# "</i> + name); f()   <i class=com># moot is slow</i>
+<i class=n>  81</i>     <i class=kw>elif</i> f := egs.get(k): f()
+<i class=n>  82</i>     <i class=kw>elif</i> type(v := vars(the).get(k)) <i class=kw>is</i> bool: setattr(the, k, <i class=kw>not</i> v)
+<i class=n>  83</i>     <i class=kw>elif</i> k <i class=kw>in</i> vars(the) <i class=kw>and</i> args: setattr(the, k, coerce(args.pop(<i class=num>0</i>)))
+<i class=n>  84</i>     <i class=kw>else</i>: sys.exit(f<i class=str>"unknown -{k} (try -h)"</i>)
+<i class=n>  85</i> </pre><pre><i class=n>  86</i> <i class=com># -- Tests ----------------------------------------------------------------</i>
+<i class=n>  87</i> EG = <i class=str>"~/gits/moot/optimize/misc/auto93.csv"</i>      <i class=com># a small example file</i>
+<i class=n>  88</i> 
+<i class=n>  89</i> <i class=kw>def</i> <i class=fun>test_coerce</i>():
+<i class=n>  90</i>   <i class=str>"Strings become int, float or bool; anything else is stripped."</i>
+<i class=n>  91</i>   got = [coerce(s) <i class=kw>for</i> s <i class=kw>in</i> [<i class=str>"1"</i>, <i class=str>"2.5"</i>, <i class=str>"True"</i>, <i class=str>" a "</i>, <i class=str>"?"</i>]]
+<i class=n>  92</i>   print(<i class=str>" "</i>, got)
+<i class=n>  93</i>   <i class=kw>assert</i> got == [<i class=num>1</i>, <i class=num>2.5</i>, <i class=kw>True</i>, <i class=str>"a"</i>, <i class=str>"?"</i>]
+<i class=n>  94</i> 
+<i class=n>  95</i> <i class=kw>def</i> <i class=fun>test_csv</i>():
+<i class=n>  96</i>   <i class=str>"Print the first rows of a csv file; numbers arrive as numbers."</i>
+<i class=n>  97</i>   rows = list(csv(EG))
+<i class=n>  98</i>   <i class=kw>for</i> row <i class=kw>in</i> rows[:<i class=num>3</i>]: print(<i class=str>" "</i>, row)
+<i class=n>  99</i>   <i class=kw>assert</i> len(rows) == <i class=num>399</i> <i class=kw>and</i> type(rows[<i class=num>1</i>][<i class=num>0</i>]) <i class=kw>is</i> int
+<i class=n> 100</i> 
+<i class=n> 101</i> <i class=kw>def</i> <i class=fun>test_shuffle</i>():
+<i class=n> 102</i>   <i class=str>"A shuffled copy holds the same items; the original is left alone."</i>
+<i class=n> 103</i>   random.seed(<i class=num>1</i>)
+<i class=n> 104</i>   xs = list(range(<i class=num>10</i>)); ys = shuffle(xs)
+<i class=n> 105</i>   print(<i class=str>" "</i>, xs); print(<i class=str>" "</i>, ys)
+<i class=n> 106</i>   <i class=kw>assert</i> xs == list(range(<i class=num>10</i>)) <i class=kw>and</i> sorted(ys) == xs <i class=kw>and</i> ys != xs
+<i class=n> 107</i> 
+<i class=n> 108</i> <i class=kw>def</i> <i class=fun>test_bisect</i>():
+<i class=n> 109</i>   <i class=str>"Finds the leftmost place; or the rightmost, when told lt=le."</i>
+<i class=n> 110</i>   a = [<i class=num>1</i>, <i class=num>3</i>, <i class=num>3</i>, <i class=num>3</i>, <i class=num>7</i>]
+<i class=n> 111</i>   <i class=kw>for</i> x <i class=kw>in</i> [<i class=num>0</i>, <i class=num>3</i>, <i class=num>5</i>, <i class=num>9</i>]:
+<i class=n> 112</i>     print(f<i class=str>"  {x} in {a}: leftmost {bisect(a, x)},"</i>
+<i class=n> 113</i>           f<i class=str>" rightmost {bisect(a, x, lt=le)}"</i>)
+<i class=n> 114</i>   <i class=kw>assert</i> [bisect(a, x) <i class=kw>for</i> x <i class=kw>in</i> [<i class=num>0</i>, <i class=num>3</i>, <i class=num>5</i>, <i class=num>9</i>]] == [<i class=num>0</i>, <i class=num>1</i>, <i class=num>4</i>, <i class=num>5</i>]
+<i class=n> 115</i>   <i class=kw>assert</i> bisect(a, <i class=num>3</i>, lt=le) == <i class=num>4</i>
+<i class=n> 116</i> 
+<i class=n> 117</i> <i class=kw>def</i> <i class=fun>test_xval</i>():
+<i class=n> 118</i>   <i class=str>"Each split is two near-halves that, together, hold every row once."</i>
+<i class=n> 119</i>   xs = list(range(<i class=num>21</i>))
+<i class=n> 120</i>   <i class=kw>for</i> n, (train, test) <i class=kw>in</i> enumerate(xval(xs, <i class=num>5</i>)):
+<i class=n> 121</i>     <i class=kw>if</i> n &lt; <i class=num>4</i>: print(f<i class=str>"  train {len(train)}  test {len(test)} "</i>, test)
+<i class=n> 122</i>     <i class=kw>assert</i> abs(len(train) - len(test)) &lt;= <i class=num>1</i> <i class=kw>and</i> sorted(train + test) == xs
+<i class=n> 123</i>   <i class=kw>assert</i> n + <i class=num>1</i> == <i class=num>10</i>
+<i class=n> 124</i> 
+<i class=n> 125</i> <i class=kw>def</i> <i class=fun>test_settings</i>():
+<i class=n> 126</i>   <i class=str>"Each '  -key  text = default' line of a help string is one setting."</i>
+<i class=n> 127</i>   the = settings(<i class=str>"demo: a help string with two settings"</i>
+<i class=n> 128</i>                  <i class=str>"\n  -bins   how many bins   = 5"</i>
+<i class=n> 129</i>                  <i class=str>"\n  -file   where to look   = a.csv"</i>)
+<i class=n> 130</i>   print(<i class=str>" "</i>, the)
+<i class=n> 131</i>   <i class=kw>assert</i> the.bins == <i class=num>5</i> <i class=kw>and</i> the.file == <i class=str>"a.csv"</i>
+<i class=n> 132</i> 
+<i class=n> 133</i> <i class=kw>if</i> __name__ == <i class=str>"__main__"</i>: cli(types.SimpleNamespace(), globals())</pre></div>
+<div class=col style="--c:var(--c1)"><h2>stats.py<span>79 lines</span></h2><pre class=code><i class=n>   1</i> <i class=com>#!/usr/bin/env -S python3 -B</i>
+<i class=n>   2</i> <i class=com># vim: set et ts=2 sw=2 sts=2 cc=75 :</i>
+<i class=n>   3</i> <i class=str>"""
+<i class=n>   4</i> stats : say when two lists of numbers are too alike to tell apart;
+<i class=n>   5</i>         rank many lists; score a ranking against the truth.
+<i class=n>   6</i> (c) 2027 Tim Menzies &lt;timm@ieee.org&gt;, MIT license
+<i class=n>   7</i> 
+<i class=n>   8</i> USAGE: python3 -B stats.py [OPTIONS] [COMMANDS]     (read left to right)
+<i class=n>   9</i> 
+<i class=n>  10</i> OPTIONS:
+<i class=n>  11</i>   -cliff   small effect, for Cliff's delta       = 0.195
+<i class=n>  12</i>   -conf    95% confidence, Kolmogorov-Smirnov    = 1.36
+<i class=n>  13</i> 
+<i class=n>  14</i> COMMANDS:"""</i>
+<i class=n>  15</i> <i class=kw>import</i> random
+<i class=n>  16</i> <i class=kw>from</i> lib <i class=kw>import</i> bisect, cli, le, settings
+<i class=n>  17</i> 
+<i class=n>  18</i> the = settings(__doc__)
+<i class=n>  19</i> 
+<i class=n>  20</i> <i class=com># -- Same -----------------------------------------------------------------</i>
+<i class=n>  21</i> <i class=kw>def</i> <i class=fun>cliffs</i>(xs, ys):
+<i class=n>  22</i>   <i class=str>"Cliff's delta, 0..1: how one-sided are x,y pairs? Needs sorted lists."</i>
+<i class=n>  23</i>   d = sum(bisect(ys, x) - (len(ys) - bisect(ys, x, lt=le)) <i class=kw>for</i> x <i class=kw>in</i> xs)
+<i class=n>  24</i>   <i class=kw>return</i> abs(d) / (len(xs) * len(ys))
+<i class=n>  25</i> 
+<i class=n>  26</i> <i class=kw>def</i> <i class=fun>ks</i>(xs, ys):
+<i class=n>  27</i>   <i class=str>"Kolmogorov-Smirnov: largest gap between the cdfs of two sorted lists."</i>
+<i class=n>  28</i>   n, m = len(xs), len(ys)
+<i class=n>  29</i>   d = max(abs(bisect(xs, v, lt=le) / n - bisect(ys, v, lt=le) / m)
+<i class=n>  30</i>           <i class=kw>for</i> v <i class=kw>in</i> xs + ys)
+<i class=n>  31</i>   <i class=kw>return</i> d / ((n + m) / (n * m)) ** .5
+<i class=n>  32</i> 
+<i class=n>  33</i> <i class=kw>def</i> <i class=fun>same</i>(xs, ys, cliff=.195, conf=<i class=num>1.36</i>):
+<i class=n>  34</i>   <i class=str>"True if the difference is small (cliffs) or not significant (ks)."</i>
+<i class=n>  35</i>   xs, ys = sorted(xs), sorted(ys)
+<i class=n>  36</i>   <i class=kw>return</i> cliffs(xs, ys) &lt;= cliff <i class=kw>or</i> ks(xs, ys) &lt;= conf
+<i class=n>  37</i> 
+<i class=n>  38</i> <i class=com># -- Rank -----------------------------------------------------------------</i>
+<i class=n>  39</i> <i class=kw>def</i> <i class=fun>rank</i>(d, cliff=.195, conf=<i class=num>1.36</i>):
+<i class=n>  40</i>   <i class=str>"{name: rank} for {name: numbers}; 1 = lowest median; `same` lists tie."</i>
+<i class=n>  41</i>   out, pool, r = {}, [], <i class=num>1</i>
+<i class=n>  42</i>   mid = <i class=kw>lambda</i> kv: sorted(kv[<i class=num>1</i>])[len(kv[<i class=num>1</i>]) // <i class=num>2</i>]
+<i class=n>  43</i>   <i class=kw>for</i> k, xs <i class=kw>in</i> sorted(d.items(), key=mid):
+<i class=n>  44</i>     <i class=kw>if</i> pool <i class=kw>and</i> <i class=kw>not</i> same(pool, xs, cliff, conf): r, pool = r + <i class=num>1</i>, []
+<i class=n>  45</i>     pool = pool + list(xs); out[k] = r
+<i class=n>  46</i>   <i class=kw>return</i> out
+<i class=n>  47</i> 
+<i class=n>  48</i> <i class=kw>def</i> <i class=fun>auc</i>(pairs):
+<i class=n>  49</i>   <i class=str>"Chance a wanted item outscores an unwanted; pairs of (score, wanted)."</i>
+<i class=n>  50</i>   yes = [s <i class=kw>for</i> s, w <i class=kw>in</i> pairs <i class=kw>if</i> w]
+<i class=n>  51</i>   no = sorted(s <i class=kw>for</i> s, w <i class=kw>in</i> pairs <i class=kw>if</i> <i class=kw>not</i> w)
+<i class=n>  52</i>   n = sum(bisect(no, s) + bisect(no, s, lt=le) <i class=kw>for</i> s <i class=kw>in</i> yes)  <i class=com># ties: half</i>
+<i class=n>  53</i>   <i class=kw>return</i> n / (<i class=num>2</i> * len(yes) * len(no) + 1e-<i class=num>32</i>)
+<i class=n>  54</i> </pre><pre><i class=n>  55</i> <i class=com># -- Tests ----------------------------------------------------------------</i>
+<i class=n>  56</i> <i class=kw>def</i> <i class=fun>test_same</i>():
+<i class=n>  57</i>   <i class=str>"A list is the same as a slightly noisy copy; not as a shifted copy."</i>
+<i class=n>  58</i>   random.seed(<i class=num>1</i>)
+<i class=n>  59</i>   a = [random.gauss(<i class=num>10</i>, <i class=num>2</i>) <i class=kw>for</i> _ <i class=kw>in</i> range(<i class=num>50</i>)]
+<i class=n>  60</i>   near = [x + random.gauss(<i class=num>0</i>, .1) <i class=kw>for</i> x <i class=kw>in</i> a]
+<i class=n>  61</i>   <i class=kw>assert</i> same(a, a, the.cliff, the.conf)
+<i class=n>  62</i>   <i class=kw>assert</i> same(a, near, the.cliff, the.conf)
+<i class=n>  63</i>   <i class=kw>assert</i> <i class=kw>not</i> same(a, [x + <i class=num>3</i> <i class=kw>for</i> x <i class=kw>in</i> a], the.cliff, the.conf)
+<i class=n>  64</i> 
+<i class=n>  65</i> <i class=kw>def</i> <i class=fun>test_rank</i>():
+<i class=n>  66</i>   <i class=str>"Four treatments, two of them alike: three ranks."</i>
+<i class=n>  67</i>   random.seed(<i class=num>1</i>)
+<i class=n>  68</i>   g = <i class=kw>lambda</i> mu: [random.gauss(mu, <i class=num>1</i>) <i class=kw>for</i> _ <i class=kw>in</i> range(<i class=num>50</i>)]
+<i class=n>  69</i>   d = dict(a=g(<i class=num>10</i>), b=g(<i class=num>10.1</i>), c=g(<i class=num>15</i>), d=g(<i class=num>20</i>))
+<i class=n>  70</i>   print(<i class=str>" "</i>, ranks := rank(d, the.cliff, the.conf))
+<i class=n>  71</i>   <i class=kw>assert</i> ranks == dict(a=<i class=num>1</i>, b=<i class=num>1</i>, c=<i class=num>2</i>, d=<i class=num>3</i>)
+<i class=n>  72</i> 
+<i class=n>  73</i> <i class=kw>def</i> <i class=fun>test_auc</i>():
+<i class=n>  74</i>   <i class=str>"A perfect ranking scores 1, a reversed one 0, all ties .5."</i>
+<i class=n>  75</i>   yes = [(s, s &gt; <i class=num>5</i>) <i class=kw>for</i> s <i class=kw>in</i> range(<i class=num>10</i>)]
+<i class=n>  76</i>   <i class=kw>assert</i> auc(yes) == <i class=num>1</i> <i class=kw>and</i> auc([(-s, w) <i class=kw>for</i> s, w <i class=kw>in</i> yes]) == <i class=num>0</i>
+<i class=n>  77</i>   <i class=kw>assert</i> auc([(<i class=num>1</i>, w) <i class=kw>for</i> _, w <i class=kw>in</i> yes]) == .5
+<i class=n>  78</i> 
+<i class=n>  79</i> <i class=kw>if</i> __name__ == <i class=str>"__main__"</i>: cli(the, globals())</pre></div>
+<div class=col style="--c:var(--c2)"><h2>data.py<span>135 lines</span></h2><pre class=code><i class=n>   1</i> <i class=com>#!/usr/bin/env -S python3 -B</i>
+<i class=n>   2</i> <i class=com># vim: set et ts=2 sw=2 sts=2 cc=75 :</i>
+<i class=n>   3</i> <i class=com># data : the simplest data model: Num, Sym, and tables of them</i>
+<i class=n>   4</i> <i class=com># (c) 2027 Tim Menzies &lt;timm@ieee.org&gt;, MIT license</i>
+<i class=n>   5</i> <i class=kw>import</i> math
+<i class=n>   6</i> <i class=kw>from</i> types <i class=kw>import</i> SimpleNamespace <i class=kw>as</i> o
+<i class=n>   7</i> <i class=kw>from</i> lib <i class=kw>import</i> cli, csv, EG
+<i class=n>   8</i> BIG = 1E32
+<i class=n>   9</i> 
+<i class=n>  10</i> <i class=com># -- Columns --------------------------------------------------------------</i>
+<i class=n>  11</i> Sym = dict                  <i class=com># symbol -&gt; how often it was seen</i>
+<i class=n>  12</i> Num = <i class=kw>lambda</i>: (<i class=num>0</i>, <i class=num>0</i>, <i class=num>0</i>)     <i class=com># n, mu, m2: enough for a mean and an sd</i>
+<i class=n>  13</i> 
+<i class=n>  14</i> <i class=kw>def</i> <i class=fun>welford</i>(num,v):
+<i class=n>  15</i>   <i class=str>"Num, updated with one more value v (Welford's running mean, sd)."</i>
+<i class=n>  16</i>   n,mu,m2=num
+<i class=n>  17</i>   n += <i class=num>1</i>; d = v - mu; mu += d / n
+<i class=n>  18</i>   <i class=kw>return</i> n, mu, m2 + d * (v - mu)
+<i class=n>  19</i> 
+<i class=n>  20</i> <i class=kw>def</i> <i class=fun>sd</i>(num):
+<i class=n>  21</i>   <i class=str>"Standard deviation of a Num."</i>
+<i class=n>  22</i>   n, _, m2 = num
+<i class=n>  23</i>   <i class=kw>return</i> <i class=num>0</i> <i class=kw>if</i> n &lt; <i class=num>2</i> <i class=kw>else</i> (m2 / (n - <i class=num>1</i>)) ** .5
+<i class=n>  24</i> 
+<i class=n>  25</i> <i class=com># -- Tables ---------------------------------------------------------------</i>
+<i class=n>  26</i> <i class=kw>def</i> <i class=fun>add</i>(i, v):
+<i class=n>  27</i>   <i class=str>"Update a Sym, a Num or a Tbl with v; skips '?'. Returns the update."</i>
+<i class=n>  28</i>   <i class=kw>if</i> v == <i class=str>"?"</i>: <i class=kw>return</i> i
+<i class=n>  29</i>   <i class=kw>match</i> i:
+<i class=n>  30</i>     <i class=kw>case</i> dict()      : i[v] = i.get(v, <i class=num>0</i>) + <i class=num>1</i>
+<i class=n>  31</i>     <i class=kw>case</i> (n, mu, m2) : <i class=kw>return</i> welford(i, v)
+<i class=n>  32</i>     <i class=kw>case</i> o(rows=_)   :
+<i class=n>  33</i>       i.rows += [v]
+<i class=n>  34</i>       i.cols.all = [add(c, x) <i class=kw>for</i> c, x <i class=kw>in</i> zip(i.cols.all, v)]
+<i class=n>  35</i>   <i class=kw>return</i> i
+<i class=n>  36</i> 
+<i class=n>  37</i> <i class=kw>def</i> <i class=fun>adds</i>(xs, i=<i class=kw>None</i>):
+<i class=n>  38</i>   <i class=str>"Add many xs to i (a new Num, if no i)."</i>
+<i class=n>  39</i>   i = Num() <i class=kw>if</i> i <i class=kw>is</i> <i class=kw>None</i> <i class=kw>else</i> i
+<i class=n>  40</i>   <i class=kw>for</i> x <i class=kw>in</i> xs: i = add(i, x)
+<i class=n>  41</i>   <i class=kw>return</i> i
+<i class=n>  42</i> 
+<i class=n>  43</i> <i class=kw>def</i> <i class=fun>mean</i>(xs):
+<i class=n>  44</i>   <i class=str>"Mean of some numbers."</i>
+<i class=n>  45</i>   <i class=kw>return</i> adds(xs)[<i class=num>1</i>]
+<i class=n>  46</i> 
+<i class=n>  47</i> <i class=kw>def</i> <i class=fun>med</i>(xs):
+<i class=n>  48</i>   <i class=str>"""Median of some numbers.  This model prefers medians to means:
+<i class=n>  49</i>   the y values here are skewed, and a mean chases the tail."""</i>
+<i class=n>  50</i>   xs = sorted(xs)
+<i class=n>  51</i>   <i class=kw>return</i> xs[len(xs) // <i class=num>2</i>]
+<i class=n>  52</i> 
+<i class=n>  53</i> <i class=kw>def</i> <i class=fun>Tbl</i>(src):
+<i class=n>  54</i>   <i class=str>"Rows + cols. Names: Upper = Num; ends + or - = goal, ! class, X skip."</i>
+<i class=n>  55</i>   src = iter(src); names = next(src)
+<i class=n>  56</i>   i = o(rows=[], cols=o(names=names, all=[], x=[], y={}, klass=<i class=kw>None</i>))
+<i class=n>  57</i>   <i class=kw>for</i> at, s <i class=kw>in</i> enumerate(names):
+<i class=n>  58</i>     i.cols.all += [Num() <i class=kw>if</i> s[<i class=num>0</i>].isupper() <i class=kw>else</i> Sym()]
+<i class=n>  59</i>     <i class=kw>if</i> s[-<i class=num>1</i>] <i class=kw>not</i> <i class=kw>in</i> <i class=str>"+-!X"</i>: i.cols.x += [at]
+<i class=n>  60</i>     <i class=kw>if</i> s[-<i class=num>1</i>] <i class=kw>in</i> <i class=str>"+-"</i>: i.cols.y[at] = s[-<i class=num>1</i>] != <i class=str>"-"</i> 
+<i class=n>  61</i>     <i class=kw>if</i> s[-<i class=num>1</i>] == <i class=str>"!"</i>: i.cols.klass = at
+<i class=n>  62</i>   <i class=kw>for</i> row <i class=kw>in</i> src: add(i, row)
+<i class=n>  63</i>   <i class=kw>return</i> i
+<i class=n>  64</i> 
+<i class=n>  65</i> <i class=kw>def</i> <i class=fun>clone</i>(tbl, rows=[]):
+<i class=n>  66</i>   <i class=str>"A new table with tbl's columns, holding rows."</i>
+<i class=n>  67</i>   <i class=kw>return</i> Tbl([tbl.cols.names] + rows)
+<i class=n>  68</i> 
+<i class=n>  69</i> <i class=com># -- Distance -------------------------------------------------------------</i>
+<i class=n>  70</i> <i class=kw>def</i> <i class=fun>norm</i>(num, v):
+<i class=n>  71</i>   <i class=str>"Squash v to 0..1: the logistic of its z-score."</i>
+<i class=n>  72</i>   <i class=kw>if</i> v == <i class=str>"?"</i>: <i class=kw>return</i> v
+<i class=n>  73</i>   z = (v - num[<i class=num>1</i>]) / (sd(num) + 1e-<i class=num>32</i>)
+<i class=n>  74</i>   <i class=kw>return</i> <i class=num>1</i> / (<i class=num>1</i> + math.exp(-<i class=num>1.7</i> * max(-<i class=num>3</i>, min(<i class=num>3</i>, z))))
+<i class=n>  75</i> 
+<i class=n>  76</i> <i class=kw>def</i> <i class=fun>minkowski</i>(xs, p=<i class=num>2</i>):
+<i class=n>  77</i>   <i class=str>"Combine some gaps into one distance, 0..1 (p=2: Euclidean)."</i>
+<i class=n>  78</i>   n, d = <i class=num>0</i>, <i class=num>0</i>
+<i class=n>  79</i>   <i class=kw>for</i> x <i class=kw>in</i> xs: n += <i class=num>1</i>; d += x ** p
+<i class=n>  80</i>   <i class=kw>return</i> (d / n) ** (<i class=num>1</i> / p)
+<i class=n>  81</i> 
+<i class=n>  82</i> <i class=kw>def</i> <i class=fun>disty</i>(tbl, row, p=<i class=num>2</i>):
+<i class=n>  83</i>   <i class=str>"Distance of row's y values to the ideal (0 if minimize, 1 if maximize)."</i>
+<i class=n>  84</i>   <i class=kw>return</i> minkowski((abs(norm(tbl.cols.all[at], row[at]) - goal)
+<i class=n>  85</i>                     <i class=kw>for</i> at, goal <i class=kw>in</i> tbl.cols.y.items()), p)
+<i class=n>  86</i> 
+<i class=n>  87</i> <i class=kw>def</i> <i class=fun>win</i>(tbl):
+<i class=n>  88</i>   <i class=str>"A function: row -&gt; 100 if as good as tbl's best row, 0 if average."</i>
+<i class=n>  89</i>   ds = [disty(tbl, r) <i class=kw>for</i> r <i class=kw>in</i> tbl.rows]
+<i class=n>  90</i>   lo, mu = min(ds), mean(ds)
+<i class=n>  91</i>   <i class=kw>return</i> <i class=kw>lambda</i> row: <i class=num>100</i> * (mu - disty(tbl, row)) / (mu - lo + 1e-<i class=num>32</i>)
+<i class=n>  92</i> 
+<i class=n>  93</i> <i class=com># -- Validate -------------------------------------------------------------</i>
+<i class=n>  94</i> <i class=kw>def</i> <i class=fun>validate</i>(tbl, train, test, maker, score, label=<i class=num>45</i>, check=<i class=num>5</i>):
+<i class=n>  95</i>   <i class=str>"Model from a few train labels; the best of the test rows it ranks top."</i>
+<i class=n>  96</i>   lab = clone(tbl, train[:label])           <i class=com># all we know about y, so far</i>
+<i class=n>  97</i>   model = maker(lab)
+<i class=n>  98</i>   top = sorted(test, key=<i class=kw>lambda</i> r: score(model, r))[:check]  <i class=com># x only</i>
+<i class=n>  99</i>   lab = clone(tbl, lab.rows + top)          <i class=com># label those few as well</i>
+<i class=n> 100</i>   <i class=kw>return</i> model, min(top, key=<i class=kw>lambda</i> r: disty(lab, r))
+<i class=n> 101</i> </pre><pre><i class=n> 102</i> <i class=com># -- Tests ----------------------------------------------------------------</i>
+<i class=n> 103</i> <i class=kw>def</i> <i class=fun>test_num</i>():
+<i class=n> 104</i>   <i class=str>"A Num's mean and sd match the textbook answer."</i>
+<i class=n> 105</i>   num = adds([<i class=num>2</i>, <i class=num>4</i>, <i class=num>4</i>, <i class=num>4</i>, <i class=num>5</i>, <i class=num>5</i>, <i class=num>7</i>, <i class=num>9</i>])
+<i class=n> 106</i>   <i class=kw>assert</i> num[<i class=num>0</i>] == <i class=num>8</i> <i class=kw>and</i> round(num[<i class=num>1</i>], <i class=num>3</i>) == <i class=num>5</i>
+<i class=n> 107</i>   <i class=kw>assert</i> round(sd(num), <i class=num>3</i>) == <i class=num>2.138</i>
+<i class=n> 108</i> 
+<i class=n> 109</i> <i class=kw>def</i> <i class=fun>test_sym</i>():
+<i class=n> 110</i>   <i class=str>"A Sym counts its symbols; '?' is skipped."</i>
+<i class=n> 111</i>   <i class=kw>assert</i> adds(<i class=str>"aaab?"</i>, Sym()) == {<i class=str>"a"</i>: <i class=num>3</i>, <i class=str>"b"</i>: <i class=num>1</i>}
+<i class=n> 112</i> 
+<i class=n> 113</i> <i class=kw>def</i> <i class=fun>test_tbl</i>():
+<i class=n> 114</i>   <i class=str>"Column names say which columns are x, which are y goals."</i>
+<i class=n> 115</i>   tbl = Tbl(csv(EG)); names = tbl.cols.names
+<i class=n> 116</i>   print(<i class=str>"  x"</i>, *[names[at] <i class=kw>for</i> at <i class=kw>in</i> tbl.cols.x])
+<i class=n> 117</i>   print(<i class=str>"  y"</i>, *[names[at] <i class=kw>for</i> at <i class=kw>in</i> tbl.cols.y])
+<i class=n> 118</i>   <i class=kw>assert</i> len(tbl.rows) == <i class=num>398</i> <i class=kw>and</i> len(tbl.cols.x) == <i class=num>4</i>
+<i class=n> 119</i>   <i class=kw>assert</i> tbl.cols.y == {<i class=num>5</i>: <i class=kw>False</i>, <i class=num>6</i>: <i class=kw>True</i>, <i class=num>7</i>: <i class=kw>True</i>}
+<i class=n> 120</i> 
+<i class=n> 121</i> <i class=kw>def</i> <i class=fun>test_disty</i>():
+<i class=n> 122</i>   <i class=str>"Sort rows by distance to the ideal; print the two best and worst."</i>
+<i class=n> 123</i>   tbl = Tbl(csv(EG))
+<i class=n> 124</i>   rows = sorted(tbl.rows, key=<i class=kw>lambda</i> r: disty(tbl, r))
+<i class=n> 125</i>   <i class=kw>for</i> row <i class=kw>in</i> rows[:<i class=num>2</i>] + rows[-<i class=num>2</i>:]: print(f<i class=str>"  {disty(tbl, row):.2f}"</i>, row)
+<i class=n> 126</i>   <i class=kw>assert</i> <i class=num>0</i> &lt;= disty(tbl, rows[<i class=num>0</i>]) &lt; disty(tbl, rows[-<i class=num>1</i>]) &lt;= <i class=num>1</i>
+<i class=n> 127</i> 
+<i class=n> 128</i> <i class=kw>def</i> <i class=fun>test_win</i>():
+<i class=n> 129</i>   <i class=str>"The best row wins 100; the average win is 0."</i>
+<i class=n> 130</i>   tbl = Tbl(csv(EG))
+<i class=n> 131</i>   wins = sorted(map(win(tbl), tbl.rows))
+<i class=n> 132</i>   print(<i class=str>"  wins"</i>, *[round(w) <i class=kw>for</i> w <i class=kw>in</i> wins[::<i class=num>50</i>]])
+<i class=n> 133</i>   <i class=kw>assert</i> round(wins[-<i class=num>1</i>]) == <i class=num>100</i> <i class=kw>and</i> round(mean(wins)) == <i class=num>0</i>
+<i class=n> 134</i> 
+<i class=n> 135</i> <i class=kw>if</i> __name__ == <i class=str>"__main__"</i>: cli(o(), globals())</pre></div>
+<div class=col style="--c:var(--c3)"><h2>xplain.py<span>170 lines</span></h2><pre class=code><i class=n>   1</i> <i class=com>#!/usr/bin/env -S python3 -B</i>
+<i class=n>   2</i> <i class=com># vim: set et ts=2 sw=2 sts=2 cc=75 :</i>
+<i class=n>   3</i> <i class=str>"""
+<i class=n>   4</i> xplain : columns become bins; bins become rules you can read.
+<i class=n>   5</i> 
+<i class=n>   6</i> Nothing here knows what a class or a quantity is.  A task supplies two
+<i class=n>   7</i> functions -- `weigh(idx, rows, ys, bs)` and `vote(rows, ys, w, m)` --
+<i class=n>   8</i> and this file runs the five verbs in order: bin, group, weigh, prune,
+<i class=n>   9</i> vote.  classify.py and regress.py each supply their pair.
+<i class=n>  10</i> 
+<i class=n>  11</i> What the two tasks chose, and why (every row is a measurement, not a
+<i class=n>  12</i> preference; see docs/rules.pdf and docs/regrules.pdf):
+<i class=n>  13</i> 
+<i class=n>  14</i>                  | classify                  | regress
+<i class=n>  15</i>   groups         | none: the classes already | grown while cuts pay,
+<i class=n>  16</i>                  | partition y, and x-cuts   | kept only if a holdout
+<i class=n>  17</i>                  | only fragment them        | prefers the tree
+<i class=n>  18</i>                  | (-0.9, -6.1, -0.24)       | (+9.3 over no groups)
+<i class=n>  19</i>   bins per attr  | one, the class's best:    | all of them: a quantity
+<i class=n>  20</i>                  | a class PEAKS somewhere   | is read off a CURVE
+<i class=n>  21</i>   pairs of bins  | yes, top 8 attributes     | no: -18.9, losing on 76
+<i class=n>  22</i>                  | (+2.4, 86 of 120 sets)    | of 94 sets
+<i class=n>  23</i>   prune          | eps = 0.1                 | eps = 0.1  (same knee)
+<i class=n>  24</i>   vote           | argmax of per-class       | group median + the
+<i class=n>  25</i>                  | z-scored tallies          | matched points
+<i class=n>  26</i> 
+<i class=n>  27</i> (c) 2027 Tim Menzies &lt;timm@ieee.org&gt;, MIT license
+<i class=n>  28</i> """</i>
+<i class=n>  29</i> <i class=kw>from</i> itertools <i class=kw>import</i> combinations
+<i class=n>  30</i> <i class=kw>from</i> data <i class=kw>import</i> add <i class=kw>as</i> inc, BIG, Num, adds, mean
+<i class=n>  31</i> 
+<i class=n>  32</i> shrink = <i class=kw>lambda</i> n, k: n / (n + k)   <i class=com># damp the verdict of small samples</i>
+<i class=n>  33</i> 
+<i class=n>  34</i> <i class=com># -- rules: the whole learner, in the order it runs ------------------------</i>
+<i class=n>  35</i> <i class=kw>def</i> <i class=fun>rules</i>(tbl, rows, y, weigh, vote, cuts=<i class=num>5</i>, eps=.1, grouped=<i class=kw>False</i>):
+<i class=n>  36</i>   <i class=str>"""bin, group, weigh, prune, vote.  `grouped` asks for regions in x.
+<i class=n>  37</i>   A task supplies weigh(idx, rows, ys, bs) -&gt; (weights, matched) and
+<i class=n>  38</i>   vote(rows, ys, weights, matched) -&gt; a function of one row."""</i>
+<i class=n>  39</i>   bs, at_ = index(tbl, cuts)
+<i class=n>  40</i>   idx = {id(r): at_(r) <i class=kw>for</i> r <i class=kw>in</i> tbl.rows}
+<i class=n>  41</i>   ys = [y(r) <i class=kw>for</i> r <i class=kw>in</i> rows]
+<i class=n>  42</i>   <i class=kw>def</i> <i class=fun>mk</i>(rs, yy):
+<i class=n>  43</i>     w, matched = weigh(idx, rs, yy, bs)
+<i class=n>  44</i>     <i class=kw>return</i> vote(rs, yy, prune(w, eps), matched)
+<i class=n>  45</i>   <i class=kw>return</i> group(idx, rows, ys, bs, mk) <i class=kw>if</i> grouped <i class=kw>else</i> mk(rows, ys)
+<i class=n>  46</i> 
+<i class=n>  47</i> <i class=com># -- bin: columns to bins --------------------------------------------------</i>
+<i class=n>  48</i> <i class=kw>def</i> <i class=fun>discretize</i>(lst, bins=<i class=num>5</i>):
+<i class=n>  49</i>   <i class=str>"(lo, hi) for up to `bins` equal-frequency bins, -BIG to BIG; skips '?'."</i>
+<i class=n>  50</i>   lst = sorted(v <i class=kw>for</i> v <i class=kw>in</i> lst <i class=kw>if</i> v != <i class=str>"?"</i>)
+<i class=n>  51</i>   cuts = sorted(set(lst[::max(<i class=num>1</i>, len(lst) // bins)][:bins]))[<i class=num>1</i>:]
+<i class=n>  52</i>   <i class=kw>return</i> list(zip([-BIG] + cuts, cuts + [BIG]))
+<i class=n>  53</i> 
+<i class=n>  54</i> <i class=kw>def</i> <i class=fun>xbins</i>(tbl, bins=<i class=num>5</i>):
+<i class=n>  55</i>   <i class=str>"Yield (at, lo, hi) for every bin of every x column."</i>
+<i class=n>  56</i>   <i class=kw>for</i> at <i class=kw>in</i> tbl.cols.x:
+<i class=n>  57</i>     col = tbl.cols.all[at]
+<i class=n>  58</i>     <i class=kw>if</i> type(col) <i class=kw>is</i> dict:
+<i class=n>  59</i>       <i class=kw>for</i> x <i class=kw>in</i> col: <i class=kw>yield</i> at, x, x
+<i class=n>  60</i>     <i class=kw>else</i>:
+<i class=n>  61</i>       <i class=kw>for</i> lo, hi <i class=kw>in</i> discretize((r[at] <i class=kw>for</i> r <i class=kw>in</i> tbl.rows), bins):
+<i class=n>  62</i>         <i class=kw>yield</i> at, lo, hi
+<i class=n>  63</i> 
+<i class=n>  64</i> <i class=kw>def</i> <i class=fun>within</i>(x, lo, hi):
+<i class=n>  65</i>   <i class=str>"True if x is the symbol lo, or lo &lt;= x &lt; hi. Unknowns are never in."</i>
+<i class=n>  66</i>   <i class=kw>if</i> x == <i class=str>"?"</i>: <i class=kw>return</i> <i class=kw>False</i>
+<i class=n>  67</i>   <i class=kw>return</i> x == lo <i class=kw>if</i> lo == hi <i class=kw>else</i> lo &lt;= x &lt; hi
+<i class=n>  68</i> 
+<i class=n>  69</i> <i class=kw>def</i> <i class=fun>index</i>(tbl, bins=<i class=num>5</i>):
+<i class=n>  70</i>   <i class=str>"The bins, and a function: row -&gt; which of those bins hold it."</i>
+<i class=n>  71</i>   bs = list(xbins(tbl, bins)); cols = {}
+<i class=n>  72</i>   <i class=kw>for</i> i, (a, _, _) <i class=kw>in</i> enumerate(bs): cols.setdefault(a, []).append(i)
+<i class=n>  73</i>   <i class=kw>return</i> bs, <i class=kw>lambda</i> r: [i <i class=kw>for</i> a, c <i class=kw>in</i> cols.items() <i class=kw>for</i> i <i class=kw>in</i> c
+<i class=n>  74</i>                         <i class=kw>if</i> within(r[a], bs[i][<i class=num>1</i>], bs[i][<i class=num>2</i>])]
+<i class=n>  75</i> 
+<i class=n>  76</i> <i class=kw>def</i> <i class=fun>label</i>(idx, rows, ys, maker):
+<i class=n>  77</i>   <i class=str>"Per bin, a Num or Sym of the y values of the rows it holds."</i>
+<i class=n>  78</i>   g = {}
+<i class=n>  79</i>   <i class=kw>for</i> r, y <i class=kw>in</i> zip(rows, ys):
+<i class=n>  80</i>     <i class=kw>for</i> b <i class=kw>in</i> idx[id(r)]: g[b] = inc(g.get(b, maker()), y)
+<i class=n>  81</i>   <i class=kw>return</i> g
+<i class=n>  82</i> 
+<i class=n>  83</i> <i class=kw>def</i> <i class=fun>duos</i>(mine, bs, attrs):
+<i class=n>  84</i>   <i class=str>"The (bin, bin) cells that a row's bins make, over `attrs`."</i>
+<i class=n>  85</i>   mm = {bs[b][<i class=num>0</i>]: b <i class=kw>for</i> b <i class=kw>in</i> mine <i class=kw>if</i> bs[b][<i class=num>0</i>] <i class=kw>in</i> attrs}
+<i class=n>  86</i>   <i class=kw>return</i> [(mm[a1], mm[a2]) <i class=kw>for</i> a1, a2 <i class=kw>in</i> combinations(sorted(attrs), <i class=num>2</i>)
+<i class=n>  87</i>           <i class=kw>if</i> a1 <i class=kw>in</i> mm <i class=kw>and</i> a2 <i class=kw>in</i> mm]
+<i class=n>  88</i> 
+<i class=n>  89</i> <i class=com># -- group: rows to regions ------------------------------------------------</i>
+<i class=n>  90</i> <i class=com># Only the numeric path asks for these: a discrete y already arrives in</i>
+<i class=n>  91</i> <i class=com># groups (its classes), and cutting those further only fragments them.</i>
+<i class=n>  92</i> <i class=kw>def</i> <i class=fun>cut</i>(items, leaf):
+<i class=n>  93</i>   <i class=str>"""Best (gain, bin, before): the bin whose in/out split drops the y
+<i class=n>  94</i>   spread most.  A Num carries (n, mu, m2), and m2 IS that spread, so
+<i class=n>  95</i>   the rest of the table is the parent minus this bin -- no second
+<i class=n>  96</i>   pass, and no sums rolled by hand."""</i>
+<i class=n>  97</i>   <i class=kw>def</i> <i class=fun>rest</i>(a, b):
+<i class=n>  98</i>     <i class=str>"The Num of what b leaves of a: the parent minus one child."</i>
+<i class=n>  99</i>     n = max(<i class=num>1</i>, a[<i class=num>0</i>] - b[<i class=num>0</i>])
+<i class=n> 100</i>     <i class=kw>return</i> n, <i class=num>0</i>, a[<i class=num>2</i>] - b[<i class=num>2</i>] - b[<i class=num>0</i>] * a[<i class=num>0</i>] / n * (b[<i class=num>1</i>] - a[<i class=num>1</i>]) ** <i class=num>2</i>
+<i class=n> 101</i>   all = adds(y <i class=kw>for</i> _, _, y <i class=kw>in</i> items)
+<i class=n> 102</i>   inbin = {}
+<i class=n> 103</i>   <i class=kw>for</i> _, bs_, y <i class=kw>in</i> items:
+<i class=n> 104</i>     <i class=kw>for</i> b <i class=kw>in</i> bs_: inbin[b] = inc(inbin.get(b, Num()), y)
+<i class=n> 105</i>   best, bb = <i class=num>0</i>, <i class=kw>None</i>
+<i class=n> 106</i>   <i class=kw>for</i> b, num <i class=kw>in</i> inbin.items():
+<i class=n> 107</i>     <i class=kw>if</i> leaf &lt;= num[<i class=num>0</i>] &lt;= all[<i class=num>0</i>] - leaf:
+<i class=n> 108</i>       gain = all[<i class=num>2</i>] - num[<i class=num>2</i>] - rest(all, num)[<i class=num>2</i>]
+<i class=n> 109</i>       <i class=kw>if</i> gain &gt; best + 1e-<i class=num>12</i>: best, bb = gain, b
+<i class=n> 110</i>   <i class=kw>return</i> best, bb, all[<i class=num>2</i>]
+<i class=n> 111</i> 
+<i class=n> 112</i> <i class=kw>def</i> <i class=fun>grow</i>(idx, rows, ys, bs, mk, alpha=<i class=num>1</i>/<i class=num>16</i>, leaf=<i class=num>15</i>, depth=<i class=num>6</i>):
+<i class=n> 113</i>   <i class=str>"Split while a cut's gain is at least alpha of the node's diversity."</i>
+<i class=n> 114</i>   <i class=kw>def</i> <i class=fun>rec</i>(items, d):
+<i class=n> 115</i>     gain, bb, div0 = (<i class=num>0</i>, <i class=kw>None</i>, <i class=num>1</i>) <i class=kw>if</i> d == <i class=num>0</i> <i class=kw>or</i> len(items) &lt; <i class=num>2</i> * leaf \
+<i class=n> 116</i>                      <i class=kw>else</i> cut(items, leaf)
+<i class=n> 117</i>     <i class=kw>if</i> bb <i class=kw>is</i> <i class=kw>None</i> <i class=kw>or</i> gain &lt; alpha * (div0 + 1e-<i class=num>32</i>):
+<i class=n> 118</i>       <i class=kw>return</i> (<i class=str>"leaf"</i>, mk([r <i class=kw>for</i> r, _, _ <i class=kw>in</i> items], [y <i class=kw>for</i> _, _, y <i class=kw>in</i> items]))
+<i class=n> 119</i>     <i class=kw>return</i> (bb, rec([it <i class=kw>for</i> it <i class=kw>in</i> items <i class=kw>if</i> bb <i class=kw>in</i> it[<i class=num>1</i>]], d - <i class=num>1</i>),
+<i class=n> 120</i>                 rec([it <i class=kw>for</i> it <i class=kw>in</i> items <i class=kw>if</i> bb <i class=kw>not</i> <i class=kw>in</i> it[<i class=num>1</i>]], d - <i class=num>1</i>))
+<i class=n> 121</i>   t = rec([(r, set(idx[id(r)]), y) <i class=kw>for</i> r, y <i class=kw>in</i> zip(rows, ys)], depth)
+<i class=n> 122</i>   <i class=kw>def</i> <i class=fun>guess</i>(r):
+<i class=n> 123</i>     node = t; mine = idx[id(r)]
+<i class=n> 124</i>     <i class=kw>while</i> node[<i class=num>0</i>] != <i class=str>"leaf"</i>: node = node[<i class=num>1</i>] <i class=kw>if</i> node[<i class=num>0</i>] <i class=kw>in</i> mine <i class=kw>else</i> node[<i class=num>2</i>]
+<i class=n> 125</i>     <i class=kw>return</i> node[<i class=num>1</i>](r)
+<i class=n> 126</i>   <i class=kw>return</i> guess
+<i class=n> 127</i> 
+<i class=n> 128</i> <i class=kw>def</i> <i class=fun>group</i>(idx, rows, ys, bs, mk):
+<i class=n> 129</i>   <i class=str>"grow, kept only if a 30% holdout prefers the tree to one flat model."</i>
+<i class=n> 130</i>   c = max(<i class=num>1</i>, int(.7 * len(rows))); tr, va = rows[:c], rows[c:]
+<i class=n> 131</i>   <i class=kw>if</i> len(va) &gt;= <i class=num>10</i>:
+<i class=n> 132</i>     ytr, yva = ys[:c], ys[c:]
+<i class=n> 133</i>     err = <i class=kw>lambda</i> f: mean(abs(f(r) - w) <i class=kw>for</i> r, w <i class=kw>in</i> zip(va, yva))
+<i class=n> 134</i>     <i class=kw>if</i> err(grow(idx, tr, ytr, bs, mk)) &lt; err(mk(tr, ytr)):
+<i class=n> 135</i>       <i class=kw>return</i> grow(idx, rows, ys, bs, mk)
+<i class=n> 136</i>   <i class=kw>return</i> mk(rows, ys)
+<i class=n> 137</i> 
+<i class=n> 138</i> <i class=com># -- prune: drop what is noise by the rule's own scale ---------------------</i>
+<i class=n> 139</i> <i class=kw>def</i> <i class=fun>prune</i>(w, eps=.1):
+<i class=n> 140</i>   <i class=str>"""Drop entries weaker than eps of their rule's strongest.  One knee
+<i class=n> 141</i>   serves both tasks: classify is free to 0.05 and -0.1 at 0.1; regress
+<i class=n> 142</i>   halves its entries for one point.  `w` is one points table, or one
+<i class=n> 143</i>   per class."""</i>
+<i class=n> 144</i>   <i class=kw>def</i> <i class=fun>cull</i>(f):
+<i class=n> 145</i>     <i class=str>"Keep only what is at least eps of this rule's strongest weight."</i>
+<i class=n> 146</i>     <i class=kw>if</i> <i class=kw>not</i> f: <i class=kw>return</i> f
+<i class=n> 147</i>     big = max(abs(v) <i class=kw>for</i> v <i class=kw>in</i> f.values())
+<i class=n> 148</i>     <i class=kw>return</i> {b: v <i class=kw>for</i> b, v <i class=kw>in</i> f.items() <i class=kw>if</i> abs(v) &gt;= eps * big}
+<i class=n> 149</i>   vals = list(w.values())
+<i class=n> 150</i>   <i class=kw>return</i> ({c: cull(rule) <i class=kw>for</i> c, rule <i class=kw>in</i> w.items()}
+<i class=n> 151</i>           <i class=kw>if</i> vals <i class=kw>and</i> isinstance(vals[<i class=num>0</i>], dict) <i class=kw>else</i> cull(w))
+<i class=n> 152</i> </pre><pre><i class=n> 153</i> <i class=com># -- Tests -----------------------------------------------------------------</i>
+<i class=n> 154</i> <i class=kw>def</i> <i class=fun>test_cuts</i>():
+<i class=n> 155</i>   <i class=str>"Bins run from -BIG to BIG; each starts where the last one ended."</i>
+<i class=n> 156</i>   bins = discretize(list(range(<i class=num>100</i>)) + [<i class=str>"?"</i>], <i class=num>4</i>)
+<i class=n> 157</i>   print(<i class=str>" "</i>, bins)
+<i class=n> 158</i>   <i class=kw>assert</i> len(bins) == <i class=num>4</i> <i class=kw>and</i> bins[<i class=num>0</i>][<i class=num>0</i>] == -BIG <i class=kw>and</i> bins[-<i class=num>1</i>][<i class=num>1</i>] == BIG
+<i class=n> 159</i>   <i class=kw>assert</i> all(a[<i class=num>1</i>] == b[<i class=num>0</i>] <i class=kw>for</i> a, b <i class=kw>in</i> zip(bins, bins[<i class=num>1</i>:]))
+<i class=n> 160</i> 
+<i class=n> 161</i> <i class=kw>def</i> <i class=fun>test_prune</i>():
+<i class=n> 162</i>   <i class=str>"Pruning drops exactly the entries below eps of the strongest."</i>
+<i class=n> 163</i>   out = prune({<i class=str>"a"</i>: {<i class=num>1</i>: <i class=num>1.0</i>, <i class=num>2</i>: <i class=num>0.5</i>, <i class=num>3</i>: <i class=num>0.04</i>, <i class=num>4</i>: -<i class=num>0.2</i>}}, .1)[<i class=str>"a"</i>]
+<i class=n> 164</i>   print(<i class=str>" "</i>, out)
+<i class=n> 165</i>   <i class=kw>assert</i> set(out) == {<i class=num>1</i>, <i class=num>2</i>, <i class=num>4</i>} <i class=kw>and</i> <i class=num>3</i> <i class=kw>not</i> <i class=kw>in</i> out
+<i class=n> 166</i>   <i class=kw>assert</i> set(prune({<i class=num>1</i>: <i class=num>1.0</i>, <i class=num>2</i>: <i class=num>0.02</i>}, .1)) == {<i class=num>1</i>}
+<i class=n> 167</i> 
+<i class=n> 168</i> <i class=kw>if</i> __name__ == <i class=str>"__main__"</i>:
+<i class=n> 169</i>   <i class=kw>from</i> lib <i class=kw>import</i> cli, settings
+<i class=n> 170</i>   cli(settings(__doc__), globals())</pre></div>
+<div class=col style="--c:var(--c4)"><h2>plan.py<span>102 lines</span></h2><pre class=code><i class=n>   1</i> <i class=com>#!/usr/bin/env -S python3 -B</i>
+<i class=n>   2</i> <i class=com># vim: set et ts=2 sw=2 sts=2 cc=75 :</i>
+<i class=n>   3</i> <i class=str>"""
+<i class=n>   4</i> plan : label a few random rows, find the few x ranges where good rows
+<i class=n>   5</i>        live, use those ranges to pick the best of the rest.
+<i class=n>   6</i> (c) 2027 Tim Menzies &lt;timm@ieee.org&gt;, MIT license
+<i class=n>   7</i> 
+<i class=n>   8</i> USAGE: python3 -B plan.py [OPTIONS] [COMMANDS]      (read left to right)
+<i class=n>   9</i> 
+<i class=n>  10</i> OPTIONS:
+<i class=n>  11</i>   -file    csv data  = ~/gits/moot/optimize/misc/auto93.csv
+<i class=n>  12</i>   -repeats train:test splits       = 5
+<i class=n>  13</i>   -bins    bins per numeric column = 5
+<i class=n>  14</i>   -top     bins in a model         = 4
+<i class=n>  15</i>   -label   train rows to label     = 45
+<i class=n>  16</i>   -check   test rows to label      = 5
+<i class=n>  17</i>   -dir     many csv files, for -moot = ~/gits/moot/optimize
+<i class=n>  18</i>   -jobs    processes, for -moot    = 8
+<i class=n>  19</i> 
+<i class=n>  20</i> COMMANDS:"""</i>
+<i class=n>  21</i> <i class=kw>from</i> xplain <i class=kw>import</i> within, xbins
+<i class=n>  22</i> <i class=kw>from</i> data <i class=kw>import</i> disty, mean, Tbl, validate, win
+<i class=n>  23</i> <i class=kw>from</i> lib <i class=kw>import</i> cli, csv, many, settings, xval
+<i class=n>  24</i> 
+<i class=n>  25</i> the = settings(__doc__)
+<i class=n>  26</i> 
+<i class=n>  27</i> <i class=com># -- Learn ----------------------------------------------------------------</i>
+<i class=n>  28</i> <i class=kw>def</i> <i class=fun>bestBins</i>(bins, tbl, top=<i class=num>4</i>):
+<i class=n>  29</i>   <i class=str>"The `top` of `bins` whose rows fall furthest below the mean d2h."</i>
+<i class=n>  30</i>   bins = {k: <i class=num>0</i> <i class=kw>for</i> k <i class=kw>in</i> bins}
+<i class=n>  31</i>   ds = [(disty(tbl, r), r) <i class=kw>for</i> r <i class=kw>in</i> tbl.rows]
+<i class=n>  32</i>   mu = mean(d <i class=kw>for</i> d,_ <i class=kw>in</i> ds)
+<i class=n>  33</i>   <i class=kw>for</i> d,row <i class=kw>in</i> ds:
+<i class=n>  34</i>     <i class=kw>for</i> at,lo,hi <i class=kw>in</i> bins:
+<i class=n>  35</i>       <i class=kw>if</i> within(row[at], lo, hi):
+<i class=n>  36</i>         bins[(at,lo,hi)] += d - mu
+<i class=n>  37</i>   <i class=kw>return</i> sorted(bins.items(), key=<i class=kw>lambda</i> z: z[<i class=num>1</i>])[:top]
+<i class=n>  38</i> 
+<i class=n>  39</i> <i class=kw>def</i> <i class=fun>score</i>(bins, row):
+<i class=n>  40</i>   <i class=str>"Sum of the scores of the bins that row is in; lower is better."</i>
+<i class=n>  41</i>   <i class=kw>return</i> sum(w <i class=kw>for</i> (at,lo,hi),w <i class=kw>in</i> bins <i class=kw>if</i> within(row[at],lo,hi))
+<i class=n>  42</i> 
+<i class=n>  43</i> <i class=com># -- Main -----------------------------------------------------------------</i>
+<i class=n>  44</i> <i class=kw>def</i> <i class=fun>show</i>(tbl, bins):
+<i class=n>  45</i>   <i class=str>"Print each bin's score, column name and range."</i>
+<i class=n>  46</i>   <i class=kw>for</i> (at,lo,hi),w <i class=kw>in</i> bins:
+<i class=n>  47</i>     what = lo <i class=kw>if</i> lo == hi <i class=kw>else</i> f<i class=str>"{lo} .. {hi}"</i>
+<i class=n>  48</i>     print(f<i class=str>"  {w:6.2f}  {tbl.cols.names[at]:&gt;10} : {what}"</i>)
+<i class=n>  49</i> 
+<i class=n>  50</i> <i class=kw>def</i> <i class=fun>wins</i>(file, repeats=<i class=num>20</i>):
+<i class=n>  51</i>   <i class=str>"Bin once; learn on each split; return table, last bins, sorted wins."</i>
+<i class=n>  52</i>   tbl = Tbl(csv(file))
+<i class=n>  53</i>   all = list(xbins(tbl, bins=the.bins))   <i class=com># x values only: no labels used</i>
+<i class=n>  54</i>   w = win(tbl)                            <i class=com># the oracle: sees every y</i>
+<i class=n>  55</i>   maker = <i class=kw>lambda</i> lab: bestBins(all, lab, top=the.top)
+<i class=n>  56</i>   out = []
+<i class=n>  57</i>   <i class=kw>for</i> train, test <i class=kw>in</i> xval(tbl.rows, repeats):
+<i class=n>  58</i>     bins, best = validate(tbl, train, test, maker, score,
+<i class=n>  59</i>                           label=the.label, check=the.check)
+<i class=n>  60</i>     out += [round(w(best))]
+<i class=n>  61</i>   <i class=kw>return</i> tbl, bins, sorted(out)
+<i class=n>  62</i> 
+<i class=n>  63</i> <i class=kw>def</i> <i class=fun>_plan</i>(file):
+<i class=n>  64</i>   <i class=str>"Median win on one file."</i>
+<i class=n>  65</i>   ws = wins(file, the.repeats)[<i class=num>2</i>]
+<i class=n>  66</i>   <i class=kw>return</i> ws[len(ws) // <i class=num>2</i>]
+<i class=n>  67</i> 
+<i class=n>  68</i> <i class=kw>def</i> <i class=fun>main</i>(file=<i class=str>"~/gits/moot/optimize/misc/auto93.csv"</i>, repeats=<i class=num>20</i>):
+<i class=n>  69</i>   <i class=str>"Show the last bins learned, all the wins, and their median."</i>
+<i class=n>  70</i>   tbl, bins, ws = wins(file, repeats)
+<i class=n>  71</i>   show(tbl, bins)
+<i class=n>  72</i>   print(<i class=str>"  wins"</i>, *ws)
+<i class=n>  73</i>   print(<i class=str>"  win"</i>, ws[len(ws) // <i class=num>2</i>])
+<i class=n>  74</i>   <i class=kw>return</i> ws[len(ws) // <i class=num>2</i>]
+<i class=n>  75</i> </pre><pre><i class=n>  76</i> <i class=com># -- Tests ----------------------------------------------------------------</i>
+<i class=n>  77</i> <i class=kw>def</i> <i class=fun>test_xbins</i>():
+<i class=n>  78</i>   <i class=str>"Print each x bin; check every known value sits in just one of them."</i>
+<i class=n>  79</i>   tbl = Tbl(csv(the.file)); bins = list(xbins(tbl, the.bins))
+<i class=n>  80</i>   show(tbl, [(bin, <i class=num>0</i>) <i class=kw>for</i> bin <i class=kw>in</i> bins])
+<i class=n>  81</i>   <i class=kw>for</i> row <i class=kw>in</i> tbl.rows:
+<i class=n>  82</i>     <i class=kw>for</i> at <i class=kw>in</i> tbl.cols.x:
+<i class=n>  83</i>       n = sum(within(row[at], lo, hi) <i class=kw>for</i> a, lo, hi <i class=kw>in</i> bins <i class=kw>if</i> a == at)
+<i class=n>  84</i>       <i class=kw>assert</i> n == (row[at] != <i class=str>"?"</i>)
+<i class=n>  85</i> 
+<i class=n>  86</i> <i class=kw>def</i> <i class=fun>test_best</i>():
+<i class=n>  87</i>   <i class=str>"The best bins, if we could label every row."</i>
+<i class=n>  88</i>   tbl = Tbl(csv(the.file))
+<i class=n>  89</i>   bins = bestBins(xbins(tbl, the.bins), tbl, the.top)
+<i class=n>  90</i>   show(tbl, bins)
+<i class=n>  91</i>   <i class=kw>assert</i> bins[<i class=num>0</i>][<i class=num>1</i>] &lt; <i class=num>0</i>             <i class=com># the best bin beats the mean row</i>
+<i class=n>  92</i> 
+<i class=n>  93</i> <i class=kw>def</i> <i class=fun>test_main</i>():
+<i class=n>  94</i>   <i class=str>"Learn bins on the.file; report wins over the.repeats splits."</i>
+<i class=n>  95</i>   <i class=kw>assert</i> main(the.file, repeats=the.repeats) &gt; <i class=num>0</i>   <i class=com># beats the mean row</i>
+<i class=n>  96</i> 
+<i class=n>  97</i> <i class=kw>def</i> <i class=fun>test_moot</i>():
+<i class=n>  98</i>   <i class=str>"Median win of every csv under the.dir, the.jobs files at a time."</i>
+<i class=n>  99</i>   ws = many(_plan, the.dir, the.jobs)
+<i class=n> 100</i>   <i class=kw>assert</i> ws[len(ws) // <i class=num>2</i>] &gt; <i class=num>50</i>
+<i class=n> 101</i> 
+<i class=n> 102</i> <i class=kw>if</i> __name__ == <i class=str>"__main__"</i>: cli(the, globals())</pre></div>
+<div class=col style="--c:var(--c5)"><h2>classify.py<span>196 lines</span></h2><pre class=code><i class=n>   1</i> <i class=com>#!/usr/bin/env -S python3 -B</i>
+<i class=n>   2</i> <i class=com># vim: set et ts=2 sw=2 sts=2 cc=75 :</i>
+<i class=n>   3</i> <i class=str>"""
+<i class=n>   4</i> classify : bin the x values; grow many small trees, each on half the
+<i class=n>   5</i>            rows and a few columns; let the leaves a row reaches vote.
+<i class=n>   6</i> (c) 2027 Tim Menzies &lt;timm@ieee.org&gt;, MIT license
+<i class=n>   7</i> 
+<i class=n>   8</i> USAGE: python3 -B classify.py [OPTIONS] [COMMANDS]  (read left to right)
+<i class=n>   9</i> 
+<i class=n>  10</i> OPTIONS:
+<i class=n>  11</i>   -file    csv data             = ~/gits/moot/classify/diabetes.csv
+<i class=n>  12</i>   -repeats train:test splits    = 5
+<i class=n>  13</i>   -cuts    bins per x column    = 16
+<i class=n>  14</i>   -voters  how many trees       = 30
+<i class=n>  15</i>   -cap     train rows per class = 200
+<i class=n>  16</i>   -test    test rows per split  = 1000
+<i class=n>  17</i>   -dir     many csv files       = ~/gits/moot/classify
+<i class=n>  18</i>   -jobs    processes, for -moot = 8
+<i class=n>  19</i> 
+<i class=n>  20</i> COMMANDS:"""</i>
+<i class=n>  21</i> <i class=kw>import</i> random
+<i class=n>  22</i> <i class=kw>from</i> math <i class=kw>import</i> ceil, sqrt
+<i class=n>  23</i> <i class=kw>import</i> xplain
+<i class=n>  24</i> <i class=kw>from</i> xplain <i class=kw>import</i> within, xbins
+<i class=n>  25</i> <i class=kw>from</i> data <i class=kw>import</i> add, adds, mean, minkowski, o, sd, Sym, Tbl
+<i class=n>  26</i> <i class=kw>from</i> stats <i class=kw>import</i> auc
+<i class=n>  27</i> <i class=kw>from</i> lib <i class=kw>import</i> cli, csv, many, settings, shuffle, xval
+<i class=n>  28</i> 
+<i class=n>  29</i> the = settings(__doc__)
+<i class=n>  30</i> 
+<i class=n>  31</i> <i class=com># -- Bins -----------------------------------------------------------------</i>
+<i class=n>  32</i> MISSING = -<i class=num>1</i>                <i class=com># the bin label of "?"; real labels are &gt;= 0</i>
+<i class=n>  33</i> 
+<i class=n>  34</i> <i class=kw>def</i> <i class=fun>binned</i>(tbl, rows, y, cuts=<i class=num>16</i>):
+<i class=n>  35</i>   <i class=str>"Column scales; a function row -&gt; {at: label}; rows as (labels, y)."</i>
+<i class=n>  36</i>   all = {at: [] <i class=kw>for</i> at <i class=kw>in</i> tbl.cols.x}
+<i class=n>  37</i>   <i class=kw>for</i> at, lo, hi <i class=kw>in</i> xbins(tbl, cuts): all[at] += [(lo, hi)]
+<i class=n>  38</i>   <i class=kw>def</i> <i class=fun>label</i>(at, v):                 <i class=com># which of this column's bins holds v?</i>
+<i class=n>  39</i>     <i class=kw>return</i> next((i <i class=kw>for</i> i, (lo, hi) <i class=kw>in</i> enumerate(all[at])
+<i class=n>  40</i>                  <i class=kw>if</i> within(v, lo, hi)), MISSING)
+<i class=n>  41</i>   z = {at: <i class=num>1</i> <i class=kw>if</i> type(tbl.cols.all[at]) <i class=kw>is</i> Sym <i class=kw>else</i> <i class=num>1</i> / (cuts - <i class=num>1</i>)
+<i class=n>  42</i>        <i class=kw>for</i> at <i class=kw>in</i> all}
+<i class=n>  43</i>   bins = <i class=kw>lambda</i> r: {at: label(at, r[at]) <i class=kw>for</i> at <i class=kw>in</i> all}
+<i class=n>  44</i>   <i class=kw>return</i> z, bins, [(bins(r), y(r)) <i class=kw>for</i> r <i class=kw>in</i> rows <i class=kw>if</i> y(r) != <i class=str>"?"</i>]
+<i class=n>  45</i> 
+<i class=n>  46</i> <i class=kw>def</i> <i class=fun>distb</i>(cols, p=<i class=num>2</i>):
+<i class=n>  47</i>   <i class=str>"A function: distance between two binned rows, over (at, scale) cols."</i>
+<i class=n>  48</i>   <i class=kw>def</i> <i class=fun>gap</i>(s, a, b):
+<i class=n>  49</i>     <i class=kw>if</i> a == b: <i class=kw>return</i> <i class=num>0</i>                         <i class=com># same bin; both unknown</i>
+<i class=n>  50</i>     <i class=kw>if</i> a == MISSING <i class=kw>or</i> b == MISSING: <i class=kw>return</i> <i class=num>1</i>   <i class=com># one unknown: far</i>
+<i class=n>  51</i>     <i class=kw>return</i> min(<i class=num>1</i>, abs(a - b) * s)
+<i class=n>  52</i>   <i class=kw>return</i> <i class=kw>lambda</i> u, v: minkowski((gap(s, u[at], v[at])
+<i class=n>  53</i>                                  <i class=kw>for</i> at, s <i class=kw>in</i> cols), p)
+<i class=n>  54</i> 
+<i class=n>  55</i> <i class=com># -- Trees ----------------------------------------------------------------</i>
+<i class=n>  56</i> <i class=kw>def</i> <i class=fun>tree</i>(its, dist, stop, leaf):
+<i class=n>  57</i>   <i class=str>"Split at the median distance to a random pole, till `stop` are left."</i>
+<i class=n>  58</i>   pole = random.choice(its)[<i class=num>0</i>]
+<i class=n>  59</i>   ds = [(dist(pole, it[<i class=num>0</i>]), it) <i class=kw>for</i> it <i class=kw>in</i> its]
+<i class=n>  60</i>   cut = sorted(d <i class=kw>for</i> d, _ <i class=kw>in</i> ds)[len(ds) // <i class=num>2</i>]
+<i class=n>  61</i>   near = [it <i class=kw>for</i> d, it <i class=kw>in</i> ds <i class=kw>if</i> d &lt; cut]
+<i class=n>  62</i>   <i class=kw>if</i> len(its) &lt;= stop <i class=kw>or</i> <i class=kw>not</i> near: <i class=kw>return</i> leaf(its)
+<i class=n>  63</i>   far = [it <i class=kw>for</i> d, it <i class=kw>in</i> ds <i class=kw>if</i> d &gt;= cut]
+<i class=n>  64</i>   <i class=kw>return</i> o(pole=pole, cut=cut, near=tree(near, dist, stop, leaf),
+<i class=n>  65</i>                                far=tree(far, dist, stop, leaf))
+<i class=n>  66</i> 
+<i class=n>  67</i> <i class=kw>def</i> <i class=fun>forest</i>(z, its, stop, leaf, w=<i class=kw>None</i>, voters=<i class=num>30</i>):
+<i class=n>  68</i>   <i class=str>"Many trees, each on half of `its` and sqrt(n) columns (favoring w)."</i>
+<i class=n>  69</i>   <i class=kw>def</i> <i class=fun>view</i>():
+<i class=n>  70</i>     key = <i class=kw>lambda</i> at: random.random() ** (<i class=num>1</i> / w[at] <i class=kw>if</i> w <i class=kw>else</i> <i class=num>1</i>)
+<i class=n>  71</i>     dist = distb([(at, z[at]) <i class=kw>for</i> at <i class=kw>in</i>
+<i class=n>  72</i>                   sorted(z, key=key)[-ceil(sqrt(len(z))):]])
+<i class=n>  73</i>     half = random.sample(its, max(<i class=num>1</i>, len(its) // <i class=num>2</i>))
+<i class=n>  74</i>     <i class=kw>return</i> dist, tree(half, dist, stop, leaf)
+<i class=n>  75</i>   views = [view() <i class=kw>for</i> _ <i class=kw>in</i> range(voters)]
+<i class=n>  76</i>   <i class=kw>def</i> <i class=fun>leaves</i>(u):
+<i class=n>  77</i>     <i class=kw>for</i> dist, node <i class=kw>in</i> views:
+<i class=n>  78</i>       <i class=kw>while</i> type(node) <i class=kw>is</i> o:
+<i class=n>  79</i>         node = node.near <i class=kw>if</i> dist(node.pole, u) &lt; node.cut <i class=kw>else</i> node.far
+<i class=n>  80</i>       <i class=kw>yield</i> node
+<i class=n>  81</i>   <i class=kw>return</i> leaves
+<i class=n>  82</i> 
+<i class=n>  83</i> <i class=com># -- Learn ----------------------------------------------------------------</i>
+<i class=n>  84</i> <i class=kw>def</i> <i class=fun>perClass</i>(rows, n, key=<i class=kw>lambda</i> r: <i class=num>0</i>):
+<i class=n>  85</i>   <i class=str>"Shuffled rows, keeping at most n per class (as named by key)."</i>
+<i class=n>  86</i>   seen, out = {}, []
+<i class=n>  87</i>   <i class=kw>for</i> r <i class=kw>in</i> shuffle(rows):
+<i class=n>  88</i>     k = key(r); seen[k] = seen.get(k, <i class=num>0</i>) + <i class=num>1</i>
+<i class=n>  89</i>     <i class=kw>if</i> seen[k] &lt;= n: out += [r]
+<i class=n>  90</i>   <i class=kw>return</i> out
+<i class=n>  91</i> 
+<i class=n>  92</i> <i class=kw>def</i> <i class=fun>classify</i>(tbl, rows=<i class=kw>None</i>, y=<i class=kw>None</i>, cap=<i class=num>200</i>, cuts=<i class=num>16</i>, voters=<i class=num>30</i>):
+<i class=n>  93</i>   <i class=str>"A function: row -&gt; {class: votes}; the guess is the most voted."</i>
+<i class=n>  94</i>   y = y <i class=kw>or</i> (<i class=kw>lambda</i> r: r[tbl.cols.klass])
+<i class=n>  95</i>   rows = perClass(rows <i class=kw>or</i> tbl.rows, cap, y)
+<i class=n>  96</i>   z, bins, its = binned(tbl, rows, y, cuts)
+<i class=n>  97</i>   share = <i class=kw>lambda</i> its: {k: n / len(its) <i class=kw>for</i> k, n <i class=kw>in</i>
+<i class=n>  98</i>                        adds((k <i class=kw>for</i> _, k <i class=kw>in</i> its), Sym()).items()}
+<i class=n>  99</i>   leaves = forest(z, its, <i class=num>4</i>, share, voters=voters)
+<i class=n> 100</i>   <i class=kw>def</i> <i class=fun>votes</i>(row):
+<i class=n> 101</i>     out = {}
+<i class=n> 102</i>     <i class=kw>for</i> leaf <i class=kw>in</i> leaves(bins(row)):
+<i class=n> 103</i>       <i class=kw>for</i> k, v <i class=kw>in</i> leaf.items(): out[k] = out.get(k, <i class=num>0</i>) + v
+<i class=n> 104</i>     <i class=kw>return</i> out
+<i class=n> 105</i>   <i class=kw>return</i> votes
+<i class=n> 106</i> 
+<i class=n> 107</i> <i class=com># -- Rules: what a discrete y asks of xplain ------------------------------</i>
+<i class=n> 108</i> <i class=kw>def</i> <i class=fun>wscore</i>(sym, k, nk, N):
+<i class=n> 109</i>   <i class=str>"How under-represented class k is in this container; lower is better."</i>
+<i class=n> 110</i>   <i class=kw>return</i> (nk[k] / N * sum(sym.values()) - sym.get(k, <i class=num>0</i>)) / nk[k]
+<i class=n> 111</i> 
+<i class=n> 112</i> <i class=kw>def</i> <i class=fun>bests</i>(g, nb, bs, nk, N, k):
+<i class=n> 113</i>   <i class=str>"For class k, (w, bin) of its best bin per attribute, strongest first."</i>
+<i class=n> 114</i>   best = {}
+<i class=n> 115</i>   <i class=kw>for</i> b <i class=kw>in</i> range(nb):
+<i class=n> 116</i>     w = wscore(g.get(b, {}), k, nk, N); a = bs[b][<i class=num>0</i>]
+<i class=n> 117</i>     <i class=kw>if</i> a <i class=kw>not</i> <i class=kw>in</i> best <i class=kw>or</i> w &lt; best[a][<i class=num>0</i>]: best[a] = (w, b)
+<i class=n> 118</i>   <i class=kw>return</i> sorted(best.values())
+<i class=n> 119</i> 
+<i class=n> 120</i> <i class=kw>def</i> <i class=fun>cells</i>(idx, rows, ks, bs, attrs):
+<i class=n> 121</i>   <i class=str>"Per (bin, bin) cell of `attrs`, a Sym of the classes seen there."</i>
+<i class=n> 122</i>   g = {}
+<i class=n> 123</i>   <i class=kw>for</i> r, k <i class=kw>in</i> zip(rows, ks):
+<i class=n> 124</i>     <i class=kw>for</i> key <i class=kw>in</i> xplain.duos(idx[id(r)], bs, attrs):
+<i class=n> 125</i>       g[key] = add(g.get(key, Sym()), k)
+<i class=n> 126</i>   <i class=kw>return</i> g
+<i class=n> 127</i> 
+<i class=n> 128</i> <i class=kw>def</i> <i class=fun>weigh</i>(idx, rows, ks, bs, n=<i class=num>8</i>, k=<i class=num>4</i>):
+<i class=n> 129</i>   <i class=str>"""Per class: its best bin of every attribute (a class PEAKS, so one
+<i class=n> 130</i>   bin says `members live here`), plus the (bin, bin) cells of its `n`
+<i class=n> 131</i>   strongest attributes -- conjunctions no sum of single bins can say
+<i class=n> 132</i>   (+2.4 AUC, winning on 86 of 120 sets)."""</i>
+<i class=n> 133</i>   N = len(rows); nk = adds(ks, Sym()); g = xplain.label(idx, rows, ks, Sym)
+<i class=n> 134</i>   best = {c: bests(g, len(bs), bs, nk, N, c) <i class=kw>for</i> c <i class=kw>in</i> nk}
+<i class=n> 135</i>   strong = {c: set(bs[b][<i class=num>0</i>] <i class=kw>for</i> _, b <i class=kw>in</i> best[c][:n]) <i class=kw>for</i> c <i class=kw>in</i> nk}
+<i class=n> 136</i>   w = {c: dict((x, v) <i class=kw>for</i> v, x <i class=kw>in</i> best[c]) <i class=kw>for</i> c <i class=kw>in</i> nk}
+<i class=n> 137</i>   <i class=kw>for</i> c <i class=kw>in</i> nk:
+<i class=n> 138</i>     <i class=kw>for</i> key, sym <i class=kw>in</i> cells(idx, rows, ks, bs, strong[c]).items():
+<i class=n> 139</i>       m = sum(sym.values())
+<i class=n> 140</i>       <i class=kw>if</i> m &gt;= k: w[c][key] = wscore(sym, c, nk, N) * xplain.shrink(m, k)
+<i class=n> 141</i>   <i class=kw>return</i> w, <i class=kw>lambda</i> r, c: idx[id(r)] + xplain.duos(idx[id(r)], bs, strong[c])
+<i class=n> 142</i> 
+<i class=n> 143</i> <i class=kw>def</i> <i class=fun>vote</i>(rows, ks, w, matched):
+<i class=n> 144</i>   <i class=str>"Every matched container votes for its class; loudest class wins."</i>
+<i class=n> 145</i>   nk = adds(ks, Sym()); N = len(ks)
+<i class=n> 146</i>   <i class=kw>def</i> <i class=fun>tally</i>(r):
+<i class=n> 147</i>     <i class=str>"Per class, the summed weight of the containers r matches."</i>
+<i class=n> 148</i>     <i class=kw>return</i> {c: -sum(rule.get(x, <i class=num>0</i>) <i class=kw>for</i> x <i class=kw>in</i> matched(r, c))
+<i class=n> 149</i>             <i class=kw>for</i> c, rule <i class=kw>in</i> w.items()}
+<i class=n> 150</i>   st = {c: adds(tally(r)[c] <i class=kw>for</i> r <i class=kw>in</i> rows) <i class=kw>for</i> c <i class=kw>in</i> w}
+<i class=n> 151</i>   <i class=kw>def</i> <i class=fun>score</i>(r):
+<i class=n> 152</i>     <i class=str>"Each tally as a z-score, so classes compare; ties go to the big."</i>
+<i class=n> 153</i>     <i class=kw>return</i> {c: (v - st[c][<i class=num>1</i>]) / (sd(st[c]) + 1e-<i class=num>32</i>)
+<i class=n> 154</i>                + 1e-<i class=num>6</i> * nk[c] / N
+<i class=n> 155</i>             <i class=kw>for</i> c, v <i class=kw>in</i> tally(r).items()}
+<i class=n> 156</i>   <i class=kw>return</i> score
+<i class=n> 157</i> 
+<i class=n> 158</i> <i class=kw>def</i> <i class=fun>rules</i>(tbl, rows=<i class=kw>None</i>, y=<i class=kw>None</i>):
+<i class=n> 159</i>   <i class=str>"""A function: row -&gt; {class: score}.  No grouping: the classes
+<i class=n> 160</i>   already partition y, and x-regions only fragment them -- measured
+<i class=n> 161</i>   three ways (-0.9, -6.1, -0.24).  See xplain.py for the five verbs."""</i>
+<i class=n> 162</i>   y = y <i class=kw>or</i> (<i class=kw>lambda</i> r: r[tbl.cols.klass])
+<i class=n> 163</i>   rows = rows <i class=kw>or</i> tbl.rows
+<i class=n> 164</i>   <i class=kw>return</i> xplain.rules(tbl, rows, y, weigh, vote)
+<i class=n> 165</i> </pre><pre><i class=n> 166</i> <i class=com># -- Tests ----------------------------------------------------------------</i>
+<i class=n> 167</i> <i class=kw>def</i> <i class=fun>test_binned</i>():
+<i class=n> 168</i>   <i class=str>"Every x value gets a small integer label; '?' gets MISSING."</i>
+<i class=n> 169</i>   tbl = Tbl(csv(the.file))
+<i class=n> 170</i>   z, bins, its = binned(tbl, tbl.rows, <i class=kw>lambda</i> r: <i class=num>0</i>, the.cuts)
+<i class=n> 171</i>   print(<i class=str>" "</i>, tbl.rows[<i class=num>0</i>], <i class=str>"\n "</i>, its[<i class=num>0</i>][<i class=num>0</i>])
+<i class=n> 172</i>   <i class=kw>assert</i> all(v &gt;= MISSING <i class=kw>for</i> u, _ <i class=kw>in</i> its <i class=kw>for</i> v <i class=kw>in</i> u.values())
+<i class=n> 173</i> 
+<i class=n> 174</i> <i class=kw>def</i> <i class=fun>_classify</i>(file):
+<i class=n> 175</i>   <i class=str>"Mean AUC, as a percent, on one file; None if it names no class."</i>
+<i class=n> 176</i>   tbl = Tbl(csv(file)); at = tbl.cols.klass
+<i class=n> 177</i>   <i class=kw>if</i> at <i class=kw>is</i> <i class=kw>None</i>: <i class=kw>return</i> <i class=kw>None</i>
+<i class=n> 178</i>   aucs = []
+<i class=n> 179</i>   <i class=kw>for</i> train, test <i class=kw>in</i> xval(tbl.rows, the.repeats):
+<i class=n> 180</i>     votes = classify(tbl, train, <i class=kw>None</i>, the.cap, the.cuts, the.voters)
+<i class=n> 181</i>     got = [(votes(r), r[at]) <i class=kw>for</i> r <i class=kw>in</i> test[:the.test] <i class=kw>if</i> r[at] != <i class=str>"?"</i>]
+<i class=n> 182</i>     aucs += [mean(auc([(v.get(c, <i class=num>0</i>), k == c) <i class=kw>for</i> v, k <i class=kw>in</i> got])
+<i class=n> 183</i>                   <i class=kw>for</i> c <i class=kw>in</i> {k <i class=kw>for</i> _, k <i class=kw>in</i> got})]   <i class=com># one class vs the rest</i>
+<i class=n> 184</i>   <i class=kw>return</i> round(<i class=num>100</i> * mean(aucs))
+<i class=n> 185</i> 
+<i class=n> 186</i> <i class=kw>def</i> <i class=fun>test_classify</i>():
+<i class=n> 187</i>   <i class=str>"AUC, as a percent, on the.file over the.repeats splits."</i>
+<i class=n> 188</i>   print(<i class=str>" "</i>, a := _classify(the.file), the.file)
+<i class=n> 189</i>   <i class=kw>assert</i> a &gt; <i class=num>50</i>
+<i class=n> 190</i> 
+<i class=n> 191</i> <i class=kw>def</i> <i class=fun>test_moot</i>():
+<i class=n> 192</i>   <i class=str>"AUC of every csv under the.dir, the.jobs files at a time."</i>
+<i class=n> 193</i>   aucs = many(_classify, the.dir, the.jobs)
+<i class=n> 194</i>   <i class=kw>assert</i> aucs[len(aucs) // <i class=num>2</i>] &gt; <i class=num>50</i>
+<i class=n> 195</i> 
+<i class=n> 196</i> <i class=kw>if</i> __name__ == <i class=str>"__main__"</i>: cli(the, globals())</pre></div>
+<div class=col style="--c:var(--c0)"><h2>regress.py<span>147 lines</span></h2><pre class=code><i class=n>   1</i> <i class=com>#!/usr/bin/env -S python3 -B</i>
+<i class=n>   2</i> <i class=com># vim: set et ts=2 sw=2 sts=2 cc=75 :</i>
+<i class=n>   3</i> <i class=str>"""
+<i class=n>   4</i> regress : classify's trees, with two changes: columns that predict y
+<i class=n>   5</i>           get more say; each leaf answers with its nearest row's y.
+<i class=n>   6</i> (c) 2027 Tim Menzies &lt;timm@ieee.org&gt;, MIT license
+<i class=n>   7</i> 
+<i class=n>   8</i> USAGE: python3 -B regress.py [OPTIONS] [COMMANDS]   (read left to right)
+<i class=n>   9</i> 
+<i class=n>  10</i> OPTIONS:
+<i class=n>  11</i>   -file    csv data           = ~/gits/moot/optimize/misc/auto93.csv
+<i class=n>  12</i>   -repeats train:test splits  = 5
+<i class=n>  13</i>   -cuts    bins per x column  = 16
+<i class=n>  14</i>   -voters  how many trees     = 30
+<i class=n>  15</i>   -cap     train rows         = 1000
+<i class=n>  16</i>   -rows    rows sampled per file = 1000
+<i class=n>  17</i>   -dir     many csv files     = ~/gits/moot/optimize
+<i class=n>  18</i>   -jobs    processes, for -moot = 8
+<i class=n>  19</i> 
+<i class=n>  20</i> COMMANDS:"""</i>
+<i class=n>  21</i> <i class=kw>import</i> random
+<i class=n>  22</i> <i class=kw>from</i> math <i class=kw>import</i> sqrt
+<i class=n>  23</i> <i class=kw>import</i> xplain
+<i class=n>  24</i> <i class=kw>from</i> classify <i class=kw>import</i> binned, distb, forest, perClass
+<i class=n>  25</i> <i class=kw>from</i> data <i class=kw>import</i> add, adds, clone, disty, mean, med, Num, Tbl
+<i class=n>  26</i> <i class=kw>from</i> lib <i class=kw>import</i> cli, csv, many, settings, shuffle, xval
+<i class=n>  27</i> 
+<i class=n>  28</i> the = settings(__doc__)
+<i class=n>  29</i> 
+<i class=n>  30</i> <i class=com># -- Learn ----------------------------------------------------------------</i>
+<i class=n>  31</i> <i class=kw>def</i> <i class=fun>weight</i>(its, at):
+<i class=n>  32</i>   <i class=str>"Correlation ratio, 0..1: how much of y's variance column `at` explains."</i>
+<i class=n>  33</i>   g = {}
+<i class=n>  34</i>   <i class=kw>for</i> u, y <i class=kw>in</i> its: g[u[at]] = add(g.get(u[at], Num()), y)
+<i class=n>  35</i>   <i class=kw>return</i> max(<i class=num>0</i>, <i class=num>1</i> - sum(m2 <i class=kw>for</i> _, _, m2 <i class=kw>in</i> g.values())
+<i class=n>  36</i>                     / (adds(y <i class=kw>for</i> _, y <i class=kw>in</i> its)[<i class=num>2</i>] + 1e-<i class=num>32</i>))
+<i class=n>  37</i> 
+<i class=n>  38</i> <i class=kw>def</i> <i class=fun>regress</i>(tbl, y, rows=<i class=kw>None</i>, cap=<i class=num>1000</i>, cuts=<i class=num>16</i>, voters=<i class=num>30</i>):
+<i class=n>  39</i>   <i class=str>"A function: row -&gt; its guessed y."</i>
+<i class=n>  40</i>   z, bins, its = binned(tbl, perClass(rows <i class=kw>or</i> tbl.rows, cap), y, cuts)
+<i class=n>  41</i>   w = {at: weight(its, at) + 1e-<i class=num>3</i> <i class=kw>for</i> at <i class=kw>in</i> z}; top = max(w.values())
+<i class=n>  42</i>   near = distb([(at, z[at] * sqrt(w[at] / top)) <i class=kw>for</i> at <i class=kw>in</i> z])
+<i class=n>  43</i>   few = <i class=kw>lambda</i> its: random.sample(its, min(<i class=num>16</i>, len(its)))
+<i class=n>  44</i>   leaves = forest(z, its, <i class=num>16</i>, few, w, voters)
+<i class=n>  45</i>   <i class=kw>def</i> <i class=fun>guess</i>(row):
+<i class=n>  46</i>     u = bins(row)
+<i class=n>  47</i>     <i class=kw>return</i> mean(min(leaf, key=<i class=kw>lambda</i> it: near(it[<i class=num>0</i>], u))[<i class=num>1</i>]
+<i class=n>  48</i>                 <i class=kw>for</i> leaf <i class=kw>in</i> leaves(u))
+<i class=n>  49</i>   <i class=kw>return</i> guess
+<i class=n>  50</i> 
+<i class=n>  51</i> <i class=com># -- Rules: what a numeric y asks of xplain -------------------------------</i>
+<i class=n>  52</i> <i class=kw>def</i> <i class=fun>order</i>(idx, rows, ys, bs):
+<i class=n>  53</i>   <i class=str>"Attributes, most y-variance explained first."</i>
+<i class=n>  54</i>   w = {}
+<i class=n>  55</i>   <i class=kw>for</i> b, num <i class=kw>in</i> sorted(xplain.label(idx, rows, ys, Num).items()):
+<i class=n>  56</i>     w[bs[b][<i class=num>0</i>]] = w.get(bs[b][<i class=num>0</i>], <i class=num>0</i>) + num[<i class=num>2</i>]
+<i class=n>  57</i>   <i class=kw>return</i> sorted(w, key=<i class=kw>lambda</i> a: w[a])
+<i class=n>  58</i> 
+<i class=n>  59</i> <i class=kw>def</i> <i class=fun>backfit</i>(idx, rows, ys, bs, attrs, rounds=<i class=num>3</i>, k=<i class=num>2</i>):
+<i class=n>  60</i>   <i class=str>"Points per bin: fit each attribute to what the rest leave over."</i>
+<i class=n>  61</i>   mu = med(ys); f = {}; pred = [mu] * len(rows)
+<i class=n>  62</i>   byattr = {a: [next((b <i class=kw>for</i> b <i class=kw>in</i> idx[id(r)] <i class=kw>if</i> bs[b][<i class=num>0</i>] == a), <i class=kw>None</i>)
+<i class=n>  63</i>                 <i class=kw>for</i> r <i class=kw>in</i> rows] <i class=kw>for</i> a <i class=kw>in</i> attrs}
+<i class=n>  64</i>   <i class=kw>for</i> _ <i class=kw>in</i> range(rounds):
+<i class=n>  65</i>     <i class=kw>for</i> a <i class=kw>in</i> attrs:
+<i class=n>  66</i>       col = byattr[a]; g = {}
+<i class=n>  67</i>       <i class=kw>for</i> i, b <i class=kw>in</i> enumerate(col):
+<i class=n>  68</i>         <i class=kw>if</i> b <i class=kw>is</i> <i class=kw>not</i> <i class=kw>None</i>:
+<i class=n>  69</i>           pred[i] -= f.get(b, <i class=num>0</i>); g.setdefault(b, []).append(ys[i] - pred[i])
+<i class=n>  70</i>       <i class=kw>for</i> b, v <i class=kw>in</i> g.items(): f[b] = med(v) * xplain.shrink(len(v), k)
+<i class=n>  71</i>       <i class=kw>for</i> i, b <i class=kw>in</i> enumerate(col):
+<i class=n>  72</i>         <i class=kw>if</i> b <i class=kw>is</i> <i class=kw>not</i> <i class=kw>None</i>: pred[i] += f[b]
+<i class=n>  73</i>   <i class=kw>return</i> mu, f
+<i class=n>  74</i> 
+<i class=n>  75</i> <i class=kw>def</i> <i class=fun>mids</i>(idx, rows, bs):
+<i class=n>  76</i>   <i class=str>"Each numeric bin's median x value: anchors for interpolation."</i>
+<i class=n>  77</i>   xs = {}
+<i class=n>  78</i>   <i class=kw>for</i> r <i class=kw>in</i> rows:
+<i class=n>  79</i>     <i class=kw>for</i> b <i class=kw>in</i> idx[id(r)]:
+<i class=n>  80</i>       <i class=kw>if</i> bs[b][<i class=num>1</i>] != bs[b][<i class=num>2</i>]: xs.setdefault(b, []).append(r[bs[b][<i class=num>0</i>]])
+<i class=n>  81</i>   <i class=kw>return</i> {b: med(v) <i class=kw>for</i> b, v <i class=kw>in</i> xs.items()}
+<i class=n>  82</i> 
+<i class=n>  83</i> <i class=kw>def</i> <i class=fun>interp</i>(f, mid, bs, r, b):
+<i class=n>  84</i>   <i class=str>"Points for bin b, slid toward the neighbour the row leans to."</i>
+<i class=n>  85</i>   <i class=kw>if</i> b <i class=kw>not</i> <i class=kw>in</i> mid: <i class=kw>return</i> f.get(b, <i class=num>0</i>)
+<i class=n>  86</i>   a = bs[b][<i class=num>0</i>]; v = r[a]; c = mid[b]
+<i class=n>  87</i>   o = b - <i class=num>1</i> <i class=kw>if</i> v &lt; c <i class=kw>else</i> b + <i class=num>1</i>
+<i class=n>  88</i>   <i class=kw>if</i> o <i class=kw>not</i> <i class=kw>in</i> mid <i class=kw>or</i> bs[o][<i class=num>0</i>] != a <i class=kw>or</i> o <i class=kw>not</i> <i class=kw>in</i> f <i class=kw>or</i> mid[o] == c:
+<i class=n>  89</i>     <i class=kw>return</i> f.get(b, <i class=num>0</i>)
+<i class=n>  90</i>   t = min(<i class=num>1</i>, max(<i class=num>0</i>, (v - c) / (mid[o] - c)))
+<i class=n>  91</i>   <i class=kw>return</i> f.get(b, <i class=num>0</i>) + t * (f[o] - f.get(b, <i class=num>0</i>))
+<i class=n>  92</i> 
+<i class=n>  93</i> <i class=kw>def</i> <i class=fun>weigh</i>(idx, rows, ys, bs):
+<i class=n>  94</i>   <i class=str>"""Points for EVERY bin of every attribute, backfit: a quantity is
+<i class=n>  95</i>   read off a curve, so the whole dose-response matters (collapse it to
+<i class=n>  96</i>   one bin and the gradient is gone).  Cells of bin pairs were tried
+<i class=n>  97</i>   here and cost 18.9 points, losing on 76 of 94 sets."""</i>
+<i class=n>  98</i>   mu, f = backfit(idx, rows, ys, bs, order(idx, rows, ys, bs))
+<i class=n>  99</i>   mid = mids(idx, rows, bs)
+<i class=n> 100</i>   <i class=com># `w` arrives pruned: interpolate with THOSE weights, so a culled</i>
+<i class=n> 101</i>   <i class=com># bin neither scores nor drags its neighbour.</i>
+<i class=n> 102</i>   <i class=kw>return</i> f, <i class=kw>lambda</i> r, w: mu + sum(interp(w, mid, bs, r, b)
+<i class=n> 103</i>                                   <i class=kw>for</i> b <i class=kw>in</i> idx[id(r)])
+<i class=n> 104</i> 
+<i class=n> 105</i> <i class=kw>def</i> <i class=fun>vote</i>(rows, ys, w, matched):
+<i class=n> 106</i>   <i class=str>"No election: the matched points added to the median ARE the answer."</i>
+<i class=n> 107</i>   <i class=kw>return</i> <i class=kw>lambda</i> r: matched(r, w)
+<i class=n> 108</i> 
+<i class=n> 109</i> <i class=kw>def</i> <i class=fun>rules</i>(tbl, y, rows):
+<i class=n> 110</i>   <i class=str>"""A function: row -&gt; its guessed y.  Grouped: one additive model is
+<i class=n> 111</i>   one theory for the whole table and cannot bend where the table has
+<i class=n> 112</i>   regimes (+9.3 over no groups).  See xplain.py for the five verbs."""</i>
+<i class=n> 113</i>   cuts = <i class=num>10</i> <i class=kw>if</i> len(tbl.rows) &gt;= <i class=num>500</i> <i class=kw>else</i> <i class=num>5</i>
+<i class=n> 114</i>   <i class=kw>return</i> xplain.rules(tbl, rows, y, weigh, vote, cuts, grouped=<i class=kw>True</i>)
+<i class=n> 115</i> </pre><pre><i class=n> 116</i> <i class=com># -- Tests ----------------------------------------------------------------</i>
+<i class=n> 117</i> <i class=kw>def</i> <i class=fun>test_weight</i>():
+<i class=n> 118</i>   <i class=str>"Print how much each x column says about distance to the ideal."</i>
+<i class=n> 119</i>   tbl = Tbl(csv(the.file))
+<i class=n> 120</i>   z, _, its = binned(tbl, tbl.rows, <i class=kw>lambda</i> r: disty(tbl, r), the.cuts)
+<i class=n> 121</i>   <i class=kw>for</i> at <i class=kw>in</i> z: print(f<i class=str>"  {weight(its, at):.2f}  {tbl.cols.names[at]}"</i>)
+<i class=n> 122</i>   <i class=kw>assert</i> all(<i class=num>0</i> &lt;= weight(its, at) &lt;= <i class=num>1</i> <i class=kw>for</i> at <i class=kw>in</i> z)
+<i class=n> 123</i> 
+<i class=n> 124</i> <i class=kw>def</i> <i class=fun>_regress</i>(file):
+<i class=n> 125</i>   <i class=str>"MAE / MAE of guessing the mean, as a percent, on one file."</i>
+<i class=n> 126</i>   random.seed(<i class=num>1</i>)
+<i class=n> 127</i>   tbl = Tbl(csv(file)); tbl = clone(tbl, shuffle(tbl.rows)[:the.rows])
+<i class=n> 128</i>   y = <i class=kw>lambda</i> r: disty(tbl, r)
+<i class=n> 129</i>   maes = []
+<i class=n> 130</i>   <i class=kw>for</i> train, test <i class=kw>in</i> xval(tbl.rows, the.repeats):
+<i class=n> 131</i>     guess = regress(tbl, y, train, the.cap, the.cuts, the.voters)
+<i class=n> 132</i>     mu = mean(map(y, train))
+<i class=n> 133</i>     maes += [mean(abs(guess(r) - y(r)) <i class=kw>for</i> r <i class=kw>in</i> test)
+<i class=n> 134</i>              / (mean(abs(mu - y(r)) <i class=kw>for</i> r <i class=kw>in</i> test) + 1e-<i class=num>32</i>)]
+<i class=n> 135</i>   <i class=kw>return</i> round(<i class=num>100</i> * mean(maes))
+<i class=n> 136</i> 
+<i class=n> 137</i> <i class=kw>def</i> <i class=fun>test_regress</i>():
+<i class=n> 138</i>   <i class=str>"MAE / MAE(mean), as a percent, on the.file over the.repeats splits."</i>
+<i class=n> 139</i>   print(<i class=str>" "</i>, m := _regress(the.file), the.file)
+<i class=n> 140</i>   <i class=kw>assert</i> m &lt; <i class=num>100</i>
+<i class=n> 141</i> 
+<i class=n> 142</i> <i class=kw>def</i> <i class=fun>test_moot</i>():
+<i class=n> 143</i>   <i class=str>"MAE / MAE(mean) of every csv under the.dir, the.jobs at a time."</i>
+<i class=n> 144</i>   maes = many(_regress, the.dir, the.jobs)
+<i class=n> 145</i>   <i class=kw>assert</i> maes[len(maes) // <i class=num>2</i>] &lt; <i class=num>100</i>
+<i class=n> 146</i> 
+<i class=n> 147</i> <i class=kw>if</i> __name__ == <i class=str>"__main__"</i>: cli(the, globals())</pre></div>
+</div>
