@@ -122,13 +122,72 @@ regression model holds exactly one theory for the whole table, so
 what it lacked was **multiplicity** -- and groups supply that. Give
 either task the other's cure and it loses points.
 
-## Size
+## Size of a model
 
 A prediction is explained by the containers it matched: at most 8
 conditions for regression (one per attribute, plus the group's path),
 and the attributes plus up to 15 cells for classification. Models run
 10 to 15 weighted conditions per rule after pruning. Pruning at
 eps=0.1 halves a rule for about one point of score.
+
+## Size of the code
+
+Incremental code lines -- no blanks, docstrings, comments or tests.
+Each cell counts only what it adds beyond the columns to its left, so
+reading left to right is the order you would build them in.
+
+| verb | lib+data | forest | plan | classify | regress |
+|---|---|---|---|---|---|
+| bin | – | 9 | 12 | 11 | – |
+| group | – | 27 | – | – | 34 |
+| weigh | – | 17 | 8 | 20 | 33 |
+| prune | – | – | – | 8 | – |
+| vote | – | 1 | 1 | 12 | 1 |
+| skeleton | 123 | – | 15 | 10 | 2 |
+| **new** | **123** | **54** | **36** | **61** | **70** |
+| running | 123 | 177 | 213 | 274 | **344** |
+
+What the shape says:
+
+* **The foundation is a third of everything.** lib+data is csv, cli,
+  settings, cross-validation, Num/Sym/Tbl, Welford, distance, d2h,
+  win. Every learner after it is cheap because it exists.
+* **The forest spends 27 of its 54 lines on `group`** -- thirty
+  overlapping partitions in distance space -- and spends nothing on
+  `prune`. Grouping is cheap to write and expensive to read: no
+  reader can say which group a row joined, or why.
+* **`weigh` is where the goals actually differ**: 8, 20, 33 for plan,
+  classify, regress. That tracks what each goal needs -- one score
+  per bin, versus per-class bins plus conjunctions, versus a whole
+  dose-response curve with interpolation.
+* **Only classify pays for `prune`; regress reuses it free.** That is
+  the code-level echo of one eps serving both.
+* **plan is the bargain at 36**, and 15 of those are its evaluation
+  harness. The learner proper is 21 lines.
+
+### What this table is not
+
+It counts the five verbs, not the repository. Running `wc` over every
+shipped line -- same exclusions, but counting module-level imports and
+settings, the statistics, and every helper -- gives **522**:
+
+| | lines |
+|---|---|
+| the five verbs, above | 344 |
+| module level (imports, settings docstrings, constants) | 90 |
+| stats.py (cliffs, ks, same, rank, auc) | 35 |
+| the forest's numeric twin (`regress`, `weight`) | 16 |
+| plan's `show` and `main` | 10 |
+| shared or double-counted across cells | 27 |
+
+Two of those deserve naming. **stats.py is load-bearing**: every
+"rank 1 / rank 2" in the result tables comes from Cliff's delta and
+Kolmogorov-Smirnov. And the forest's regression twin is not free
+reuse -- its leaves answer with a nearest row's y, and its columns are
+weighted by correlation ratio, which is 16 lines the classification
+forest does not have.
+
+So: **344 lines of rule learning, 522 lines shipped, no dependencies.**
 
 ## Scores
 
