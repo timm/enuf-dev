@@ -19,7 +19,7 @@ push: ## git add this dir, commit (msg="..."), push
 	git add . && { git commit -m "$(msg)" || true; } && git push
 
 Enuf := $(HOME)/gh/enuf
-Mods := lib.py stats.py data.py optimize.py groups.py classify.py regress.py
+Mods := lib.py stats.py data.py optimize.py groups.py classify.py regress.py enuf.py
 
 enuf: ## generate the enuf package, and its listing, into ../enuf
 	mkdir -p $(Enuf)/enuf $(Enuf)/docs

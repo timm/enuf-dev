@@ -11,18 +11,13 @@ USAGE: python3 -B classify.py [OPTIONS] [COMMANDS]  (read left to right)
 
 OPTIONS:
   -file    csv data             = ~/gits/moot/classify/diabetes.csv
-  -repeats train:test splits    = 5
   -cap     train rows per class = 200
   -bins    bins per x column    = 5
-  -test    test rows per split  = 1000
-  -dir     many csv files       = ~/gits/moot/classify
-  -jobs    processes, for -moot = 8
 
 COMMANDS:"""
 import groups
-from data import add, adds, index, mean, Num, sd, Sym, Tbl
-from stats import auc
-from lib import cli, csv, many, settings, shuffle, xval
+from data import add, adds, index, Num, sd, Sym, Tbl
+from lib import cli, csv, settings, shuffle
 
 the = settings(__doc__)
 
@@ -128,28 +123,5 @@ def test_rules():
       print(f"   {w:7.3f}  {tbl.cols.names[a]:>12} = "
             f"{lo if lo == hi else f'{lo:g} .. {hi:g}'}")
   assert len(nk) > 1
-
-def _classify(file):
-  "Mean AUC, as a percent, on one file; None if it names no class."
-  tbl = Tbl(csv(file)); at = tbl.cols.klass
-  if at is None: return None
-  y = lambda r: r[at]; aucs = []
-  for train, test in xval(tbl.rows, the.repeats):
-    f = rules(tbl, perClass([r for r in train if y(r) != "?"], the.cap, y), y)
-    got = [(f(r), y(r)) for r in test[:the.test] if y(r) != "?"]
-    if len({k for _, k in got}) < 2: continue
-    aucs += [mean(auc([(v.get(c, -1e9), k == c) for v, k in got])
-                  for c in {k for _, k in got})]   # one class vs the rest
-  return round(100 * mean(aucs)) if aucs else None
-
-def test_classify():
-  "AUC, as a percent, on the.file over the.repeats splits."
-  print(" ", a := _classify(the.file), the.file)
-  assert a > 50
-
-def test_moot():
-  "AUC of every csv under the.dir, the.jobs files at a time."
-  aucs = many(_classify, the.dir, the.jobs)
-  assert aucs[len(aucs) // 2] > 50
 
 if __name__ == "__main__": cli(the, globals())

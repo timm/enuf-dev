@@ -27,9 +27,9 @@ def opt():
     try:
       tbl=Tbl(csv(f))
       if not tbl.cols.y or len(tbl.rows)<60: continue
-      bins=list(xbins(tbl,5)); per=[]
+      per=[]
       for train,test in list(xval(tbl.rows,5))[:4]:
-        lab=clone(tbl,train[:45]); p=O.plan(bins,lab,.1,12)
+        lab=clone(tbl,train[:45]); p=O.rules(tbl,lab).plan
         for r in test[:200]:
           new=O.changes(p,lab,r)
           per.append(sum(1 for a,b in zip(r,new) if a!=b))

@@ -7,10 +7,10 @@
 #   python3 -B tut/my.py --budget 20 --mine     # same, with 20 labels
 #   python3 -B tut/my.py --file some.csv --rows # any -key or --key sets `the`
 #   python3 -B tut/my.py --file x.csv --voters 3 --acc   # flags compose
-import os, sys                       # enuf.py lives one level up
+import os, sys                 # the old enuf.py lives one level up
 sys.path.insert(0, os.path.dirname(os.path.dirname(
   os.path.abspath(__file__))))
-from enuf import *
+from enuf0 import *
 
 def test_rows():
   "The smallest thing that works: load a table, say what is in it."

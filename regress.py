@@ -12,18 +12,12 @@ USAGE: python3 -B regress.py [OPTIONS] [COMMANDS]   (read left to right)
 
 OPTIONS:
   -file    csv data           = ~/gits/moot/optimize/misc/auto93.csv
-  -repeats train:test splits  = 5
-  -cap     train rows         = 1000
   -bins    bins per x column  = 5
-  -rows    rows sampled per file = 1000
-  -dir     many csv files     = ~/gits/moot/optimize
-  -jobs    processes, for -moot = 8
 
 COMMANDS:"""
-import random
 import groups
-from data import adds, clone, disty, index, mean, med, Num, Tbl
-from lib import cli, csv, many, settings, shuffle, xval
+from data import adds, disty, index, med, Num, Tbl
+from lib import cli, csv, settings
 
 the = settings(__doc__)
 
@@ -106,28 +100,5 @@ def test_rules():
     print(f"   {w:+7.3f}  if {tbl.cols.names[a]} = "
           f"{lo if lo == hi else f'{lo:g} .. {hi:g}'}")
   assert f
-
-def _regress(file):
-  "MAE / MAE of guessing the mean, as a percent, on one file."
-  random.seed(1)
-  tbl = Tbl(csv(file)); tbl = clone(tbl, shuffle(tbl.rows)[:the.rows])
-  y = lambda r: disty(tbl, r)
-  maes = []
-  for train, test in xval(tbl.rows, the.repeats):
-    guess = rules(tbl, y, train[:the.cap])
-    mu = mean(map(y, train))
-    maes += [mean(abs(guess(r) - y(r)) for r in test)
-             / (mean(abs(mu - y(r)) for r in test) + 1e-32)]
-  return round(100 * mean(maes))
-
-def test_regress():
-  "MAE / MAE(mean), as a percent, on the.file over the.repeats splits."
-  print(" ", m := _regress(the.file), the.file)
-  assert m < 100
-
-def test_moot():
-  "MAE / MAE(mean) of every csv under the.dir, the.jobs at a time."
-  maes = many(_regress, the.dir, the.jobs)
-  assert maes[len(maes) // 2] < 100
 
 if __name__ == "__main__": cli(the, globals())
