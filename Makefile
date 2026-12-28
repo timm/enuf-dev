@@ -43,7 +43,7 @@ check: ## run every file's own tests
 	  { echo "FAIL $$f"; exit 1; }; echo "ok   $$f"; done
 
 sh: $(Tmp)/bashrc $(Tmp)/nvim.lua $(Tmp)/catppuccin ## bash with our prompt; vi = clean nvim
-	bash --rcfile $(Tmp)/bashrc -i
+	BASH_SILENCE_DEPRECATION_WARNING=1 bash --rcfile $(Tmp)/bashrc -i
 
 $(Tmp):
 	mkdir -p $(Tmp)/undo $(Tmp)/swap $(Tmp)/backup
