@@ -14,6 +14,12 @@ from regress import weigh as rweigh, vote as rvote
 from groups import xbins, within
 import optimize as O
 
+CDIR = os.path.expanduser("~/gits/moot/classify/")
+
+def key(f):
+  "Matches the keys in the .out files: classify sets repeat basenames."
+  return os.path.relpath(f, CDIR) if f.startswith(CDIR) else os.path.basename(f)
+
 def opt():
   v=[]
   for f in sorted(glob.glob(os.path.expanduser("~/gits/moot/optimize/*/*.csv")),
@@ -27,7 +33,7 @@ def opt():
         for r in test[:200]:
           new=O.changes(p,lab,r)
           per.append(sum(1 for a,b in zip(r,new) if a!=b))
-      if per: v.append((mean(per), len(tbl.cols.x)))
+      if per: v.append((mean(per), len(tbl.cols.x), key(f)))
     except Exception: pass
   return v
 
@@ -48,14 +54,16 @@ def reg():
         rows=perClass(train[:4000],1000); ys=[y(r) for r in rows]
         w,_=rweigh(idx,rows,ys,bs); w=groups.prune(w,.1)
         per=[len({bs[b][0] for b in idx[id(r)] if b in w}) for r in test[:200]]
-        if per: v.append((mean(per), len(tbl.cols.x)))
+        if per: v.append((mean(per), len(tbl.cols.x), key(f)))
       except Exception: pass
   return v
 
 def cls():
   v=[]
-  for f in sorted(glob.glob(os.path.expanduser("~/gits/moot/classify/*.csv")),
-                  key=os.path.getsize):
+  cls = [l.strip() for l in                       # notbad Table 3's 98:
+         open(os.path.expanduser(                   # 61 SE + 37 controls
+           "~/gh/enuf-dev/etc/exp/cls_sets.txt")) if l.strip()]
+  for f in sorted(cls, key=os.path.getsize):
     try:
       tbl=Tbl(csv(f)); at=tbl.cols.klass
       if at is None: continue
@@ -75,7 +83,7 @@ def cls():
               ats |= ({bs[x][0]} if isinstance(x,int)
                       else {bs[x[0]][0], bs[x[1]][0]})
         per.append(len(ats))
-      if per: v.append((mean(per), len(tbl.cols.x)))
+      if per: v.append((mean(per), len(tbl.cols.x), key(f)))
     except Exception: pass
   return v
 
@@ -83,8 +91,8 @@ out={"optimize":opt(),"regression":reg(),"classification":cls()}
 json.dump(out, open(os.path.expanduser(
   "~/gh/enuf-dev/etc/exp/out4k/attrs.json"),"w"))
 for k,v in out.items():
-  pct=sorted(100*a/max(1,b) for a,b in v)
-  n=sorted(a for a,_ in v); cols=sorted(b for _,b in v)
+  pct=sorted(100*a/max(1,b) for a,b,_ in v)
+  n=sorted(a for a,_,_ in v); cols=sorted(b for _,b,_ in v)
   q=lambda s,p: s[int(p*(len(s)-1))]
   print(f"{k:16} {len(v):4} sets | attrs touched med {q(n,.5):5.1f} | "
         f"x cols med {q(cols,.5):5.0f} | PERCENT q25 {q(pct,.25):5.1f} "

@@ -28,14 +28,26 @@ def go(file):
           auc([(v.get(c, -1e9), k == c) for v, k in got])
           for c in {k for _, k in got}))
     if not out: return None
-    return {"file": os.path.basename(file), "rows": len(tbl.rows),
+    return {"file": key(file), "rows": len(tbl.rows),
             **{n: round(mean(v), 1) for n, v in out.items()}}
   except Exception as e:
-    return {"file": os.path.basename(file), "ERR": repr(e)[:120]}
+    return {"file": key(file), "ERR": repr(e)[:120]}
+
+CLS = [l.strip() for l in
+       open(os.path.expanduser("~/gh/enuf-dev/etc/exp/cls_sets.txt"))
+       if l.strip()]              # notbad Table 3: 61 SE + 37 controls
+
+CDIR = os.path.expanduser("~/gits/moot/classify/")
+
+def key(f):
+  """A name that is unique across the corpus.  Two classification sets
+  can share a basename (se/defect/ant.csv and se/static/cooked/ant.csv),
+  so those are keyed by their path under classify/; everything else keeps
+  the basename the other output files already use."""
+  return os.path.relpath(f, CDIR) if f.startswith(CDIR) else os.path.basename(f)
 
 if __name__ == "__main__":
-  files = sorted(glob.glob(os.path.expanduser("~/gits/moot/classify/*.csv")),
-                 key=os.path.getsize)
+  files = sorted(CLS, key=os.path.getsize)
   if len(sys.argv) > 1: files = files[:int(sys.argv[1])]
   with multiprocessing.get_context("fork").Pool(8) as pool:
     for x in pool.imap_unordered(go, files):

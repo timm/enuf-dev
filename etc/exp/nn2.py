@@ -60,7 +60,7 @@ def go(file, cla, who):
   tbl = Tbl(csv(file))
   wide = min(TRAIN, len(tbl.rows) // 2) * len(tbl.cols.names)
   if wide > CELLS:
-    return {"file": os.path.basename(file), "SKIP": f"{wide:,} cells"}
+    return {"file": key(file), "SKIP": f"{wide:,} cells"}
   at, y = goal(tbl, cla)
   if cla and at is None: return None
   if not cla and y is None: return None
@@ -104,26 +104,40 @@ def go(file, cla, who):
         out.setdefault(who, []).append(
           100 * (1 - np.mean(np.abs(m.predict(Xb) - yb)) / base))
   if not out: return None
-  return {"file": os.path.basename(file), "rows": len(tbl.rows),
+  return {"file": key(file), "rows": len(tbl.rows),
           "train": min(TRAIN, len(keep) // 2), "secs": round(time.time() - t0),
           **{k: round(float(np.mean(v)), 1) for k, v in out.items()}}
+
+CLS = [l.strip() for l in
+       open(os.path.expanduser("~/gh/enuf-dev/etc/exp/cls_sets.txt"))
+       if l.strip()]              # notbad Table 3: 61 SE + 37 controls
+
+CDIR = os.path.expanduser("~/gits/moot/classify/")
+
+def key(f):
+  """A name that is unique across the corpus.  Two classification sets
+  can share a basename (se/defect/ant.csv and se/static/cooked/ant.csv),
+  so those are keyed by their path under classify/; everything else keeps
+  the basename the other output files already use."""
+  return os.path.relpath(f, CDIR) if f.startswith(CDIR) else os.path.basename(f)
 
 if __name__ == "__main__":
   who, mode = sys.argv[1], sys.argv[2]
   dirs = (["classify"] if mode == "cls" else ["regression", "optimize/config"])
-  files = sorted((f for d in dirs
-                  for f in glob.glob(os.path.expanduser(f"~/gits/moot/{d}/*.csv"))),
+  files = sorted(CLS if mode == "cls" else
+                 [f for d in dirs
+                  for f in glob.glob(os.path.expanduser(f"~/gits/moot/{d}/*.csv"))],
                  key=os.path.getsize)
   done = set()
   if os.getenv("RESUME"):          # a killed sweep keeps what it wrote
     for ln in open(os.environ["RESUME"]):
       if ln.startswith("{"): done.add(json.loads(ln)["file"])
   for f in files:
-    if os.path.basename(f) in done: continue
+    if key(f) in done: continue
     random.seed(1)
     try:
       x = go(f, mode == "cls", who)
     except Exception as e:
       import traceback
-      x = {"file": os.path.basename(f), "ERR": traceback.format_exc()[-200:]}
+      x = {"file": key(f), "ERR": traceback.format_exc()[-200:]}
     if x: print(json.dumps(x), flush=True)

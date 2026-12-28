@@ -1,41 +1,68 @@
 \documentclass[border=6pt]{standalone}
 \usepackage{array,multirow,booktabs,xcolor}
-% rank colours: green is best, red is worst, grey is unranked
+%% rank colours: green is best, red is worst, grey is unranked
 \definecolor{r1}{HTML}{1A7F37}\definecolor{r2}{HTML}{2E6FAF}
 \definecolor{r3}{HTML}{E3A008}\definecolor{r4}{HTML}{D1495B}
 \definecolor{r5}{HTML}{8C2F39}\definecolor{r0}{HTML}{999999}
-% \sbar[rank]{lo}{mid}{hi}: a 40mm strip, coloured by rank.  The bar
-% is mean +- one sd, clipped to the strip, so an end that runs past 0
-% or 100 simply stops there; the dot is the mean.
-\newcommand{\sbar}[4][r1]{\makebox[32mm][l]{%
-  \rlap{\color{black!12}\rule[.6ex]{32mm}{.3pt}}%
-  \rlap{\hspace{#2mm}\color{#1}\rule[.52ex]{\dimexpr#4mm-#2mm}{.45ex}}%
-  \rlap{\hspace{\dimexpr#3mm-.85ex}\color{white}\rule[-.1ex]{1.7ex}{1.9ex}}%
+%% \sbar[rank]{lo}{mid}{hi}: a 40mm strip, coloured by rank.  The bar
+%% is mean +- one sd, clipped to the strip, so an end that runs past 0
+%% or 100 simply stops there; the dot is the mean.
+\newcommand{\sbar}[4][r1]{\makebox[32mm][l]{%%
+  \rlap{\color{black!12}\rule[.6ex]{32mm}{.3pt}}%%
+  \rlap{\hspace{#2mm}\color{#1}\rule[.52ex]{\dimexpr#4mm-#2mm}{.45ex}}%%
+  \rlap{\hspace{\dimexpr#3mm-.85ex}\color{white}\rule[-.1ex]{1.7ex}{1.9ex}}%%
   \rlap{\hspace{\dimexpr#3mm-.6ex}\color{#1}\rule[.1ex]{1.2ex}{1.4ex}}}}
 \begin{document}
 \setlength{\extrarowheight}{1.5pt}
+\begin{tabular}{@{}l@{}}
+\textbf{(a) software engineering (SE) data}\\[3pt]
 \begin{tabular}{llcll rr c}
 \toprule
 task & rank & treatment & mean $\pm$ sd & \makebox[32mm][l]{0\dotfill 50\dotfill 100} & secs & $\times$rules & enuf's avg. attrs \\
 \midrule
-\multirow{9}{*}[0pt]{\shortstack[l]{optimize\\\\[2pt]\footnotesize win\\\\[2pt]60 sets}} & 1 & enuf rules & 52 $\pm$ 30 & \sbar[r1]{7.2}{16.7}{26.1} & 3 & 1.0$\times$ & 4.9 of 9 = 57\% \\
- & 1 & TabICL & 51 $\pm$ 29 & \sbar[r1]{7.2}{16.4}{25.6} & 2,413 & 910.2$\times$ &  \\
- & 1 & LightGBM & 49 $\pm$ 28 & \sbar[r1]{6.6}{15.7}{24.8} & 64 & 24.1$\times$ &  \\
- & 2 & SA & 36 $\pm$ 25 & \sbar[r2]{3.3}{11.4}{19.6} & 3,877 & 1462.6$\times$ &  \\
- & 2 & NSGA3 & 32 $\pm$ 30 & \sbar[r2]{0.6}{10.1}{19.6} & 6,836 & 2578.5$\times$ &  \\
- & 2 & XTREE & 30 $\pm$ 23 & \sbar[r2]{2.0}{9.4}{16.9} & 21 & 8.1$\times$ &  \\
- & 3 & DiCE & 24 $\pm$ 24 & \sbar[r3]{0.0}{7.6}{15.4} & 11,772 & 4440.5$\times$ &  \\
- & 4 & revise & 8 $\pm$ 15 & \sbar[r4]{0.0}{2.7}{7.5} & 4,486 & 1692.3$\times$ &  \\
- & -- & cfrl@1000 (12 sets) & 25 $\pm$ 36 & \sbar[r0]{0.0}{8.2}{19.6} & 16,874 & 6,365$\times$ &  \\
+\multirow{9}{*}[0pt]{\shortstack[l]{optimize\\\\[2pt]\footnotesize win\\\\[2pt]42 sets}} & 1 & TabICL & 58 $\pm$ 26 & \sbar[r1]{10.3}{18.5}{26.7} & 1,471 & 1,180$\times$ &  \\
+ & 1 & enuf rules & 57 $\pm$ 29 & \sbar[r1]{9.1}{18.3}{27.5} & 1 & 1$\times$ & 4.0 of 6 = 61\% \\
+ & 1 & LightGBM & 55 $\pm$ 26 & \sbar[r1]{9.4}{17.7}{26.1} & 43 & 35$\times$ &  \\
+ & 2 & SA & 43 $\pm$ 23 & \sbar[r2]{6.4}{13.8}{21.2} & 2,062 & 1,655$\times$ &  \\
+ & 2 & XTREE & 38 $\pm$ 21 & \sbar[r2]{5.4}{12.0}{18.6} & 11 & 9$\times$ &  \\
+ & 2 & NSGA3 & 35 $\pm$ 31 & \sbar[r2]{1.3}{11.2}{21.2} & 4,113 & 3,301$\times$ &  \\
+ & 3 & DiCE & 27 $\pm$ 24 & \sbar[r3]{0.9}{8.7}{16.6} & 7,301 & 5,860$\times$ &  \\
+ & 4 & revise & 11 $\pm$ 17 & \sbar[r4]{0.0}{3.5}{9.0} & 2,965 & 2,380$\times$ &  \\
+ & -- & cfrl@1000 (8 sets) & 37 $\pm$ 40 & \sbar[r0]{0.0}{11.7}{24.5} & 10,026 & 8,047$\times$ &  \\
 \midrule
-\multirow{3}{*}[0pt]{\shortstack[l]{classification\\\\[2pt]\footnotesize AUC\\\\[2pt]111 sets}} & 1 & TabICL & 89 $\pm$ 15 & \sbar[r1]{23.4}{28.4}{32.0} & 712 & 65.2$\times$ &  \\
- & 1 & LightGBM & 85 $\pm$ 18 & \sbar[r1]{21.5}{27.1}{32.0} & 16 & 1.5$\times$ &  \\
- & 2 & enuf rules & 82 $\pm$ 15 & \sbar[r2]{21.5}{26.4}{31.2} & 11 & 1.0$\times$ & 15.3 of 21 = 82\% \\
+\multirow{3}{*}[0pt]{\shortstack[l]{classification\\\\[2pt]\footnotesize AUC\\\\[2pt]61 sets}} & 1 & TabICL & 82 $\pm$ 9 & \sbar[r1]{23.2}{26.2}{29.2} & 175 & 146$\times$ &  \\
+ & 2 & LightGBM & 78 $\pm$ 11 & \sbar[r2]{21.6}{25.0}{28.4} & 1 & $<$1$\times$ &  \\
+ & 2 & enuf rules & 76 $\pm$ 10 & \sbar[r2]{21.3}{24.3}{27.4} & 1 & 1$\times$ & 14.7 of 23 = 64\% \\
 \midrule
-\multirow{3}{*}[0pt]{\shortstack[l]{regression\\\\[2pt]\footnotesize $1-\mathrm{MAE}/\mathrm{MAE}_0$\\\\[2pt]94 sets}} & 1 & TabICL & 62 $\pm$ 31 & \sbar[r1]{9.7}{19.7}{29.8} & 398 & 100.0$\times$ &  \\
- & 1 & enuf rules & 52 $\pm$ 30 & \sbar[r1]{7.0}{16.5}{26.1} & 4 & 1.0$\times$ & 2.3 of 9 = 32\% \\
- & 1 & LightGBM & 51 $\pm$ 36 & \sbar[r1]{4.7}{16.2}{27.7} & 3 & 0.8$\times$ &  \\
+\multirow{3}{*}[0pt]{\shortstack[l]{regression\\\\[2pt]\footnotesize $1-\mathrm{MAE}/\mathrm{MAE}_0$\\\\[2pt]35 sets}} & 1 & TabICL & 82 $\pm$ 21 & \sbar[r1]{19.6}{26.3}{32.0} & 139 & 96$\times$ &  \\
+ & 1 & LightGBM & 77 $\pm$ 25 & \sbar[r1]{16.6}{24.6}{32.0} & 1 & $<$1$\times$ &  \\
+ & 2 & enuf rules & 75 $\pm$ 23 & \sbar[r2]{16.7}{24.0}{31.3} & 1 & 1$\times$ & 1.9 of 6 = 32\% \\
 \bottomrule
-
+\end{tabular}
+\\[14pt]
+\textbf{(b) non-SE data}\\[3pt]
+\begin{tabular}{llcll rr c}
+\toprule
+task & rank & treatment & mean $\pm$ sd & \makebox[32mm][l]{0\dotfill 50\dotfill 100} & secs & $\times$rules & enuf's avg. attrs \\
+\midrule
+\multirow{9}{*}[0pt]{\shortstack[l]{optimize\\\\[2pt]\footnotesize win\\\\[2pt]18 sets}} & 1 & enuf rules & 40 $\pm$ 29 & \sbar[r1]{3.6}{12.8}{22.0} & 1 & 1$\times$ & 8.5 of 20 = 35\% \\
+ & 1 & TabICL & 36 $\pm$ 30 & \sbar[r1]{1.9}{11.5}{21.2} & 942 & 671$\times$ &  \\
+ & 1 & LightGBM & 34 $\pm$ 29 & \sbar[r1]{1.7}{10.9}{20.1} & 20 & 15$\times$ &  \\
+ & 1 & NSGA3 & 23 $\pm$ 26 & \sbar[r1]{0.0}{7.5}{15.7} & 2,723 & 1,938$\times$ &  \\
+ & 2 & SA & 18 $\pm$ 22 & \sbar[r2]{0.0}{5.9}{13.0} & 1,815 & 1,292$\times$ &  \\
+ & 2 & DiCE & 16 $\pm$ 23 & \sbar[r2]{0.0}{5.0}{12.4} & 4,471 & 3,182$\times$ &  \\
+ & 2 & XTREE & 11 $\pm$ 19 & \sbar[r2]{0.0}{3.5}{9.4} & 11 & 7$\times$ &  \\
+ & 3 & revise & 3 $\pm$ 5 & \sbar[r3]{0.0}{0.9}{2.6} & 1,521 & 1,082$\times$ &  \\
+ & -- & cfrl@1000 (4 sets) & 3 $\pm$ 6 & \sbar[r0]{0.0}{1.0}{2.9} & 6,848 & 4,874$\times$ &  \\
+\midrule
+\multirow{3}{*}[0pt]{\shortstack[l]{classification\\\\[2pt]\footnotesize AUC\\\\[2pt]37 sets}} & 1 & TabICL & 90 $\pm$ 9 & \sbar[r1]{25.7}{28.7}{31.6} & 109 & 66$\times$ &  \\
+ & 1 & LightGBM & 87 $\pm$ 10 & \sbar[r1]{24.3}{27.7}{31.0} & 2 & 1$\times$ &  \\
+ & 2 & enuf rules & 83 $\pm$ 9 & \sbar[r2]{23.5}{26.4}{29.3} & 2 & 1$\times$ & 10.0 of 17 = 84\% \\
+\midrule
+\multirow{3}{*}[0pt]{\shortstack[l]{regression\\\\[2pt]\footnotesize $1-\mathrm{MAE}/\mathrm{MAE}_0$\\\\[2pt]59 sets}} & 1 & TabICL & 50 $\pm$ 30 & \sbar[r1]{6.1}{15.9}{25.6} & 259 & 102$\times$ &  \\
+ & 1 & enuf rules & 38 $\pm$ 25 & \sbar[r1]{4.2}{12.1}{20.0} & 3 & 1$\times$ & 2.7 of 9 = 35\% \\
+ & 1 & LightGBM & 35 $\pm$ 32 & \sbar[r1]{0.9}{11.2}{21.4} & 2 & $<$1$\times$ &  \\
+\bottomrule
+\end{tabular}
 \end{tabular}
 \end{document}

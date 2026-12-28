@@ -1,120 +1,98 @@
-{"file": "shuttle.landing.control.csv", "rows": 15, "enuf forest": 0.0, "rules": 0.0}
-{"file": "trains.csv", "rows": 10, "enuf forest": 50.0, "rules": 53.8}
-{"file": "weather.csv", "rows": 14, "enuf forest": 50.0, "rules": 38.0}
-{"file": "weathernom.csv", "rows": 28, "enuf forest": 81.4, "rules": 71.8}
-{"file": "labor.csv", "rows": 57, "enuf forest": 91.9, "rules": 88.6}
-{"file": "spect.train.csv", "rows": 80, "enuf forest": 63.8, "rules": 70.2}
-{"file": "postoperative.patient.data.csv", "rows": 90, "enuf forest": 33.3, "rules": 29.9}
-{"file": "iris.csv", "rows": 150, "enuf forest": 99.2, "rules": 95.8}
-{"file": "tae.csv", "rows": 151, "enuf forest": 68.1, "rules": 65.2}
-{"file": "bridges.version1.csv", "rows": 107, "enuf forest": 81.9, "rules": 82.7}
-{"file": "bridges.version2.csv", "rows": 107, "enuf forest": 81.9, "rules": 79.8}
-{"file": "spect.test.csv", "rows": 187, "enuf forest": 74.5, "rules": 76.5}
-{"file": "zoo.csv", "rows": 101, "enuf forest": 96.9, "rules": 95.2}
-{"file": "haberman.csv", "rows": 306, "enuf forest": 67.2, "rules": 66.9}
-{"file": "spectf.train.csv", "rows": 80, "enuf forest": 76.4, "rules": 79.3}
-{"file": "solar.flare1.csv", "rows": 323, "enuf forest": 75.8, "rules": 79.4}
-{"file": "hepatitis.csv", "rows": 155, "enuf forest": 85.3, "rules": 85.6}
-{"file": "wine.csv", "rows": 178, "enuf forest": 99.6, "rules": 98.6}
-{"file": "lymph.csv", "rows": 148, "enuf forest": 89.7, "rules": 91.1}
-{"file": "balance.scale.csv", "rows": 625, "enuf forest": 81.9, "rules": 76.9}
-{"file": "glass.csv", "rows": 214, "enuf forest": 88.2, "rules": 84.9}
-{"file": "heart.statlog.csv", "rows": 270, "enuf forest": 85.4, "rules": 90.5}
-{"file": "ecoli.csv", "rows": 336, "enuf forest": 86.2, "rules": 85.4}
-{"file": "heart.h.csv", "rows": 294, "enuf forest": 88.8, "rules": 90.4}
-{"file": "flags.csv", "rows": 194, "enuf forest": 72.4, "rules": 77.4}
-{"file": "breast.cancer.csv", "rows": 286, "enuf forest": 68.6, "rules": 70.2}
-{"file": "blood-transfusion-service-center.csv", "rows": 748, "enuf forest": 69.3, "rules": 68.5}
-{"file": "breastcancer.csv", "rows": 286, "enuf forest": 68.6, "rules": 70.2}
-{"file": "vote.csv", "rows": 435, "enuf forest": 97.6, "rules": 97.1}
-{"file": "heart.c.csv", "rows": 303, "enuf forest": 88.9, "rules": 91.8}
-{"file": "column2C.csv", "rows": 310, "enuf forest": 88.2, "rules": 81.6}
-{"file": "autos.csv", "rows": 205, "enuf forest": 88.8, "rules": 84.5}
-{"file": "column3C.csv", "rows": 310, "enuf forest": 92.0, "rules": 86.8}
-{"file": "breast.w.csv", "rows": 699, "enuf forest": 99.2, "rules": 99.2}
-{"file": "analcatdata_dmft.csv", "rows": 797, "enuf forest": 55.9, "rules": 57.6}
-{"file": "primary.tumor.csv", "rows": 339, "enuf forest": 75.1, "rules": 74.9}
-{"file": "ilpd.csv", "rows": 583, "enuf forest": 72.9, "rules": 72.3}
-{"file": "colic.orig.csv", "rows": 368, "enuf forest": 76.3, "rules": 73.1}
-{"file": "solar.flare2.csv", "rows": 1066, "enuf forest": 78.4, "rules": 81.7}
-{"file": "dermatology.csv", "rows": 366, "enuf forest": 99.3, "rules": 98.6}
-{"file": "tic-tac-toe.csv", "rows": 958, "enuf forest": 82.3, "rules": 75.9}
-{"file": "sponge.csv", "rows": 76, "enuf forest": 64.7, "rules": 76.5}
-{"file": "spectf.test.csv", "rows": 269, "enuf forest": 81.1, "rules": 78.9}
-{"file": "credit.a.csv", "rows": 690, "enuf forest": 91.4, "rules": 91.1}
-{"file": "dresses-sales.csv", "rows": 500, "enuf forest": 57.1, "rules": 59.2}
-{"file": "audiology.csv", "rows": 226, "enuf forest": 79.9, "rules": 84.6}
-{"file": "diabetes.csv", "rows": 768, "enuf forest": 81.0, "rules": 80.1}
-{"file": "cmc.csv", "rows": 1473, "enuf forest": 68.6, "rules": 66.8}
-{"file": "kc2.csv", "rows": 522, "enuf forest": 84.3, "rules": 84.3}
-{"file": "colic.csv", "rows": 368, "enuf forest": 82.8, "rules": 86.4}
-{"file": "banknote-authentication.csv", "rows": 1372, "enuf forest": 99.4, "rules": 93.8}
-{"file": "ionosphere.csv", "rows": 351, "enuf forest": 96.3, "rules": 93.3}
-{"file": "anneal.csv", "rows": 898, "enuf forest": 98.4, "rules": 90.4}
-{"file": "anneal.orig.csv", "rows": 898, "enuf forest": 98.4, "rules": 90.4}
-{"file": "sonar.csv", "rows": 208, "enuf forest": 79.7, "rules": 78.1}
-{"file": "car.csv", "rows": 1728, "enuf forest": 96.7, "rules": 94.4}
-{"file": "eucalyptus.csv", "rows": 736, "enuf forest": 85.5, "rules": 80.6}
-{"file": "vehicle.csv", "rows": 846, "enuf forest": 88.2, "rules": 79.8}
-{"file": "german.csv", "rows": 1000, "enuf forest": 71.7, "rules": 73.4}
-{"file": "cylinder.bands.csv", "rows": 540, "enuf forest": 81.2, "rules": 72.3}
-{"file": "wdbc.csv", "rows": 569, "enuf forest": 98.8, "rules": 98.1}
-{"file": "pc1.csv", "rows": 1109, "enuf forest": 81.6, "rules": 73.7}
-{"file": "climate-model-simulation-crashes.csv", "rows": 540, "enuf forest": 44.1, "rules": 46.5}
-{"file": "credit.g.csv", "rows": 1000, "enuf forest": 73.9, "rules": 75.1}
-{"file": "vowel.csv", "rows": 990, "enuf forest": 96.5, "rules": 90.6}
-{"file": "analcatdata_authorship.csv", "rows": 841, "enuf forest": 99.8, "rules": 99.4}
-{"file": "mfeat-morphological.csv", "rows": 2000, "enuf forest": 95.5, "rules": 94.0}
-{"file": "qsar-biodeg.csv", "rows": 1055, "enuf forest": 87.4, "rules": 84.7}
-{"file": "kc1.csv", "rows": 2109, "enuf forest": 80.4, "rules": 78.8}
-{"file": "soybean.csv", "rows": 683, "enuf forest": 99.1, "rules": 98.8}
-{"file": "pc4.csv", "rows": 1458, "enuf forest": 82.8, "rules": 82.9}
-{"file": "pc3.csv", "rows": 1563, "enuf forest": 79.5, "rules": 78.1}
-{"file": "kr.vs.kp.csv", "rows": 3196, "enuf forest": 90.1, "rules": 92.2}
-{"file": "page.blocks.csv", "rows": 5473, "enuf forest": 98.5, "rules": 95.5}
-{"file": "wilt.csv", "rows": 4839, "enuf forest": 95.2, "rules": 90.8}
-{"file": "phoneme.csv", "rows": 5404, "enuf forest": 88.8, "rules": 85.5}
-{"file": "sick.csv", "rows": 3772, "enuf forest": 93.9, "rules": 92.7}
-{"file": "hypothyroid.csv", "rows": 3772, "enuf forest": 91.0, "rules": 89.4}
-{"file": "mushroom.csv", "rows": 8124, "enuf forest": 99.8, "rules": 97.2}
-{"file": "arrhythmia.csv", "rows": 452, "enuf forest": 74.3, "rules": 78.9}
-{"file": "churn.csv", "rows": 5000, "enuf forest": 76.4, "rules": 75.9}
-{"file": "steel-plates-fault.csv", "rows": 1941, "enuf forest": 91.6, "rules": 88.7}
-{"file": "segment.csv", "rows": 2310, "enuf forest": 99.4, "rules": 94.4}
-{"file": "spectrometer.csv", "rows": 531, "enuf forest": 82.2, "rules": 81.3}
-{"file": "spambase.csv", "rows": 4601, "enuf forest": 93.8, "rules": 93.3}
-{"file": "jungle_chess_2pcs_raw_endgame_complete.csv", "rows": 44819, "enuf forest": 85.6, "rules": 80.8}
-{"file": "splice.csv", "rows": 3190, "enuf forest": 88.5, "rules": 97.9}
-{"file": "PhishingWebsites.csv", "rows": 11055, "enuf forest": 96.7, "rules": 96.3}
-{"file": "wall-robot-navigation.csv", "rows": 5456, "enuf forest": 96.6, "rules": 93.5}
-{"file": "jm1.csv", "rows": 10885, "enuf forest": 68.7, "rules": 69.0}
-{"file": "ozone-level-8hr.csv", "rows": 2534, "enuf forest": 85.5, "rules": 81.1}
-{"file": "MiceProtein.csv", "rows": 1080, "enuf forest": 98.8, "rules": 98.8}
-{"file": "nursery.csv", "rows": 12960, "enuf forest": 95.6, "rules": 94.7}
-{"file": "pendigits.csv", "rows": 10992, "enuf forest": 99.6, "rules": 94.9}
-{"file": "waveform5000.csv", "rows": 5000, "enuf forest": 90.9, "rules": 91.2}
-{"file": "semeion.csv", "rows": 1593, "enuf forest": 96.8, "rules": 95.3}
-{"file": "optdigits.csv", "rows": 5620, "enuf forest": 99.0, "rules": 97.1}
-{"file": "dna.csv", "rows": 3186, "enuf forest": 86.7, "rules": 96.9}
-{"file": "mfeat-zernike.csv", "rows": 2000, "enuf forest": 94.8, "rules": 91.4}
-{"file": "mfeat-pixel.csv", "rows": 2000, "enuf forest": 99.0, "rules": 97.0}
-{"file": "mfeat-karhunen.csv", "rows": 2000, "enuf forest": 97.0, "rules": 97.1}
-{"file": "cnae-9.csv", "rows": 1080, "enuf forest": 60.8, "rules": 69.6}
-{"file": "satimage.csv", "rows": 6430, "enuf forest": 97.8, "rules": 91.8}
-{"file": "mfeat-fourier.csv", "rows": 2000, "enuf forest": 92.6, "rules": 93.5}
-{"file": "COMPAS53.csv", "rows": 7102, "enuf forest": 70.4, "rules": 69.1}
-{"file": "mfeat-factors.csv", "rows": 2000, "enuf forest": 99.2, "rules": 97.7}
-{"file": "texture.csv", "rows": 5500, "enuf forest": 99.5, "rules": 94.3}
-{"file": "electricity.csv", "rows": 45312, "enuf forest": 80.8, "rules": 77.4}
-{"file": "letter.csv", "rows": 20000, "enuf forest": 97.7, "rules": 91.7}
-{"file": "first-order-theorem-proving.csv", "rows": 6118, "enuf forest": 74.7, "rules": 66.4}
-{"file": "bank-marketing.csv", "rows": 45211, "enuf forest": 83.7, "rules": 82.3}
-{"file": "GesturePhaseSegmentationProcessed.csv", "rows": 9873, "enuf forest": 75.2, "rules": 75.0}
-{"file": "adult.csv", "rows": 48842, "enuf forest": 86.6, "rules": 84.9}
-{"file": "Internet-Advertisements.csv", "rows": 3279, "enuf forest": 84.5, "rules": 91.5}
-{"file": "madelon.csv", "rows": 2600, "enuf forest": 50.8, "rules": 59.7}
-{"file": "nomao.csv", "rows": 34465, "enuf forest": 96.2, "rules": 94.4}
-{"file": "Bioresponse.csv", "rows": 3751, "enuf forest": 70.3, "rules": 75.5}
-{"file": "har.csv", "rows": 10299, "enuf forest": 96.4, "rules": 91.7}
-{"file": "mnist_1.csv", "rows": 10000, "enuf forest": 97.4, "rules": 90.8}
-{"file": "isolet.csv", "rows": 7797, "enuf forest": 97.4, "rules": 97.3}
+{"file": "hepatitis.csv", "rows": 155, "rules": 85.6}
+{"file": "se/defect/log4j-1.1.csv", "rows": 109, "rules": 81.8}
+{"file": "se/defect/ivy-1.1.csv", "rows": 111, "rules": 73.3}
+{"file": "spect.test.csv", "rows": 187, "rules": 76.5}
+{"file": "balance.scale.csv", "rows": 625, "rules": 76.9}
+{"file": "blood-transfusion-service-center.csv", "rows": 748, "rules": 68.4}
+{"file": "se/defect/log4j-1.0.csv", "rows": 135, "rules": 81.5}
+{"file": "glass.csv", "rows": 214, "rules": 84.9}
+{"file": "se/defect/redaktor.csv", "rows": 176, "rules": 73.5}
+{"file": "se/defect/arc.csv", "rows": 234, "rules": 68.2}
+{"file": "breast.cancer.csv", "rows": 286, "rules": 70.2}
+{"file": "ecoli.csv", "rows": 336, "rules": 85.4}
+{"file": "se/defect/synapse-1.0.csv", "rows": 157, "rules": 80.1}
+{"file": "vote.csv", "rows": 435, "rules": 97.1}
+{"file": "heart.c.csv", "rows": 303, "rules": 91.8}
+{"file": "se/smells/DataClass.csv", "rows": 119, "rules": 62.7}
+{"file": "breast.w.csv", "rows": 699, "rules": 99.2}
+{"file": "se/defect/lucene-2.0.csv", "rows": 195, "rules": 72.4}
+{"file": "se/defect/velocity-1.4.csv", "rows": 196, "rules": 75.4}
+{"file": "se/defect/log4j-1.2.csv", "rows": 205, "rules": 71.5}
+{"file": "ilpd.csv", "rows": 583, "rules": 72.4}
+{"file": "se/static/cooked/commons.csv", "rows": 200, "rules": 96.1}
+{"file": "se/smells/GodClass.csv", "rows": 139, "rules": 99.4}
+{"file": "se/smells/LongMethod.csv", "rows": 109, "rules": 62.9}
+{"file": "se/smells/FeatureEnvy.csv", "rows": 109, "rules": 98.4}
+{"file": "autos.csv", "rows": 205, "rules": 84.5}
+{"file": "se/defect/velocity-1.5.csv", "rows": 214, "rules": 70.7}
+{"file": "tic-tac-toe.csv", "rows": 958, "rules": 76.2}
+{"file": "se/defect/ivy-1.4.csv", "rows": 241, "rules": 62.2}
+{"file": "se/defect/synapse-1.1.csv", "rows": 222, "rules": 75.8}
+{"file": "se/defect/poi-1.5.csv", "rows": 237, "rules": 73.3}
+{"file": "se/defect/velocity-1.6.csv", "rows": 229, "rules": 73.4}
+{"file": "solar.flare2.csv", "rows": 1066, "rules": 81.6}
+{"file": "se/defect/lucene-2.2.csv", "rows": 247, "rules": 66.3}
+{"file": "se/defect/synapse-1.2.csv", "rows": 256, "rules": 76.3}
+{"file": "se/defect/jedit-3.2.csv", "rows": 272, "rules": 82.1}
+{"file": "se/defect/jedit-4.1.csv", "rows": 312, "rules": 81.3}
+{"file": "diabetes.csv", "rows": 768, "rules": 80.2}
+{"file": "se/defect/poi-2.0.csv", "rows": 314, "rules": 77.0}
+{"file": "credit.a.csv", "rows": 690, "rules": 91.1}
+{"file": "se/defect/jedit-4.0.csv", "rows": 306, "rules": 80.3}
+{"file": "se/defect/camel-1.0.csv", "rows": 339, "rules": 69.4}
+{"file": "se/defect/ivy-2.0.csv", "rows": 352, "rules": 80.2}
+{"file": "se/defect/lucene-2.4.csv", "rows": 340, "rules": 71.8}
+{"file": "se/defect/jedit-4.2.csv", "rows": 367, "rules": 83.9}
+{"file": "colic.csv", "rows": 368, "rules": 86.4}
+{"file": "cmc.csv", "rows": 1473, "rules": 66.9}
+{"file": "se/defect/prop.csv", "rows": 660, "rules": 72.8}
+{"file": "se/defect/poi-2.5.csv", "rows": 385, "rules": 84.6}
+{"file": "primary.tumor.csv", "rows": 339, "rules": 74.9}
+{"file": "se/defect/xerces-1.2.csv", "rows": 440, "rules": 69.2}
+{"file": "se/defect/xerces-1.3.csv", "rows": 453, "rules": 78.8}
+{"file": "se/defect/poi-3.0.csv", "rows": 442, "rules": 85.7}
+{"file": "car.csv", "rows": 1728, "rules": 94.4}
+{"file": "se/defect/jedit-4.3.csv", "rows": 492, "rules": 74.0}
+{"file": "se/defect/ant.csv", "rows": 745, "rules": 82.3}
+{"file": "se/defect/tomcat.csv", "rows": 858, "rules": 82.2}
+{"file": "se/defect/xerces-1.4.csv", "rows": 588, "rules": 94.6}
+{"file": "ionosphere.csv", "rows": 351, "rules": 93.3}
+{"file": "se/defect/camel-1.2.csv", "rows": 608, "rules": 57.7}
+{"file": "sonar.csv", "rows": 208, "rules": 78.1}
+{"file": "audiology.csv", "rows": 226, "rules": 84.6}
+{"file": "vehicle.csv", "rows": 846, "rules": 79.8}
+{"file": "german.csv", "rows": 1000, "rules": 73.8}
+{"file": "se/defect/xalan-2.4.csv", "rows": 723, "rules": 78.3}
+{"file": "se/issues/7/deeplearning.csv", "rows": 1434, "rules": 66.5}
+{"file": "eucalyptus.csv", "rows": 736, "rules": 80.6}
+{"file": "cylinder.bands.csv", "rows": 540, "rules": 72.3}
+{"file": "se/defect/camel-1.4.csv", "rows": 872, "rules": 69.6}
+{"file": "se/issues/7/cloudstack.csv", "rows": 1551, "rules": 60.1}
+{"file": "se/defect/xalan-2.5.csv", "rows": 803, "rules": 65.4}
+{"file": "se/defect/xalan-2.6.csv", "rows": 885, "rules": 81.4}
+{"file": "se/defect/xalan-2.7.csv", "rows": 909, "rules": 87.9}
+{"file": "wdbc.csv", "rows": 569, "rules": 98.1}
+{"file": "se/issues/7/cocoon.csv", "rows": 2045, "rules": 89.9}
+{"file": "se/defect/camel-1.6.csv", "rows": 965, "rules": 65.4}
+{"file": "credit.g.csv", "rows": 1000, "rules": 75.4}
+{"file": "se/static/cooked/jmeter.csv", "rows": 1185, "rules": 74.5}
+{"file": "se/static/cooked/maven.csv", "rows": 1422, "rules": 88.4}
+{"file": "sick.csv", "rows": 3772, "rules": 92.7}
+{"file": "se/issues/7/hive.csv", "rows": 5648, "rules": 78.5}
+{"file": "se/issues/7/camel.csv", "rows": 5056, "rules": 81.6}
+{"file": "se/issues/7/qpid.csv", "rows": 5475, "rules": 68.5}
+{"file": "hypothyroid.csv", "rows": 3772, "rules": 89.4}
+{"file": "se/issues/7/ofbiz.csv", "rows": 6177, "rules": 56.2}
+{"file": "soybean.csv", "rows": 683, "rules": 98.8}
+{"file": "se/issues/7/node.csv", "rows": 6207, "rules": 65.3}
+{"file": "churn.csv", "rows": 5000, "rules": 77.0}
+{"file": "se/static/cooked/tomcat.csv", "rows": 2499, "rules": 67.8}
+{"file": "se/static/cooked/ant.csv", "rows": 2437, "rules": 80.3}
+{"file": "se/static/cooked/cassandra.csv", "rows": 2959, "rules": 82.3}
+{"file": "se/static/cooked/lucene-solr.csv", "rows": 4581, "rules": 68.6}
+{"file": "se/static/cooked/derby.csv", "rows": 5170, "rules": 81.3}
+{"file": "COMPAS53.csv", "rows": 7102, "rules": 68.8}
+{"file": "se/issues/7/hadoop.csv", "rows": 12191, "rules": 78.0}
+{"file": "electricity.csv", "rows": 45312, "rules": 77.8}
+{"file": "adult.csv", "rows": 48842, "rules": 84.9}
+{"file": "bank-marketing.csv", "rows": 45211, "rules": 82.7}

@@ -32,7 +32,7 @@ def cls_go(file):
     t0 = time.time()
     for r in test: g(r)
     out[nm] = round(t + time.time() - t0, 3)
-  return {"file": os.path.basename(file), "rows": len(rows),
+  return {"file": key(file), "rows": len(rows),
           "cols": len(tbl.cols.names), **out}
 
 def reg_go(file):
@@ -50,19 +50,33 @@ def reg_go(file):
     t0 = time.time()
     for r in test: g(r)
     out[nm] = round(t + time.time() - t0, 3)
-  return {"file": os.path.basename(file), "rows": len(rows),
+  return {"file": key(file), "rows": len(rows),
           "cols": len(tbl.cols.names), **out}
+
+CLS = [l.strip() for l in
+       open(os.path.expanduser("~/gh/enuf-dev/etc/exp/cls_sets.txt"))
+       if l.strip()]              # notbad Table 3: 61 SE + 37 controls
+
+CDIR = os.path.expanduser("~/gits/moot/classify/")
+
+def key(f):
+  """A name that is unique across the corpus.  Two classification sets
+  can share a basename (se/defect/ant.csv and se/static/cooked/ant.csv),
+  so those are keyed by their path under classify/; everything else keeps
+  the basename the other output files already use."""
+  return os.path.relpath(f, CDIR) if f.startswith(CDIR) else os.path.basename(f)
 
 if __name__ == "__main__":
   mode = sys.argv[1]
   dirs = ["classify"] if mode == "cls" else ["regression", "optimize/config"]
-  files = sorted((f for d in dirs
-                  for f in glob.glob(os.path.expanduser(f"~/gits/moot/{d}/*.csv"))),
+  files = sorted(CLS if mode == "cls" else
+                 [f for d in dirs
+                  for f in glob.glob(os.path.expanduser(f"~/gits/moot/{d}/*.csv"))],
                  key=os.path.getsize)
   if len(sys.argv) > 2: files = files[:int(sys.argv[2])]
   for f in files:
     try:
       x = (cls_go if mode == "cls" else reg_go)(f)
     except Exception as e:
-      x = {"file": os.path.basename(f), "ERR": repr(e)[:100]}
+      x = {"file": key(f), "ERR": repr(e)[:100]}
     if x: print(json.dumps(x), flush=True)

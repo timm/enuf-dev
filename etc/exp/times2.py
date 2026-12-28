@@ -40,7 +40,7 @@ def go(file, cla, who):
   if len(keep) < 20: return None
   wide = min(4000, len(keep) // 2) * len(tbl.cols.names)
   if wide > CELLS:
-    return {"file": os.path.basename(file), "SKIP": wide}
+    return {"file": key(file), "SKIP": wide}
   nums = [a for a in tbl.cols.x if type(tbl.cols.all[a]) is not dict]
   syms = [a for a in tbl.cols.x if type(tbl.cols.all[a]) is dict]
   code = {}
@@ -59,17 +59,31 @@ def go(file, cla, who):
   t0 = time.time()
   m = arm(who, cla); m.fit(Xa, ya)
   (m.predict_proba if cla else m.predict)(Xb)
-  return {"file": os.path.basename(file), "rows": len(train),
+  return {"file": key(file), "rows": len(train),
           "cols": len(tbl.cols.names), who: round(time.time() - t0, 3)}
+
+CLS = [l.strip() for l in
+       open(os.path.expanduser("~/gh/enuf-dev/etc/exp/cls_sets.txt"))
+       if l.strip()]              # notbad Table 3: 61 SE + 37 controls
+
+CDIR = os.path.expanduser("~/gits/moot/classify/")
+
+def key(f):
+  """A name that is unique across the corpus.  Two classification sets
+  can share a basename (se/defect/ant.csv and se/static/cooked/ant.csv),
+  so those are keyed by their path under classify/; everything else keeps
+  the basename the other output files already use."""
+  return os.path.relpath(f, CDIR) if f.startswith(CDIR) else os.path.basename(f)
 
 if __name__ == "__main__":
   who, mode = sys.argv[1], sys.argv[2]
   dirs = ["classify"] if mode == "cls" else ["regression", "optimize/config"]
-  files = sorted((f for d in dirs
-                  for f in glob.glob(os.path.expanduser(f"~/gits/moot/{d}/*.csv"))),
+  files = sorted(CLS if mode == "cls" else
+                 [f for d in dirs
+                  for f in glob.glob(os.path.expanduser(f"~/gits/moot/{d}/*.csv"))],
                  key=os.path.getsize)
   if len(sys.argv) > 3: files = files[:int(sys.argv[3])]
   for f in files:
     try: x = go(f, mode == "cls", who)
-    except Exception as e: x = {"file": os.path.basename(f), "ERR": repr(e)[:90]}
+    except Exception as e: x = {"file": key(f), "ERR": repr(e)[:90]}
     if x: print(json.dumps(x), flush=True)
