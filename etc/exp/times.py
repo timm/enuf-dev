@@ -10,7 +10,7 @@ Usage: python3 -B etc/exp/times.py cls|reg [N]       (json per set)
 import glob, json, os, sys, time
 sys.path.insert(0, os.path.expanduser("~/gh/enuf-dev"))
 from classify import perClass, rules as crules
-from data import disty, mean, Tbl
+from data import disty, mean, Sym, Tbl
 from lib import csv, xval
 from regress import rules as rrules
 
@@ -39,7 +39,7 @@ def reg_go(file):
   tbl = Tbl(csv(file)); at = tbl.cols.klass
   if at is None and len(tbl.cols.y) == 1: at = next(iter(tbl.cols.y))
   multi = at is None and len(tbl.cols.y) > 1
-  if not multi and (at is None or type(tbl.cols.all[at]) is dict): return None
+  if not multi and (at is None or type(tbl.cols.all[at]) is Sym): return None
   y = (lambda r: disty(tbl, r)) if multi else (lambda r: r[at])
   rows0 = [r for r in tbl.rows if y(r) != "?"]
   train, test = next(iter(xval(rows0, 5)))

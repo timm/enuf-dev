@@ -6,7 +6,7 @@ import glob, json, os, sys, multiprocessing
 sys.path.insert(0, os.path.expanduser("~/gh/enuf-dev"))
 import groups
 from classify import perClass, weigh as cweigh, vote as cvote
-from data import adds, disty, mean, Sym, Tbl
+from data import adds, disty, index, mean, Sym, Tbl
 from lib import csv, xval
 from regress import weigh as rweigh, vote as rvote
 from stats import auc
@@ -22,7 +22,7 @@ def capped(w, n):
           if v and isinstance(v[0], dict) else cut(w))
 
 def rules(tbl, rows, y, weigh, vote, cuts, n, grouped):
-  bs, at_ = groups.index(tbl, cuts)
+  bs, at_ = index(tbl, cuts)
   idx = {id(r): at_(r) for r in tbl.rows}
   ys = [y(r) for r in rows]
   def mk(rs, yy):
@@ -56,7 +56,7 @@ def reg_go(file):
     tbl = Tbl(csv(file)); at = tbl.cols.klass
     if at is None and len(tbl.cols.y) == 1: at = next(iter(tbl.cols.y))
     multi = at is None and len(tbl.cols.y) > 1
-    if not multi and (at is None or type(tbl.cols.all[at]) is dict): return None
+    if not multi and (at is None or type(tbl.cols.all[at]) is Sym): return None
     y = (lambda r: disty(tbl, r)) if multi else (lambda r: r[at])
     cuts = 10 if len(tbl.rows) >= 500 else 5
     out = {}

@@ -7,7 +7,7 @@ Usage: python3 -B etc/exp/groups.py [N]"""
 import glob, json, os, sys, multiprocessing
 sys.path.insert(0, os.path.expanduser("~/gh/enuf-dev"))
 from classify import perClass
-from data import disty, mean, Tbl
+from data import disty, mean, Sym, Tbl
 from lib import csv, xval
 from regress import rules
 
@@ -16,7 +16,7 @@ def go(file):
     tbl = Tbl(csv(file)); at = tbl.cols.klass
     if at is None and len(tbl.cols.y) == 1: at = next(iter(tbl.cols.y))
     multi = at is None and len(tbl.cols.y) > 1
-    if not multi and (at is None or type(tbl.cols.all[at]) is dict):
+    if not multi and (at is None or type(tbl.cols.all[at]) is Sym):
       return None
     y = (lambda r: disty(tbl, r)) if multi else (lambda r: r[at])
     out = {}

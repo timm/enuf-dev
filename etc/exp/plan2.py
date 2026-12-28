@@ -20,9 +20,10 @@ Usage: python3 -B etc/exp/plan2.py [N]
 """
 import glob, json, math, os, sys, multiprocessing
 sys.path.insert(0, os.path.expanduser("~/gh/enuf-dev"))
-from data import disty, mean, Tbl, validate, win
+from data import disty, mean, Tbl
+from optimize import validate, win
 from lib import csv, xval
-from groups import within, xbins
+from data import within, xbins
 
 TOP, BINS, LABEL, CHECK, REPEATS = 4, 5, 45, 5, 20
 

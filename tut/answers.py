@@ -1,7 +1,10 @@
 #!/usr/bin/env -S python3 -B
 # vim: set et ts=2 sw=2 sts=2 cc=75 :
 # answers.py : worked solutions to the exercises in docs/enuf-tut.html.
-# Try the lesson first. Then: python3 -B answers.py --leak
+# Try the lesson first. Then: python3 -B tut/answers.py --leak
+import os, sys                       # enuf.py lives one level up
+sys.path.insert(0, os.path.dirname(os.path.dirname(
+  os.path.abspath(__file__))))
 from enuf import *
 
 def test_goals():

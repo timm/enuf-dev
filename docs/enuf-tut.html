@@ -213,7 +213,7 @@ print(<span class="str">" ..."</span>)
  <div class="kicker">03 · Bottom-up walkthrough</div>
  <h2>Seven lessons, each with five minutes of homework</h2>
  <p>Every lesson ends in a change you can make and measure. First:
- <code>cp my.py mine.py</code> — that file already imports everything.</p>
+ <code>cp tut/my.py tut/mine.py</code> — that file already imports everything.</p>
  
 <article class="lesson" id="L1">
   <header><h3>1. The header is the schema</h3><span class="badge">DATA · Layer 0</span></header>
@@ -239,16 +239,16 @@ print(<span class="str">" ..."</span>)
   <div class="try">
     <h4>Try it &middot; 5 minutes</h4>
     <p class="st"><b>1 &middot; Run this</b> &mdash; copy the whole line.</p>
-    <pre><code>python3 -B my.py --rows</code></pre>
+    <pre><code>python3 -B tut/my.py --rows</code></pre>
     <p class="st"><b>2 &middot; You should see</b><br>
        <code>398 rows, 4 x columns, 3 goals</code></p>
-    <p class="st"><b>3 &middot; Change one thing</b><br>Point it at another table:<br><code>python3 -B my.py --file
+    <p class="st"><b>3 &middot; Change one thing</b><br>Point it at another table:<br><code>python3 -B tut/my.py --file
      ~/gits/moot/classify/iris.csv --rows</code></p>
     <p class="st"><b>4 &middot; Think</b><br>iris reports <b>0 goals</b>. You configured nothing, so what
      in that file's first line made the difference?</p>
     <p class="trap"><b>If it looks wrong</b><br>No output? The path is wrong. The data lives wherever you
      cloned moot.</p>
-    <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --goals</code></pre><pre><code><span class="kw">def</span> <span class="fun">test_goals</span>():
+    <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B tut/answers.py --goals</code></pre><pre><code><span class="kw">def</span> <span class="fun">test_goals</span>():
   <span class="str">"L1. A goal's direction lives in one character of its name."</span>
   t = data()
   names = t.cols.names[:]                 <span class="com"># flip Mpg+ to Mpg-</span>
@@ -279,7 +279,7 @@ Num = <span class="kw">lambda</span>: (<span class="num">0</span>, <span class="
   <div class="try">
     <h4>Try it &middot; 5 minutes</h4>
     <p class="st"><b>1 &middot; Run this</b> &mdash; copy the whole line.</p>
-    <pre><code>python3 -B my.py --num</code></pre>
+    <pre><code>python3 -B tut/my.py --num</code></pre>
     <p class="st"><b>2 &middot; You should see</b><br>
        <code>[1, 2, 3, 4, 5]    mid=   3.00  div=   1.58</code></p>
     <p class="st"><b>3 &middot; Change one thing</b><br>Read the second line, where one value is 500 instead of 5.
@@ -288,7 +288,7 @@ Num = <span class="kw">lambda</span>: (<span class="num">0</span>, <span class="
      that spread raw, what happens to every other row?</p>
     <p class="trap"><b>If it looks wrong</b><br>Looking for the five numbers? They are gone. Only
      <code>(n, mu, m2)</code> was kept.</p>
-    <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --welford</code></pre><pre><code><span class="kw">def</span> <span class="fun">test_welford</span>():
+    <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B tut/answers.py --welford</code></pre><pre><code><span class="kw">def</span> <span class="fun">test_welford</span>():
   <span class="str">"L2. Welford is exact, and one outlier swamps a spread."</span>
   <span class="kw">for</span> xs <span class="kw">in</span> [[<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>,<span class="num">4</span>,<span class="num">5</span>], [<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>,<span class="num">4</span>,<span class="num">500</span>]]:
     num = adds(xs)
@@ -310,7 +310,7 @@ Num = <span class="kw">lambda</span>: (<span class="num">0</span>, <span class="
   <div class="try">
     <h4>Try it &middot; 5 minutes</h4>
     <p class="st"><b>1 &middot; Run this</b> &mdash; copy the whole line.</p>
-    <pre><code>python3 -B answers.py --leak</code></pre>
+    <pre><code>python3 -B tut/answers.py --leak</code></pre>
     <p class="st"><b>2 &middot; You should see</b><br>
        <code>rules in common : 2 of 4</code></p>
     <p class="st"><b>3 &middot; Change one thing</b><br>Read the two lists above that line. Both were scored from the
@@ -319,7 +319,7 @@ Num = <span class="kw">lambda</span>: (<span class="num">0</span>, <span class="
      Those are the ones that did not depend on the extra rows.</p>
     <p class="trap"><b>If it looks wrong</b><br>Nothing looks broken, and scores often look <em>better</em>.
      That is what makes leakage expensive to find.</p>
-    <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --leak</code></pre><pre><code><span class="kw">def</span> <span class="fun">test_leak</span>():
+    <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B tut/answers.py --leak</code></pre><pre><code><span class="kw">def</span> <span class="fun">test_leak</span>():
   <span class="str">"L3. The leak: summaries built from rows you did not pay for."</span>
   t = data()
   lab = acquire(t, trainTest(t.rows, the.testRatio)[<span class="num">0</span>])
@@ -352,17 +352,17 @@ Num = <span class="kw">lambda</span>: (<span class="num">0</span>, <span class="
   <div class="try">
     <h4>Try it &middot; 5 minutes</h4>
     <p class="st"><b>1 &middot; Run this</b> &mdash; copy the whole line.</p>
-    <pre><code>python3 -B my.py --dist</code></pre>
+    <pre><code>python3 -B tut/my.py --dist</code></pre>
     <p class="st"><b>2 &middot; You should see</b><br>
        <code>all distances fall between 0 and 1</code></p>
-    <p class="st"><b>3 &middot; Change one thing</b><br>Change the exponent:<br><code>python3 -B my.py --p 1
+    <p class="st"><b>3 &middot; Change one thing</b><br>Change the exponent:<br><code>python3 -B tut/my.py --p 1
      --dist</code>, then <code>--p 4</code>.</p>
     <p class="st"><b>4 &middot; Think</b><br>The best row barely moves, but its score does: 0.061 at
      p=1, 0.075 at p=2, 0.093 at p=4. Bigger p punishes the one worst
      goal harder. Which car would you rather buy?</p>
     <p class="trap"><b>If it looks wrong</b><br><code>--p</code> must come before <code>--dist</code>. Flags
      run left to right, so a flag after the test is set too late.</p>
-    <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --mink</code></pre><pre><code><span class="kw">def</span> <span class="fun">test_mink</span>():
+    <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B tut/answers.py --mink</code></pre><pre><code><span class="kw">def</span> <span class="fun">test_mink</span>():
   <span class="str">"L4. p trades 'balanced' against 'no goal left behind'."</span>
   t = data()
   <span class="kw">for</span> p <span class="kw">in</span> [<span class="num">1</span>, <span class="num">2</span>, <span class="num">4</span>]:
@@ -391,16 +391,16 @@ Num = <span class="kw">lambda</span>: (<span class="num">0</span>, <span class="
   <div class="try">
     <h4>Try it &middot; 5 minutes</h4>
     <p class="st"><b>1 &middot; Run this</b> &mdash; copy the whole line.</p>
-    <pre><code>python3 -B my.py --mine</code></pre>
+    <pre><code>python3 -B tut/my.py --mine</code></pre>
     <p class="st"><b>2 &middot; You should see</b><br>
        <code>0.18 Volume = 70</code></p>
-    <p class="st"><b>3 &middot; Change one thing</b><br>Coarsen the bins:<br><code>python3 -B my.py --bins 2
+    <p class="st"><b>3 &middot; Change one thing</b><br>Coarsen the bins:<br><code>python3 -B tut/my.py --bins 2
      --mine</code>, then <code>--bins 20</code>.</p>
     <p class="st"><b>4 &middot; Think</b><br>Two bins say 'smallish engine'. Twenty name a narrow band.
      Which could a manager act on?</p>
     <p class="trap"><b>If it looks wrong</b><br>Top rule unchanged between 2 and 5 bins? That is real:
      <code>Volume = 70</code> is the lowest bin either way.</p>
-    <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --bins</code></pre><pre><code><span class="kw">def</span> <span class="fun">test_bins</span>():
+    <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B tut/answers.py --bins</code></pre><pre><code><span class="kw">def</span> <span class="fun">test_bins</span>():
   <span class="str">"L5. Too few bins cannot advise; too many advise from one row."</span>
   t = data()
   train, _ = trainTest(t.rows, the.testRatio)
@@ -432,7 +432,7 @@ Num = <span class="kw">lambda</span>: (<span class="num">0</span>, <span class="
   <div class="try">
     <h4>Try it &middot; 5 minutes</h4>
     <p class="st"><b>1 &middot; Run this</b> &mdash; copy the whole line.</p>
-    <pre><code>python3 -B my.py --file ~/gits/moot/classify/iris.csv --voters 1 --acc</code></pre>
+    <pre><code>python3 -B tut/my.py --file ~/gits/moot/classify/iris.csv --voters 1 --acc</code></pre>
     <p class="st"><b>2 &middot; You should see</b><br>
        <code>voters=  1  nn=0.773  1nn=0.942   iris.csv</code></p>
     <p class="st"><b>3 &middot; Change one thing</b><br>Add voters: <code>--voters 5</code>, then
@@ -443,7 +443,7 @@ Num = <span class="kw">lambda</span>: (<span class="num">0</span>, <span class="
     <p class="trap"><b>If it looks wrong</b><br><code>TypeError: list indices must be integers</code> means
      <code>--acc</code> ran before <code>--file</code>. Flags are read
      left to right, so put <code>--file</code> first.</p>
-    <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --voters</code></pre><pre><code><span class="kw">def</span> <span class="fun">test_voters</span>():
+    <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B tut/answers.py --voters</code></pre><pre><code><span class="kw">def</span> <span class="fun">test_voters</span>():
   <span class="str">"L6. One tree is poor; thirty average away each other's mistakes."</span>
   t = data(<span class="str">"~/gits/moot/classify/iris.csv"</span>)
   at = t.cols.klass
@@ -488,7 +488,7 @@ Num = <span class="kw">lambda</span>: (<span class="num">0</span>, <span class="
   <div class="try">
     <h4>Try it &middot; 5 minutes</h4>
     <p class="st"><b>1 &middot; Run this</b> &mdash; copy the whole line.</p>
-    <pre><code>python3 -B my.py --budget 10 --mine</code></pre>
+    <pre><code>python3 -B tut/my.py --budget 10 --mine</code></pre>
     <p class="st"><b>2 &middot; You should see</b><br>
        <code>0.15 origin = 3</code></p>
     <p class="st"><b>3 &middot; Change one thing</b><br>Buy more labels: <code>--budget 45</code>, then
@@ -497,7 +497,7 @@ Num = <span class="kw">lambda</span>: (<span class="num">0</span>, <span class="
      When did the advice stop moving?</p>
     <p class="trap"><b>If it looks wrong</b><br>Scores shrink as the budget grows: they are per-row averages,
      so more rows means a smaller share each. Compare order, not size.</p>
-    <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B answers.py --budget</code></pre><pre><code><span class="kw">def</span> <span class="fun">test_budget</span>():
+    <details class="sol"><summary>Worked solution</summary><pre><code>python3 -B tut/answers.py --budget</code></pre><pre><code><span class="kw">def</span> <span class="fun">test_budget</span>():
   <span class="str">"L7. Cheap budgets find a rule, but not always the same rule."</span>
   t = data()
   <span class="kw">for</span> b <span class="kw">in</span> [<span class="num">10</span>, <span class="num">20</span>, <span class="num">45</span>, <span class="num">100</span>]:
@@ -580,7 +580,7 @@ PARAMETERS:
   DATA_REPO_URL   = &quot;https://github.com/timm/moot&quot;
   DATA_LOCAL_PATH = &quot;~/gits/moot&quot;
   EXAMPLE_CSV     = &quot;optimize/misc/auto93.csv&quot;
-  SCRATCH_FILE    = &quot;my.py&quot;
+  SCRATCH_FILE    = &quot;tut/my.py&quot;
   COURSE_NAME     = &quot;How to Be a Software Guru&quot;
   TARGET_MINUTES  = 30
 

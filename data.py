@@ -23,22 +23,22 @@ def sd(num):
   return 0 if n < 2 else (m2 / (n - 1)) ** .5
 
 # -- Tables ---------------------------------------------------------------
-def add(i, v):
+def add(it, v):
   "Update a Sym, a Num or a Tbl with v; skips '?'. Returns the update."
-  if v == "?": return i
-  match i:
-    case dict()      : i[v] = i.get(v, 0) + 1
-    case (n, mu, m2) : return welford(i, v)
+  if v == "?": return it
+  match it:
+    case dict()      : it[v] = it.get(v, 0) + 1
+    case (n, mu, m2) : return welford(it, v)
     case o(rows=_)   :
-      i.rows += [v]
-      i.cols.all = [add(c, x) for c, x in zip(i.cols.all, v)]
-  return i
+      it.rows += [v]
+      it.cols.all = [add(col, x) for col, x in zip(it.cols.all, v)]
+  return it
 
-def adds(xs, i=None):
-  "Add many xs to i (a new Num, if no i)."
-  i = Num() if i is None else i
-  for x in xs: i = add(i, x)
-  return i
+def adds(xs, it=None):
+  "Add many xs to it (a new Num, if none given)."
+  it = Num() if it is None else it
+  for x in xs: it = add(it, x)
+  return it
 
 def mean(xs):
   "Mean of some numbers."
@@ -53,14 +53,14 @@ def med(xs):
 def Tbl(src):
   "Rows + cols. Names: Upper = Num; ends + or - = goal, ! class, X skip."
   src = iter(src); names = next(src)
-  i = o(rows=[], cols=o(names=names, all=[], x=[], y={}, klass=None))
+  it = o(rows=[], cols=o(names=names, all=[], x=[], y={}, klass=None))
   for at, s in enumerate(names):
-    i.cols.all += [Num() if s[0].isupper() else Sym()]
-    if s[-1] not in "+-!X": i.cols.x += [at]
-    if s[-1] in "+-": i.cols.y[at] = s[-1] != "-" 
-    if s[-1] == "!": i.cols.klass = at
-  for row in src: add(i, row)
-  return i
+    it.cols.all += [Num() if s[0].isupper() else Sym()]
+    if s[-1] not in "+-!X": it.cols.x += [at]
+    if s[-1] in "+-": it.cols.y[at] = s[-1] != "-" 
+    if s[-1] == "!": it.cols.klass = at
+  for row in src: add(it, row)
+  return it
 
 def clone(tbl, rows=[]):
   "A new table with tbl's columns, holding rows."
@@ -77,7 +77,7 @@ def xbins(tbl, bins=5):
   "Yield (at, lo, hi) for every bin of every x column."
   for at in tbl.cols.x:
     col = tbl.cols.all[at]
-    if type(col) is dict:
+    if type(col) is Sym:
       for x in col: yield at, x, x
     else:
       for lo, hi in discretize((r[at] for r in tbl.rows), bins):
@@ -87,6 +87,28 @@ def within(x, lo, hi):
   "True if x is the symbol lo, or lo <= x < hi. Unknowns are never in."
   if x == "?": return False
   return x == lo if lo == hi else lo <= x < hi
+
+def index(tbl, bins=5):
+  """The bins, and a function: row -> which of those bins hold it.
+  Asking every bin about every row is columns x bins per row, which a
+  785-column table pays a billion times over.  So group the bins by
+  their column and ask only that column's few; a column's bins do not
+  overlap, so stop at the first that holds the value."""
+  bs = list(xbins(tbl, bins)); cols = {}
+  for i, (at, lo, hi) in enumerate(bs):
+    if lo == hi: cols.setdefault(at, Sym())[lo] = i   # a name: look it up
+    else:        cols.setdefault(at, []).append(i)    # a range: find it
+  def at_(r):
+    out = []
+    for at, col in cols.items():
+      if (v := r[at]) == "?": continue   # unknowns are never in
+      if type(col) is Sym:
+        if (i := col.get(v)) is not None: out.append(i)
+      else:
+        for i in col:
+          if bs[i][1] <= v < bs[i][2]: out.append(i); break
+    return out
+  return bs, at_
 
 # -- Distance -------------------------------------------------------------
 def norm(num, v):
@@ -105,21 +127,6 @@ def disty(tbl, row, p=2):
   "Distance of row's y values to the ideal (0 if minimize, 1 if maximize)."
   return minkowski((abs(norm(tbl.cols.all[at], row[at]) - goal)
                     for at, goal in tbl.cols.y.items()), p)
-
-def win(tbl):
-  "A function: row -> 100 if as good as tbl's best row, 0 if average."
-  ds = [disty(tbl, r) for r in tbl.rows]
-  lo, mu = min(ds), mean(ds)
-  return lambda row: 100 * (mu - disty(tbl, row)) / (mu - lo + 1e-32)
-
-# -- Validate -------------------------------------------------------------
-def validate(tbl, train, test, maker, score, label=45, check=5):
-  "Model from a few train labels; the best of the test rows it ranks top."
-  lab = clone(tbl, train[:label])           # all we know about y, so far
-  model = maker(lab)
-  top = sorted(test, key=lambda r: score(model, r))[:check]  # x only
-  lab = clone(tbl, lab.rows + top)          # label those few as well
-  return model, min(top, key=lambda r: disty(lab, r))
 
 # -- Tests ----------------------------------------------------------------
 def test_num():
@@ -153,12 +160,5 @@ def test_disty():
   rows = sorted(tbl.rows, key=lambda r: disty(tbl, r))
   for row in rows[:2] + rows[-2:]: print(f"  {disty(tbl, row):.2f}", row)
   assert 0 <= disty(tbl, rows[0]) < disty(tbl, rows[-1]) <= 1
-
-def test_win():
-  "The best row wins 100; the average win is 0."
-  tbl = Tbl(csv(EG))
-  wins = sorted(map(win(tbl), tbl.rows))
-  print("  wins", *[round(w) for w in wins[::50]])
-  assert round(wins[-1]) == 100 and round(mean(wins)) == 0
 
 if __name__ == "__main__": cli(o(), globals())

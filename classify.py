@@ -20,7 +20,7 @@ OPTIONS:
 
 COMMANDS:"""
 import groups
-from data import add, adds, mean, Num, sd, Sym, Tbl, within, xbins
+from data import add, adds, index, mean, Num, sd, Sym, Tbl
 from stats import auc
 from lib import cli, csv, many, settings, shuffle, xval
 
@@ -118,7 +118,7 @@ def test_rules():
   tbl = Tbl(csv(the.file)); at = tbl.cols.klass
   y = lambda r: r[at]
   rows = perClass(tbl.rows, the.cap, y); ks = [y(r) for r in rows]
-  bs, at_ = groups.index(tbl, the.bins)
+  bs, at_ = index(tbl, the.bins)
   idx = {id(r): at_(r) for r in rows}
   N = len(rows); nk = adds(ks, Sym()); g = groups.label(idx, rows, ks, Sym)
   for c in nk:

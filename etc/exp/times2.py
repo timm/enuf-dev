@@ -10,7 +10,7 @@ import glob, json, os, sys, time, warnings
 warnings.filterwarnings("ignore")
 import numpy as np
 sys.path.insert(0, os.path.expanduser("~/gh/enuf-dev"))
-from data import disty, Tbl
+from data import disty, Sym, Tbl
 from lib import csv, xval
 
 CELLS = int(os.getenv("CELLS", 250_000))
@@ -29,20 +29,20 @@ def arm(who, cla):
 def go(file, cla, who):
   tbl = Tbl(csv(file)); at = tbl.cols.klass
   if cla:
-    if at is None or type(tbl.cols.all[at]) is not dict: return None
+    if at is None or type(tbl.cols.all[at]) is not Sym: return None
     y = lambda r: r[at]
   else:
     if at is None and len(tbl.cols.y) == 1: at = next(iter(tbl.cols.y))
     multi = at is None and len(tbl.cols.y) > 1
-    if not multi and (at is None or type(tbl.cols.all[at]) is dict): return None
+    if not multi and (at is None or type(tbl.cols.all[at]) is Sym): return None
     y = (lambda r: disty(tbl, r)) if multi else (lambda r: r[at])
   keep = [r for r in tbl.rows if (r[at] if cla else y(r)) != "?"]
   if len(keep) < 20: return None
   wide = min(4000, len(keep) // 2) * len(tbl.cols.names)
   if wide > CELLS:
     return {"file": key(file), "SKIP": wide}
-  nums = [a for a in tbl.cols.x if type(tbl.cols.all[a]) is not dict]
-  syms = [a for a in tbl.cols.x if type(tbl.cols.all[a]) is dict]
+  nums = [a for a in tbl.cols.x if type(tbl.cols.all[a]) is not Sym]
+  syms = [a for a in tbl.cols.x if type(tbl.cols.all[a]) is Sym]
   code = {}
   def X(rows):
     return np.array([[0.0 if r[a] == "?" else float(r[a]) for a in nums] +

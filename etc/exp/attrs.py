@@ -8,10 +8,10 @@ import glob, json, os, sys, statistics as st
 sys.path.insert(0, os.path.expanduser("~/gh/enuf-dev"))
 import groups
 from classify import perClass, weigh as cweigh, vote as cvote
-from data import adds, clone, disty, mean, Sym, Tbl
+from data import adds, clone, disty, index, mean, Sym, Tbl
 from lib import csv, xval
 from regress import weigh as rweigh, vote as rvote
-from groups import xbins, within
+from data import xbins, within
 import optimize as O
 
 CDIR = os.path.expanduser("~/gits/moot/classify/")
@@ -46,10 +46,10 @@ def reg():
         tbl=Tbl(csv(f)); at=tbl.cols.klass
         if at is None and len(tbl.cols.y)==1: at=next(iter(tbl.cols.y))
         multi = at is None and len(tbl.cols.y)>1
-        if not multi and (at is None or type(tbl.cols.all[at]) is dict): continue
+        if not multi and (at is None or type(tbl.cols.all[at]) is Sym): continue
         y=(lambda r: disty(tbl,r)) if multi else (lambda r: r[at])
         cuts=10 if len(tbl.rows)>=500 else 5
-        bs,at_=groups.index(tbl,cuts); idx={id(r):at_(r) for r in tbl.rows}
+        bs,at_=index(tbl,cuts); idx={id(r):at_(r) for r in tbl.rows}
         train,test=next(iter(xval([r for r in tbl.rows if y(r)!="?"],5)))
         rows=perClass(train[:4000],1000); ys=[y(r) for r in rows]
         w,_=rweigh(idx,rows,ys,bs); w=groups.prune(w,.1)
@@ -68,7 +68,7 @@ def cls():
       tbl=Tbl(csv(f)); at=tbl.cols.klass
       if at is None: continue
       y=lambda r: r[at]
-      bs,at_=groups.index(tbl,5); idx={id(r):at_(r) for r in tbl.rows}
+      bs,at_=index(tbl,5); idx={id(r):at_(r) for r in tbl.rows}
       train,test=next(iter(xval(tbl.rows,5)))
       rows=perClass([r for r in train[:4000] if y(r)!="?"],200,y)
       ks=[y(r) for r in rows]

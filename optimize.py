@@ -19,30 +19,53 @@ OPTIONS:
   -jobs    processes, for -moot    = 8
 
 COMMANDS:"""
-from data import disty, mean, med, Tbl, validate, win, within, xbins
+from data import clone, disty, index, mean, med, Tbl, within, xbins
 from lib import cli, csv, many, settings, xval
 
 the = settings(__doc__)
 
+# -- Score ----------------------------------------------------------------
+# What a run is marked against, and how a run is run.  Neither is a
+# data model: both know about budgets and held-out rows, so they live
+# with the task that spends them.
+def win(tbl):
+  "A function: row -> 100 if as good as tbl's best row, 0 if average."
+  ds = [disty(tbl, r) for r in tbl.rows]
+  lo, mu = min(ds), mean(ds)
+  return lambda row: 100 * (mu - disty(tbl, row)) / (mu - lo + 1e-32)
+
+def validate(tbl, train, test, maker, score, label=45, check=5):
+  "Model from a few train labels; the best of the test rows it ranks top."
+  lab = clone(tbl, train[:label])           # all we know about y, so far
+  model = maker(lab)
+  top = sorted(test, key=lambda r: score(model, r))[:check]  # x only
+  lab = clone(tbl, lab.rows + top)          # label those few as well
+  return model, min(top, key=lambda r: disty(lab, r))
+
 # -- Learn ----------------------------------------------------------------
-def weigh(bins, tbl):
-  "Per bin, the summed (d2h - mean) of its rows.  Lower is better."
+def weigh(bins, tbl, at_=None):
+  """Per bin, the summed (d2h - mean) of its rows.  Lower is better.
+  `at_` is data.index's row -> its bins; without it, fall back to
+  asking every bin about every row, which is what index replaces."""
   w = {b: 0 for b in bins}
   ds = [(disty(tbl, r), r) for r in tbl.rows]
   mu = mean(d for d, _ in ds)
   for d, row in ds:
-    for at, lo, hi in w:
-      if within(row[at], lo, hi): w[(at, lo, hi)] += d - mu
+    if at_:
+      for b in at_(row): w[b] += d - mu
+    else:
+      for at, lo, hi in w:
+        if within(row[at], lo, hi): w[(at, lo, hi)] += d - mu
   return w
 
-def plan(bins, tbl, eps=.1, most=12):
+def plan(bins, tbl, eps=.1, most=12, at_=None):
   """The bins worth moving to.  Only one value per attribute can be
   written, so a second bin of the same attribute is not a second rule,
   it is the first one contradicted: keep each attribute's best bin and
   drop the rest.  Then keep what is at least `eps` of the strongest --
   a model that sizes itself, where a fixed top-k cannot."""
   out, seen, big = [], set(), None
-  for b, v in sorted(weigh(bins, tbl).items(), key=lambda z: z[1]):
+  for b, v in sorted(weigh(bins, tbl, at_).items(), key=lambda z: z[1]):
     if v >= 0 or len(out) >= most: break       # sorted: the rest are worse
     if b[0] in seen: continue                  # this attribute already spoke
     big = big or -v                            # the first survivor is the max
@@ -73,9 +96,11 @@ def show(tbl, plan):
 def wins(file, repeats=20):
   "Bin once; learn on each split; return table, last plan, sorted wins."
   tbl = Tbl(csv(file))
-  all = list(xbins(tbl, bins=the.bins))   # x values only: no labels used
+  all, at_ = index(tbl, the.bins)         # x values only: no labels used
+  idx = {id(r): [all[i] for i in at_(r)] for r in tbl.rows}   # once, for
   w = win(tbl)                            # the oracle: sees every y
-  maker = lambda lab: plan(all, lab, the.eps, the.most)
+  maker = lambda lab: plan(all, lab, the.eps, the.most,       # all splits
+                           lambda r: idx[id(r)])
   out = []
   for train, test in xval(tbl.rows, repeats):
     p, best = validate(tbl, train, test, maker, score,
@@ -123,6 +148,13 @@ def test_changes():
   for row in tbl.rows[:20]:
     new = changes(p, tbl, row)
     assert all(a == b for i, (a, b) in enumerate(zip(row, new)) if i not in ats)
+
+def test_win():
+  "The best row wins 100; the average win is 0."
+  tbl = Tbl(csv(the.file))
+  wins = sorted(map(win(tbl), tbl.rows))
+  print("  wins", *[round(w) for w in wins[::50]])
+  assert round(wins[-1]) == 100 and round(mean(wins)) == 0
 
 def test_main():
   "Learn a plan on the.file; report wins over the.repeats splits."

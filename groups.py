@@ -27,7 +27,7 @@ preference; see docs/rules.pdf and docs/regrules.pdf):
 (c) 2027 Tim Menzies <timm@ieee.org>, MIT license
 """
 from itertools import combinations
-from data import add as inc, adds, discretize, mean, Num, within, xbins
+from data import add as inc, adds, index, mean, Num
 
 shrink = lambda n, k: n / (n + k)   # damp the verdict of small samples
 
@@ -45,29 +45,8 @@ def rules(tbl, rows, y, weigh, vote, cuts=5, eps=.1, grouped=False):
   return group(idx, rows, ys, bs, mk) if grouped else mk(rows, ys)
 
 # -- bin: a row's bins ---------------------------------------------------
-def index(tbl, bins=5):
-  """The bins, and a function: row -> which of those bins hold it.
-  A column's bins do not overlap, so stop that column at its first
-  hit; and a symbol's bin is found by name, never by scanning.  The
-  plain scan is columns x bins per row, which a 785-column table pays
-  a billion times over."""
-  bs = list(xbins(tbl, bins)); num, sym = {}, {}
-  for i, (a, lo, hi) in enumerate(bs):
-    (sym.setdefault(a, {}).__setitem__(lo, i) if lo == hi
-     else num.setdefault(a, []).append(i))
-  def at_(r):
-    out = []
-    for a, want in sym.items():
-      i = want.get(r[a])
-      if i is not None: out.append(i)
-    for a, c in num.items():
-      v = r[a]
-      if v != "?":
-        for i in c:
-          if bs[i][1] <= v < bs[i][2]: out.append(i); break
-    return out
-  return bs, at_
-
+# `index` is data.py's: it knows nothing of the verbs below, and
+# optimize.py wants it without wanting any of them.
 def label(idx, rows, ys, maker):
   "Per bin, a Num or Sym of the y values of the rows it holds."
   g = {}

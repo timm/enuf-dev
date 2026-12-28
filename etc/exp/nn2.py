@@ -21,7 +21,7 @@ import glob, json, os, random, sys, time, warnings
 warnings.filterwarnings("ignore")
 import numpy as np
 sys.path.insert(0, os.path.expanduser("~/gh/enuf-dev"))
-from data import disty, mean, Tbl
+from data import disty, mean, Sym, Tbl
 from lib import csv, xval
 from stats import auc
 
@@ -48,9 +48,9 @@ def goal(tbl, cla):
   "The y this file asks for, or None if it asks for nothing we do."
   at = tbl.cols.klass
   if cla:
-    return (at, None) if at is not None and type(tbl.cols.all[at]) is dict \
+    return (at, None) if at is not None and type(tbl.cols.all[at]) is Sym \
            else (None, None)
-  if at is not None and type(tbl.cols.all[at]) is dict: return (None, None)
+  if at is not None and type(tbl.cols.all[at]) is Sym: return (None, None)
   if at is None and len(tbl.cols.y) == 1: at = next(iter(tbl.cols.y))
   if at is None and len(tbl.cols.y) > 1:        # many goals: collapse to d2h
     return (None, lambda r: disty(tbl, r))
@@ -64,8 +64,8 @@ def go(file, cla, who):
   at, y = goal(tbl, cla)
   if cla and at is None: return None
   if not cla and y is None: return None
-  nums = [a for a in tbl.cols.x if type(tbl.cols.all[a]) is not dict]
-  syms = [a for a in tbl.cols.x if type(tbl.cols.all[a]) is dict]
+  nums = [a for a in tbl.cols.x if type(tbl.cols.all[a]) is not Sym]
+  syms = [a for a in tbl.cols.x if type(tbl.cols.all[a]) is Sym]
   code = {}                        # one integer per (column, symbol)
   def X(rows, fill=None):
     m = np.array([[np.nan if r[a] == "?" else r[a] for a in nums] +

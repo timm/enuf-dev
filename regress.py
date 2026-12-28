@@ -22,7 +22,7 @@ OPTIONS:
 COMMANDS:"""
 import random
 import groups
-from data import adds, clone, disty, mean, med, Num, Tbl
+from data import adds, clone, disty, index, mean, med, Num, Tbl
 from lib import cli, csv, many, settings, shuffle, xval
 
 the = settings(__doc__)
@@ -96,7 +96,7 @@ def rules(tbl, y, rows):
 def test_rules():
   "The points table: every bin of the strongest attributes, backfit."
   tbl = Tbl(csv(the.file)); y = lambda r: disty(tbl, r)
-  bs, at_ = groups.index(tbl, the.bins)
+  bs, at_ = index(tbl, the.bins)
   idx = {id(r): at_(r) for r in tbl.rows}
   ys = [y(r) for r in tbl.rows]
   mu, f = backfit(idx, tbl.rows, ys, bs, order(idx, tbl.rows, ys, bs)[:4])
