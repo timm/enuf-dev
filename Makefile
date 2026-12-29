@@ -50,6 +50,7 @@ ssot: ## one setting, one place
 check: ## run every file's own tests
 	for f in $(Mods); do python3 -B $$f -all > /dev/null || \
 	  { echo "FAIL $$f"; exit 1; }; echo "ok   $$f"; done
+	python3 -B etc/paper.py
 
 sh: $(Tmp)/bashrc $(Tmp)/nvim.lua $(Tmp)/catppuccin ## bash with our prompt; vi = clean nvim
 	bash --rcfile $(Tmp)/bashrc -i

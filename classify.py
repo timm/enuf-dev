@@ -69,26 +69,26 @@ def cells(idx, rows, ks, bs, attrs, memo):
       g[key] = add(g.get(key, Sym()), k)
   return g
 
-def weigh(rows, ks, bs, idx, n=8, k=4):
+def weigh(rows, ys, bs, idx, n=8, k=4):
   """Per class: its best bin of every attribute (a class PEAKS, so one
   bin says `members live here`), plus the (bin, bin) cells of its `n`
   strongest attributes -- conjunctions no sum of single bins can say
   (+2.4 AUC, winning on 86 of 120 sets)."""
-  N = len(rows); nk = adds(ks, Sym()); g = groups.label(idx, rows, ks, Sym)
+  N = len(rows); nk = adds(ys, Sym()); g = groups.label(idx, rows, ys, Sym)
   best = {c: bests(g, len(bs), bs, nk, N, c) for c in nk}
   strong = {c: set(bs[b][0] for _, b in best[c][:n]) for c in nk}
   w = {c: dict((x, v) for v, x in best[c]) for c in nk}
   memo = {}
   for c in nk:
-    for key, sym in cells(idx, rows, ks, bs, strong[c], memo).items():
+    for key, sym in cells(idx, rows, ys, bs, strong[c], memo).items():
       m = sum(sym.values())
       if m >= k: w[c][key] = wscore(sym, c, nk, N) * groups.shrink(m, k)
   mine = {c: duos(idx, bs, strong[c], memo) for c in nk}
   return w, lambda r, c: idx[id(r)] + mine[c][id(r)]
 
-def vote(w, matched, rows, ks):
+def vote(w, matched, rows, ys):
   "Every matched container votes for its class; loudest class wins."
-  nk = adds(ks, Sym()); N = len(ks)
+  nk = adds(ys, Sym()); N = len(ys)
   def tally(r):
     "Per class, the summed weight of the containers r matches."
     return {c: -sum(rule.get(x, 0) for x in matched(r, c))
