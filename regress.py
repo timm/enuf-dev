@@ -135,7 +135,7 @@ def rules(tbl, y, rows):
   one theory for the whole table and cannot bend where the table has
   regimes (+9.3 over no groups).  See groups.py for the five verbs."""
   cuts = 10 if len(tbl.rows) >= 500 else 5
-  return groups.enuf(tbl, rows, y, weigh, vote, cuts, group=group)
+  return groups.enuf(tbl, rows, y, weigh, vote, group, cuts)
 
 # -- Tests ----------------------------------------------------------------
 def test_rules():

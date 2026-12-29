@@ -48,7 +48,7 @@ def vote(w, matched, rows, ys):
 def rules(tbl, lab):
   "row -> score (lower is better); .plan = the bins worth moving to."
   return groups.enuf(tbl, lab.rows, lambda r: disty(lab, r),
-                      weigh, vote, the.bins, the.eps)
+                      weigh, vote, cuts=the.bins, eps=the.eps)
 
 def changes(plan, tbl, row):
   "`row`, moved into any planned bin it is not already in."

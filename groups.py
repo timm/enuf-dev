@@ -16,7 +16,7 @@ from data import add as inc, adds, bin, mean, Num
 shrink = lambda n, k: n / (n + k)   # damp the verdict of small samples
 
 # -- enuf: the whole learner, in the order it runs -------------------------
-def enuf(tbl, rows, y, weigh, vote, cuts=5, eps=.1, group=None):
+def enuf(tbl, rows, y, weigh, vote, group=None, cuts=5, eps=.1):
   """bin, group, weigh, prune, vote.  A task supplies its verbs:
   weigh(rows, ys, bs, idx) -> (weights, matched),
   vote(weights, matched, rows, ys) -> a function of one row, and,
