@@ -32,8 +32,17 @@ def args(file, fn):
     if isinstance(n, ast.FunctionDef) and n.name == fn:
       return [a.arg for a in n.args.args]
 
+GONE = [  # retired spellings; a docstring or comment holding one
+          # means a rename stopped halfway
+  "weigh(idx", "vote(rows, ys, w", "groups.rules(", "data.index(",
+  "grow(idx", "cut(items"]
+
 if __name__ == "__main__":
   bad = []
+  for f in {f for f, _ in PAPER}:
+    txt = open(os.path.join(ROOT, f)).read()
+    for g in GONE:
+      if g in txt: bad += [f"{f}: still says '{g}'"]
   for (f, fn), want in sorted(PAPER.items()):
     got = args(f, fn)
     if got is None:
