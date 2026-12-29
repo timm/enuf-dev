@@ -1,13 +1,13 @@
 #!/usr/bin/env -S python3 -B
 # vim: set et ts=2 sw=2 sts=2 cc=75 :
 """
-groups : the five verbs -- bin, group, weigh, prune, vote.
-Two run the same for every task (bin, prune); group is shared code
-that only regression accepts; and nothing here knows what a class
-or a quantity is.  A task supplies the last two as parameters --
+groups : runs the five verbs in order -- bin, group, weigh, prune,
+vote.  This file HOLDS three: the driver (enuf), prune, and group's
+tree; bin is data.py's, and weigh and vote arrive as parameters --
 weigh(rows, ys, bs, idx) -> (weights, matched) and
-vote(weights, matched, rows, ys) -> a function of one row;
-classify.py, regress.py and optimize.py each supply their pair.
+vote(weights, matched, rows, ys) -> a function of one row --
+supplied by classify.py, regress.py and optimize.py.  Nothing here
+knows what a class or a quantity is.
 (c) 2027 Tim Menzies <timm@ieee.org>, MIT license
 """
 from data import add as inc, adds, bin, mean, Num
