@@ -42,9 +42,9 @@ def label(idx, rows, ys, maker):
 # groups (its classes), and cutting those further only fragments them.
 def bestBin(items, leaf):
   """Best (gain, bin, before): the bin whose in/out split drops the y
-  spread most.  A Num carries (n, mu, m2), and m2 IS that spread, so
-  the rest of the table is the parent minus this bin -- no second
-  pass, and no sums rolled by hand."""
+  spread most.  One pass fills every bin's Num; after that, a gain is
+  three lookups -- the out-side Num is the parent minus the child
+  (`rest`), so no second pass, and no sums rolled by hand."""
   def rest(a, b):
     "The Num of what b leaves of a: the parent minus one child."
     n = max(1, a[0] - b[0])
@@ -53,12 +53,11 @@ def bestBin(items, leaf):
   inbin = {}
   for _, bs_, y in items:
     for b in bs_: inbin[b] = inc(inbin.get(b, Num()), y)
-  best, bb = 0, None
-  for b, num in inbin.items():
-    if leaf <= num[0] <= all[0] - leaf:
-      gain = spread(all) - spread(num) - spread(rest(all, num))
-      if gain > best + 1e-12: best, bb = gain, b
-  return best, bb, spread(all)
+  gain = lambda b: spread(all) - spread(inbin[b]) \
+                   - spread(rest(all, inbin[b]))
+  ok = [b for b in inbin if leaf <= inbin[b][0] <= all[0] - leaf]
+  b = max(ok, key=gain, default=None)
+  return (gain(b) if b is not None else 0), b, spread(all)
 
 def _group(rows, ys, rule, bs, idx, alpha=1/16, leaf=15, depth=6):
   "Split while a bestBin's gain is at least alpha of the node's diversity."
