@@ -1,10 +1,12 @@
 #!/usr/bin/env -S python3 -B
 # vim: set et ts=2 sw=2 sts=2 cc=75 :
 """
-groups : the shared verbs -- bin, group, weigh, prune, vote.
-Nothing here knows what a class or a quantity is.  A task supplies
-weigh(idx, rows, ys, bs) -> (weights, matched) and
-vote(rows, ys, weights, matched) -> a function of one row;
+groups : the five verbs -- bin, group, weigh, prune, vote.
+Two run the same for every task (bin, prune); group is shared code
+that only regression accepts; and nothing here knows what a class
+or a quantity is.  A task supplies the last two as parameters --
+weigh(rows, ys, bs, idx) -> (weights, matched) and
+vote(weights, matched, rows, ys) -> a function of one row;
 classify.py, regress.py and optimize.py each supply their pair.
 (c) 2027 Tim Menzies <timm@ieee.org>, MIT license
 """
