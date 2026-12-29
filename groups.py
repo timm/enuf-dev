@@ -1,32 +1,13 @@
 #!/usr/bin/env -S python3 -B
 # vim: set et ts=2 sw=2 sts=2 cc=75 :
 """
-groups : columns become bins; bins become rules you can read.
-
-Nothing here knows what a class or a quantity is.  A task supplies two
-functions -- `weigh(idx, rows, ys, bs)` and `vote(rows, ys, w, m)` --
-and this file runs the five verbs in order: bin, group, weigh, prune,
-vote.  classify.py and regress.py each supply their pair.
-
-What the two tasks chose, and why (every row is a measurement, not a
-preference; see docs/rules.pdf and docs/regrules.pdf):
-
-                 | classify                  | regress
-  groups         | none: the classes already | grown while cuts pay,
-                 | partition y, and x-cuts   | kept only if a holdout
-                 | only fragment them        | prefers the tree
-                 | (-0.9, -6.1, -0.24)       | (+9.3 over no groups)
-  bins per attr  | one, the class's best:    | all of them: a quantity
-                 | a class PEAKS somewhere   | is read off a CURVE
-  pairs of bins  | yes, top 8 attributes     | no: -18.9, losing on 76
-                 | (+2.4, 86 of 120 sets)    | of 94 sets
-  prune          | eps = 0.1                 | eps = 0.1  (same knee)
-  vote           | argmax of per-class       | group median + the
-                 | z-scored tallies          | matched points
-
+groups : the shared verbs -- bin, group, weigh, prune, vote.
+Nothing here knows what a class or a quantity is.  A task supplies
+weigh(idx, rows, ys, bs) -> (weights, matched) and
+vote(rows, ys, weights, matched) -> a function of one row;
+classify.py, regress.py and optimize.py each supply their pair.
 (c) 2027 Tim Menzies <timm@ieee.org>, MIT license
 """
-from itertools import combinations
 from data import add as inc, adds, index, mean, Num
 
 shrink = lambda n, k: n / (n + k)   # damp the verdict of small samples
@@ -53,12 +34,6 @@ def label(idx, rows, ys, maker):
   for r, y in zip(rows, ys):
     for b in idx[id(r)]: g[b] = inc(g.get(b, maker()), y)
   return g
-
-def duos(mine, bs, attrs):
-  "The (bin, bin) cells that a row's bins make, over `attrs`."
-  mm = {bs[b][0]: b for b in mine if bs[b][0] in attrs}
-  return [(mm[a1], mm[a2]) for a1, a2 in combinations(sorted(attrs), 2)
-          if a1 in mm and a2 in mm]
 
 # -- group: rows to regions ------------------------------------------------
 # Only the numeric path asks for these: a discrete y already arrives in

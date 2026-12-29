@@ -16,6 +16,7 @@ OPTIONS:
 
 COMMANDS:"""
 import groups
+from itertools import combinations
 from data import add, adds, index, Num, sd, Sym, Tbl
 from lib import cli, csv, settings, shuffle
 
@@ -43,6 +44,12 @@ def bests(g, nb, bs, nk, N, k):
     if a not in best or w < best[a][0]: best[a] = (w, b)
   return sorted(best.values())
 
+def pairs(mine, bs, attrs):
+  "The (bin, bin) cells that a row's bins make, over `attrs`."
+  mm = {bs[b][0]: b for b in mine if bs[b][0] in attrs}
+  return [(mm[a1], mm[a2]) for a1, a2 in combinations(sorted(attrs), 2)
+          if a1 in mm and a2 in mm]
+
 def duos(idx, bs, attrs, memo):
   """id(row) -> its (bin, bin) cells over `attrs`, remembered.  Classes
   sharing an attribute set then share one walk, and scoring a row does
@@ -51,7 +58,7 @@ def duos(idx, bs, attrs, memo):
   prediction: 114 seconds for one fold."""
   key = tuple(sorted(attrs))
   if key not in memo:
-    memo[key] = {i: groups.duos(mine, bs, attrs) for i, mine in idx.items()}
+    memo[key] = {i: pairs(mine, bs, attrs) for i, mine in idx.items()}
   return memo[key]
 
 def cells(idx, rows, ks, bs, attrs, memo):
