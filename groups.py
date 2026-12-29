@@ -25,7 +25,7 @@ def enuf(tbl, rows, y, weigh, vote, cuts=5, eps=.1, grouped=False):
   def rule(rs, yy):
     w, matched = weigh(idx, rs, yy, bs)
     return vote(rs, yy, prune(w, eps), matched)
-  return group(rows, ys, rule, idx, bs) if grouped else rule(rows, ys)
+  return group(rows, ys, rule, bs, idx) if grouped else rule(rows, ys)
 
 # -- bin: a row's bins ---------------------------------------------------
 # `bin` is data.py's: it knows nothing of the verbs below, and
@@ -60,7 +60,7 @@ def bestBin(items, leaf):
       if gain > best + 1e-12: best, bb = gain, b
   return best, bb, spread(all)
 
-def _group(rows, ys, rule, idx, bs, alpha=1/16, leaf=15, depth=6):
+def _group(rows, ys, rule, bs, idx, alpha=1/16, leaf=15, depth=6):
   "Split while a bestBin's gain is at least alpha of the node's diversity."
   def rec(items, d):
     gain, bb, div0 = (0, None, 1) if d == 0 or len(items) < 2 * leaf \
@@ -77,14 +77,14 @@ def _group(rows, ys, rule, idx, bs, alpha=1/16, leaf=15, depth=6):
     return node[1](r)
   return guess
 
-def group(rows, ys, rule, idx, bs, grow=.7, few=10):
+def group(rows, ys, rule, bs, idx, grow=.7, few=10):
   "_group, kept only if a holdout prefers the tree to one flat model."
   n = max(1, int(grow * len(rows)))
   some, rest = rows[:n], rows[n:]
   if len(rest) >= few:
     err = lambda f: mean(abs(f(r) - w) for r, w in zip(rest, ys[n:]))
-    if err(_group(some, ys[:n], rule, idx, bs)) < err(rule(some, ys[:n])):
-      return _group(rows, ys, rule, idx, bs)
+    if err(_group(some, ys[:n], rule, bs, idx)) < err(rule(some, ys[:n])):
+      return _group(rows, ys, rule, bs, idx)
   return rule(rows, ys)
 
 # -- prune: drop what is noise by the rule's own scale ---------------------
