@@ -69,7 +69,7 @@ def cells(idx, rows, ks, bs, attrs, memo):
       g[key] = add(g.get(key, Sym()), k)
   return g
 
-def weigh(idx, rows, ks, bs, n=8, k=4):
+def weigh(rows, ks, bs, idx, n=8, k=4):
   """Per class: its best bin of every attribute (a class PEAKS, so one
   bin says `members live here`), plus the (bin, bin) cells of its `n`
   strongest attributes -- conjunctions no sum of single bins can say
@@ -86,7 +86,7 @@ def weigh(idx, rows, ks, bs, n=8, k=4):
   mine = {c: duos(idx, bs, strong[c], memo) for c in nk}
   return w, lambda r, c: idx[id(r)] + mine[c][id(r)]
 
-def vote(rows, ks, w, matched):
+def vote(w, matched, rows, ks):
   "Every matched container votes for its class; loudest class wins."
   nk = adds(ks, Sym()); N = len(ks)
   def tally(r):

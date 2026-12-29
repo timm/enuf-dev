@@ -63,7 +63,7 @@ def interp(f, mid, bs, r, b):
   t = min(1, max(0, (v - c) / (mid[o] - c)))
   return f.get(b, 0) + t * (f[o] - f.get(b, 0))
 
-def weigh(idx, rows, ys, bs):
+def weigh(rows, ys, bs, idx):
   """Points for EVERY bin of every attribute, backfit: a quantity is
   read off a curve, so the whole dose-response matters (collapse it to
   one bin and the gradient is gone).  Cells of bin pairs were tried
@@ -75,7 +75,7 @@ def weigh(idx, rows, ys, bs):
   return f, lambda r, w: mu + sum(interp(w, mid, bs, r, b)
                                   for b in idx[id(r)])
 
-def vote(rows, ys, w, matched):
+def vote(w, matched, rows, ys):
   "No election: the matched points added to the median ARE the answer."
   return lambda r: matched(r, w)
 

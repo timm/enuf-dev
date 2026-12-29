@@ -21,7 +21,7 @@ from lib import cli, csv, settings
 the = settings(__doc__)
 
 # -- Learn ----------------------------------------------------------------
-def weigh(idx, rows, ys, bs):
+def weigh(rows, ys, bs, idx):
   """Per bin, the summed (disty - mean) of its rows; negative marks
   better than average.  Then two cuts the task forces: a plan can
   write only one value per attribute, so keep each attribute's best
@@ -36,7 +36,7 @@ def weigh(idx, rows, ys, bs):
   return ({bs[b]: w[b] for b in best.values()},
           lambda r: (bs[b] for b in idx[id(r)]))
 
-def vote(rows, ys, w, matched):
+def vote(w, matched, rows, ys):
   """A row scores the summed weight of the pruned bins it matches;
   lower is better.  And the pruned weights ARE the plan: each
   surviving bin names an attribute and the range to set it to."""

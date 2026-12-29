@@ -26,8 +26,8 @@ def rules(tbl, rows, y, weigh, vote, cuts, n, grouped):
   idx = {id(r): at_(r) for r in tbl.rows}
   ys = [y(r) for r in rows]
   def mk(rs, yy):
-    w, matched = weigh(idx, rs, yy, bs)
-    return vote(rs, yy, capped(groups.prune(w, .1), n), matched)
+    w, matched = weigh(rs, yy, bs, idx)
+    return vote(capped(groups.prune(w, .1), n), matched, rs, yy)
   return groups.group(idx, rows, ys, bs, mk) if grouped else mk(rows, ys)
 
 def cls_go(file):

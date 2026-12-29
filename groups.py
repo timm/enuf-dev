@@ -16,15 +16,15 @@ spread = lambda num: num[2]         # the y scatter: n times the variance
 # -- enuf: the whole learner, in the order it runs -------------------------
 def enuf(tbl, rows, y, weigh, vote, cuts=5, eps=.1, grouped=False):
   """bin, group, weigh, prune, vote.  `grouped` asks for regions in x.
-  A task supplies weigh(idx, rows, ys, bs) -> (weights, matched) and
-  vote(rows, ys, weights, matched) -> a function of one row.  For
+  A task supplies weigh(rows, ys, bs, idx) -> (weights, matched) and
+  vote(weights, matched, rows, ys) -> a function of one row.  For
   speed, ys = [y(r)...] is computed once, and idx caches row -> bins."""
   bs, at_ = bin(tbl, cuts)
   idx = {id(r): at_(r) for r in tbl.rows}
   ys = [y(r) for r in rows]
   def rule(rs, yy):
-    w, matched = weigh(idx, rs, yy, bs)
-    return vote(rs, yy, prune(w, eps), matched)
+    w, matched = weigh(rs, yy, bs, idx)
+    return vote(prune(w, eps), matched, rs, yy)
   return group(rows, ys, rule, bs, idx) if grouped else rule(rows, ys)
 
 # -- bin: a row's bins ---------------------------------------------------

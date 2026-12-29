@@ -52,7 +52,7 @@ def reg():
         bs,at_=bin(tbl,cuts); idx={id(r):at_(r) for r in tbl.rows}
         train,test=next(iter(xval([r for r in tbl.rows if y(r)!="?"],5)))
         rows=perClass(train[:4000],1000); ys=[y(r) for r in rows]
-        w,_=rweigh(idx,rows,ys,bs); w=groups.prune(w,.1)
+        w,_=rweigh(rows,ys,bs,idx); w=groups.prune(w,.1)
         per=[len({bs[b][0] for b in idx[id(r)] if b in w}) for r in test[:200]]
         if per: v.append((mean(per), len(tbl.cols.x), key(f)))
       except Exception: pass
@@ -73,7 +73,7 @@ def cls():
       rows=perClass([r for r in train[:4000] if y(r)!="?"],200,y)
       ks=[y(r) for r in rows]
       if len(set(ks))<2: continue
-      w,matched=cweigh(idx,rows,ks,bs); w=groups.prune(w,.1)
+      w,matched=cweigh(rows,ks,bs,idx); w=groups.prune(w,.1)
       per=[]
       for r in test[:200]:
         ats=set()
