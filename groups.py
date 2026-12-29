@@ -11,6 +11,7 @@ classify.py, regress.py and optimize.py each supply their pair.
 from data import add as inc, adds, bin, mean, Num
 
 shrink = lambda n, k: n / (n + k)   # damp the verdict of small samples
+spread = lambda num: num[2]         # the y scatter: n times the variance
 
 # -- enuf: the whole learner, in the order it runs -------------------------
 def enuf(tbl, rows, y, weigh, vote, cuts=5, eps=.1, grouped=False):
@@ -55,9 +56,9 @@ def bestBin(items, leaf):
   best, bb = 0, None
   for b, num in inbin.items():
     if leaf <= num[0] <= all[0] - leaf:
-      gain = all[2] - num[2] - rest(all, num)[2]
+      gain = spread(all) - spread(num) - spread(rest(all, num))
       if gain > best + 1e-12: best, bb = gain, b
-  return best, bb, all[2]
+  return best, bb, spread(all)
 
 def _group(rows, ys, rule, idx, bs, alpha=1/16, leaf=15, depth=6):
   "Split while a bestBin's gain is at least alpha of the node's diversity."
