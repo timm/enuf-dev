@@ -15,11 +15,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAPER = {  # (file, function) -> the argument prefix the paper shows
   ("data.py",     "bin"):    ["tbl", "bins"],
   ("groups.py",   "enuf"):   ["tbl", "rows", "y"],
-  ("groups.py",   "group"):  ["rows", "ys", "rule", "bs"],
-  ("groups.py",   "_group"): ["rows", "ys", "rule", "bs"],
   ("groups.py",   "prune"):  ["w", "eps"],
   ("classify.py", "weigh"):  ["rows", "ys", "bs"],
   ("classify.py", "vote"):   ["w", "matched"],
+  ("regress.py",  "group"):  ["rows", "ys", "rule", "bs"],
+  ("regress.py",  "_group"): ["rows", "ys", "rule", "bs"],
   ("regress.py",  "weigh"):  ["rows", "ys", "bs"],
   ("regress.py",  "vote"):   ["w", "matched"],
   ("optimize.py", "weigh"):  ["rows", "ys", "bs"],
@@ -36,7 +36,7 @@ def args(file, fn):
 GONE = [  # retired spellings; a docstring or comment holding one
           # means a rename stopped halfway
   "weigh(idx", "vote(rows, ys, w", "groups.rules(", "data.index(",
-  "grow(idx", "cut(items"]
+  "grow(idx", "cut(items", "grouped"]
 
 if __name__ == "__main__":
   bad = []

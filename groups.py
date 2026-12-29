@@ -2,24 +2,26 @@
 # vim: set et ts=2 sw=2 sts=2 cc=75 :
 """
 groups : runs the five verbs in order -- bin, group, weigh, prune,
-vote.  This file HOLDS three: the driver (enuf), prune, and group's
-tree; bin is data.py's, and weigh and vote arrive as parameters --
+vote.  This file HOLDS two: the driver (enuf) and prune; bin is
+data.py's, and the task verbs arrive as parameters --
 weigh(rows, ys, bs, idx) -> (weights, matched) and
 vote(weights, matched, rows, ys) -> a function of one row --
-supplied by classify.py, regress.py and optimize.py.  Nothing here
-knows what a class or a quantity is.
+supplied by classify.py, regress.py and optimize.py (regression
+alone also supplies a group).  Nothing here knows what a class or
+a quantity is.
 (c) 2027 Tim Menzies <timm@ieee.org>, MIT license
 """
 from data import add as inc, adds, bin, mean, Num
 
 shrink = lambda n, k: n / (n + k)   # damp the verdict of small samples
-spread = lambda num: num[2]         # the y scatter: n times the variance
 
 # -- enuf: the whole learner, in the order it runs -------------------------
-def enuf(tbl, rows, y, weigh, vote, cuts=5, eps=.1, grouped=False):
-  """bin, group, weigh, prune, vote.  `grouped` asks for regions in x.
-  A task supplies weigh(rows, ys, bs, idx) -> (weights, matched) and
-  vote(weights, matched, rows, ys) -> a function of one row.  For
+def enuf(tbl, rows, y, weigh, vote, cuts=5, eps=.1, group=None):
+  """bin, group, weigh, prune, vote.  A task supplies its verbs:
+  weigh(rows, ys, bs, idx) -> (weights, matched),
+  vote(weights, matched, rows, ys) -> a function of one row, and,
+  optionally, group(rows, ys, rule, bs, idx) -> that same kind of
+  function, one rule per region (only regression has one).  For
   speed, ys = [y(r)...] is computed once, and idx caches row -> bins."""
   bs, at_ = bin(tbl, cuts)
   idx = {id(r): at_(r) for r in tbl.rows}
@@ -27,7 +29,7 @@ def enuf(tbl, rows, y, weigh, vote, cuts=5, eps=.1, grouped=False):
   def rule(rs, yy):
     w, matched = weigh(rs, yy, bs, idx)
     return vote(prune(w, eps), matched, rs, yy)
-  return group(rows, ys, rule, bs, idx) if grouped else rule(rows, ys)
+  return group(rows, ys, rule, bs, idx) if group else rule(rows, ys)
 
 # -- bin: a row's bins ---------------------------------------------------
 # `bin` is data.py's: it knows nothing of the verbs below, and
@@ -38,55 +40,6 @@ def label(idx, rows, ys, maker):
   for r, y in zip(rows, ys):
     for b in idx[id(r)]: g[b] = inc(g.get(b, maker()), y)
   return g
-
-# -- group: rows to regions ------------------------------------------------
-# Only the numeric path asks for these: a discrete y already arrives in
-# groups (its classes), and cutting those further only fragments them.
-def bestBin(items, leaf):
-  """Best (gain, bin, before): the bin whose in/out split drops the y
-  spread most.  One pass fills every bin's Num; after that, a gain is
-  three lookups -- the out-side Num is the parent minus the child
-  (`rest`), so no second pass, and no sums rolled by hand."""
-  def rest(a, b):
-    "The Num of what b leaves of a: the parent minus one child."
-    n = max(1, a[0] - b[0])
-    return n, 0, a[2] - b[2] - b[0] * a[0] / n * (b[1] - a[1]) ** 2
-  all = adds(y for _, _, y in items)
-  inbin = {}
-  for _, bs_, y in items:
-    for b in bs_: inbin[b] = inc(inbin.get(b, Num()), y)
-  gain = lambda b: spread(all) - spread(inbin[b]) \
-                   - spread(rest(all, inbin[b]))
-  ok = [b for b in inbin if leaf <= inbin[b][0] <= all[0] - leaf]
-  b = max(ok, key=gain, default=None)
-  return (gain(b) if b is not None else 0), b, spread(all)
-
-def _group(rows, ys, rule, bs, idx, alpha=1/16, leaf=15, depth=6):
-  "Split while a bestBin's gain is at least alpha of the node's diversity."
-  def rec(items, d):
-    gain, bb, div0 = (0, None, 1) if d == 0 or len(items) < 2 * leaf \
-                     else bestBin(items, leaf)
-    if bb is None or gain < alpha * (div0 + 1e-32):
-      return ("leaf", rule([r for r, _, _ in items],
-                           [y for _, _, y in items]))
-    return (bb, rec([it for it in items if bb in it[1]], d - 1),
-                rec([it for it in items if bb not in it[1]], d - 1))
-  t = rec([(r, set(idx[id(r)]), y) for r, y in zip(rows, ys)], depth)
-  def guess(r):
-    node = t; mine = idx[id(r)]
-    while node[0] != "leaf": node = node[1] if node[0] in mine else node[2]
-    return node[1](r)
-  return guess
-
-def group(rows, ys, rule, bs, idx, grow=.7, few=10):
-  "_group, kept only if a holdout prefers the tree to one flat model."
-  n = max(1, int(grow * len(rows)))
-  some, rest = rows[:n], rows[n:]
-  if len(rest) >= few:
-    err = lambda f: mean(abs(f(r) - w) for r, w in zip(rest, ys[n:]))
-    if err(_group(some, ys[:n], rule, bs, idx)) < err(rule(some, ys[:n])):
-      return _group(rows, ys, rule, bs, idx)
-  return rule(rows, ys)
 
 # -- prune: drop what is noise by the rule's own scale ---------------------
 def prune(w, eps=.1):
