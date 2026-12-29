@@ -39,7 +39,7 @@ def label(idx, rows, ys, maker):
 # -- group: rows to regions ------------------------------------------------
 # Only the numeric path asks for these: a discrete y already arrives in
 # groups (its classes), and cutting those further only fragments them.
-def cut(items, leaf):
+def bestBin(items, leaf):
   """Best (gain, bin, before): the bin whose in/out split drops the y
   spread most.  A Num carries (n, mu, m2), and m2 IS that spread, so
   the rest of the table is the parent minus this bin -- no second
@@ -60,10 +60,10 @@ def cut(items, leaf):
   return best, bb, all[2]
 
 def _group(rows, ys, rule, idx, bs, alpha=1/16, leaf=15, depth=6):
-  "Split while a cut's gain is at least alpha of the node's diversity."
+  "Split while a bestBin's gain is at least alpha of the node's diversity."
   def rec(items, d):
     gain, bb, div0 = (0, None, 1) if d == 0 or len(items) < 2 * leaf \
-                     else cut(items, leaf)
+                     else bestBin(items, leaf)
     if bb is None or gain < alpha * (div0 + 1e-32):
       return ("leaf", rule([r for r, _, _ in items],
                            [y for _, _, y in items]))
