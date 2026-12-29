@@ -24,6 +24,7 @@ PAPER = {  # (file, function) -> the argument prefix the paper shows
   ("regress.py",  "vote"):   ["w", "matched"],
   ("optimize.py", "weigh"):  ["rows", "ys", "bs"],
   ("optimize.py", "vote"):   ["w", "matched"],
+  ("optimize.py", "changes"): ["plan", "tbl", "row"],
 }
 
 def args(file, fn):
