@@ -8,25 +8,26 @@ vote(rows, ys, weights, matched) -> a function of one row;
 classify.py, regress.py and optimize.py each supply their pair.
 (c) 2027 Tim Menzies <timm@ieee.org>, MIT license
 """
-from data import add as inc, adds, index, mean, Num
+from data import add as inc, adds, bin, mean, Num
 
 shrink = lambda n, k: n / (n + k)   # damp the verdict of small samples
 
-# -- rules: the whole learner, in the order it runs ------------------------
-def rules(tbl, rows, y, weigh, vote, cuts=5, eps=.1, grouped=False):
+# -- enuf: the whole learner, in the order it runs -------------------------
+def enuf(tbl, rows, y, weigh, vote, cuts=5, eps=.1, grouped=False):
   """bin, group, weigh, prune, vote.  `grouped` asks for regions in x.
   A task supplies weigh(idx, rows, ys, bs) -> (weights, matched) and
-  vote(rows, ys, weights, matched) -> a function of one row."""
-  bs, at_ = index(tbl, cuts)
+  vote(rows, ys, weights, matched) -> a function of one row.  For
+  speed, ys = [y(r)...] is computed once, and idx caches row -> bins."""
+  bs, at_ = bin(tbl, cuts)
   idx = {id(r): at_(r) for r in tbl.rows}
   ys = [y(r) for r in rows]
-  def mk(rs, yy):
+  def rule(rs, yy):
     w, matched = weigh(idx, rs, yy, bs)
     return vote(rs, yy, prune(w, eps), matched)
-  return group(idx, rows, ys, bs, mk) if grouped else mk(rows, ys)
+  return group(rows, ys, rule, idx, bs) if grouped else rule(rows, ys)
 
 # -- bin: a row's bins ---------------------------------------------------
-# `index` is data.py's: it knows nothing of the verbs below, and
+# `bin` is data.py's: it knows nothing of the verbs below, and
 # optimize.py wants it without wanting any of them.
 def label(idx, rows, ys, maker):
   "Per bin, a Num or Sym of the y values of the rows it holds."
@@ -58,13 +59,14 @@ def cut(items, leaf):
       if gain > best + 1e-12: best, bb = gain, b
   return best, bb, all[2]
 
-def grow(idx, rows, ys, bs, mk, alpha=1/16, leaf=15, depth=6):
+def _group(rows, ys, rule, idx, bs, alpha=1/16, leaf=15, depth=6):
   "Split while a cut's gain is at least alpha of the node's diversity."
   def rec(items, d):
     gain, bb, div0 = (0, None, 1) if d == 0 or len(items) < 2 * leaf \
                      else cut(items, leaf)
     if bb is None or gain < alpha * (div0 + 1e-32):
-      return ("leaf", mk([r for r, _, _ in items], [y for _, _, y in items]))
+      return ("leaf", rule([r for r, _, _ in items],
+                           [y for _, _, y in items]))
     return (bb, rec([it for it in items if bb in it[1]], d - 1),
                 rec([it for it in items if bb not in it[1]], d - 1))
   t = rec([(r, set(idx[id(r)]), y) for r, y in zip(rows, ys)], depth)
@@ -74,15 +76,15 @@ def grow(idx, rows, ys, bs, mk, alpha=1/16, leaf=15, depth=6):
     return node[1](r)
   return guess
 
-def group(idx, rows, ys, bs, mk):
-  "grow, kept only if a 30% holdout prefers the tree to one flat model."
-  c = max(1, int(.7 * len(rows))); tr, va = rows[:c], rows[c:]
-  if len(va) >= 10:
-    ytr, yva = ys[:c], ys[c:]
-    err = lambda f: mean(abs(f(r) - w) for r, w in zip(va, yva))
-    if err(grow(idx, tr, ytr, bs, mk)) < err(mk(tr, ytr)):
-      return grow(idx, rows, ys, bs, mk)
-  return mk(rows, ys)
+def group(rows, ys, rule, idx, bs, grow=.7, few=10):
+  "_group, kept only if a holdout prefers the tree to one flat model."
+  n = max(1, int(grow * len(rows)))
+  some, rest = rows[:n], rows[n:]
+  if len(rest) >= few:
+    err = lambda f: mean(abs(f(r) - w) for r, w in zip(rest, ys[n:]))
+    if err(_group(some, ys[:n], rule, idx, bs)) < err(rule(some, ys[:n])):
+      return _group(rows, ys, rule, idx, bs)
+  return rule(rows, ys)
 
 # -- prune: drop what is noise by the rule's own scale ---------------------
 def prune(w, eps=.1):

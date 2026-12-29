@@ -47,7 +47,7 @@ def vote(rows, ys, w, matched):
 
 def rules(tbl, lab):
   "row -> score (lower is better); .plan = the bins worth moving to."
-  return groups.rules(tbl, lab.rows, lambda r: disty(lab, r),
+  return groups.enuf(tbl, lab.rows, lambda r: disty(lab, r),
                       weigh, vote, the.bins, the.eps)
 
 def changes(plan, tbl, row):

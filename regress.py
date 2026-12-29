@@ -16,7 +16,7 @@ OPTIONS:
 
 COMMANDS:"""
 import groups
-from data import adds, disty, index, med, Num, Tbl
+from data import adds, disty, bin, med, Num, Tbl
 from lib import cli, csv, settings
 
 the = settings(__doc__)
@@ -84,13 +84,13 @@ def rules(tbl, y, rows):
   one theory for the whole table and cannot bend where the table has
   regimes (+9.3 over no groups).  See groups.py for the five verbs."""
   cuts = 10 if len(tbl.rows) >= 500 else 5
-  return groups.rules(tbl, rows, y, weigh, vote, cuts, grouped=True)
+  return groups.enuf(tbl, rows, y, weigh, vote, cuts, grouped=True)
 
 # -- Tests ----------------------------------------------------------------
 def test_rules():
   "The points table: every bin of the strongest attributes, backfit."
   tbl = Tbl(csv(the.file)); y = lambda r: disty(tbl, r)
-  bs, at_ = index(tbl, the.bins)
+  bs, at_ = bin(tbl, the.bins)
   idx = {id(r): at_(r) for r in tbl.rows}
   ys = [y(r) for r in tbl.rows]
   mu, f = backfit(idx, tbl.rows, ys, bs, order(idx, tbl.rows, ys, bs)[:4])

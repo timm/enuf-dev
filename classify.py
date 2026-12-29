@@ -17,7 +17,7 @@ OPTIONS:
 COMMANDS:"""
 import groups
 from itertools import combinations
-from data import add, adds, index, Num, sd, Sym, Tbl
+from data import add, adds, bin, Num, sd, Sym, Tbl
 from lib import cli, csv, settings, shuffle
 
 the = settings(__doc__)
@@ -112,7 +112,7 @@ def rules(tbl, rows=None, y=None):
   three ways (-0.9, -6.1, -0.24).  See groups.py for the five verbs."""
   y = y or (lambda r: r[tbl.cols.klass])
   rows = rows or tbl.rows
-  return groups.rules(tbl, rows, y, weigh, vote)
+  return groups.enuf(tbl, rows, y, weigh, vote)
 
 # -- Tests ----------------------------------------------------------------
 def test_rules():
@@ -120,7 +120,7 @@ def test_rules():
   tbl = Tbl(csv(the.file)); at = tbl.cols.klass
   y = lambda r: r[at]
   rows = perClass(tbl.rows, the.cap, y); ks = [y(r) for r in rows]
-  bs, at_ = index(tbl, the.bins)
+  bs, at_ = bin(tbl, the.bins)
   idx = {id(r): at_(r) for r in rows}
   N = len(rows); nk = adds(ks, Sym()); g = groups.label(idx, rows, ks, Sym)
   for c in nk:

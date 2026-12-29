@@ -8,7 +8,7 @@ import glob, json, os, sys, statistics as st
 sys.path.insert(0, os.path.expanduser("~/gh/enuf-dev"))
 import groups
 from classify import perClass, weigh as cweigh, vote as cvote
-from data import adds, clone, disty, index, mean, Sym, Tbl
+from data import adds, clone, disty, bin, mean, Sym, Tbl
 from lib import csv, xval
 from regress import weigh as rweigh, vote as rvote
 from data import xbins, within
@@ -49,7 +49,7 @@ def reg():
         if not multi and (at is None or type(tbl.cols.all[at]) is Sym): continue
         y=(lambda r: disty(tbl,r)) if multi else (lambda r: r[at])
         cuts=10 if len(tbl.rows)>=500 else 5
-        bs,at_=index(tbl,cuts); idx={id(r):at_(r) for r in tbl.rows}
+        bs,at_=bin(tbl,cuts); idx={id(r):at_(r) for r in tbl.rows}
         train,test=next(iter(xval([r for r in tbl.rows if y(r)!="?"],5)))
         rows=perClass(train[:4000],1000); ys=[y(r) for r in rows]
         w,_=rweigh(idx,rows,ys,bs); w=groups.prune(w,.1)
@@ -68,7 +68,7 @@ def cls():
       tbl=Tbl(csv(f)); at=tbl.cols.klass
       if at is None: continue
       y=lambda r: r[at]
-      bs,at_=index(tbl,5); idx={id(r):at_(r) for r in tbl.rows}
+      bs,at_=bin(tbl,5); idx={id(r):at_(r) for r in tbl.rows}
       train,test=next(iter(xval(tbl.rows,5)))
       rows=perClass([r for r in train[:4000] if y(r)!="?"],200,y)
       ks=[y(r) for r in rows]

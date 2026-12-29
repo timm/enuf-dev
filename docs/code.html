@@ -408,103 +408,7 @@ i{font-style:normal}
 <i class=n> 162</i>   <i class=kw>assert</i> <i class=num>0</i> &lt;= disty(tbl, rows[<i class=num>0</i>]) &lt; disty(tbl, rows[-<i class=num>1</i>]) &lt;= <i class=num>1</i>
 <i class=n> 163</i> 
 <i class=n> 164</i> <i class=kw>if</i> __name__ == <i class=str>"__main__"</i>: cli(o(), globals())</pre></div>
-<div class=col style="--c:var(--c3)"><h2>optimize.py<span>97 lines</span></h2><pre class=code><i class=n>   1</i> <i class=com>#!/usr/bin/env -S python3 -B</i>
-<i class=n>   2</i> <i class=com># vim: set et ts=2 sw=2 sts=2 cc=75 :</i>
-<i class=n>   3</i> <i class=str>"""
-<i class=n>   4</i> optimize : label a few random rows, find the x ranges where good rows
-<i class=n>   5</i>            live, then say what to change to get there.
-<i class=n>   6</i> (c) 2027 Tim Menzies &lt;timm@ieee.org&gt;, MIT license
-<i class=n>   7</i> 
-<i class=n>   8</i> USAGE: python3 -B optimize.py [OPTIONS] [COMMANDS] (read left to right)
-<i class=n>   9</i> 
-<i class=n>  10</i> OPTIONS:
-<i class=n>  11</i>   -file    csv data  = ~/gits/moot/optimize/misc/auto93.csv
-<i class=n>  12</i>   -bins    bins per numeric column = 5
-<i class=n>  13</i>   -eps     keep bins this strong   = 0.1
-<i class=n>  14</i>   -most    bins in a model, at most = 12
-<i class=n>  15</i> 
-<i class=n>  16</i> COMMANDS:"""</i>
-<i class=n>  17</i> <i class=kw>import</i> groups
-<i class=n>  18</i> <i class=kw>from</i> data <i class=kw>import</i> disty, mean, med, Tbl, within, xbins
-<i class=n>  19</i> <i class=kw>from</i> lib <i class=kw>import</i> cli, csv, settings
-<i class=n>  20</i> 
-<i class=n>  21</i> the = settings(__doc__)
-<i class=n>  22</i> 
-<i class=n>  23</i> <i class=com># -- Learn ----------------------------------------------------------------</i>
-<i class=n>  24</i> <i class=kw>def</i> <i class=fun>weigh</i>(idx, rows, ys, bs):
-<i class=n>  25</i>   <i class=str>"""Per bin, the summed (disty - mean) of its rows; negative marks
-<i class=n>  26</i>   better than average.  Then two cuts the task forces: a plan can
-<i class=n>  27</i>   write only one value per attribute, so keep each attribute's best
-<i class=n>  28</i>   bin; and a plan only moves toward the good, so keep the negatives."""</i>
-<i class=n>  29</i>   mu = mean(ys); w = {}
-<i class=n>  30</i>   <i class=kw>for</i> r, d <i class=kw>in</i> zip(rows, ys):
-<i class=n>  31</i>     <i class=kw>for</i> b <i class=kw>in</i> idx[id(r)]: w[b] = w.get(b, <i class=num>0</i>) + d - mu
-<i class=n>  32</i>   best = {}
-<i class=n>  33</i>   <i class=kw>for</i> b, v <i class=kw>in</i> w.items():
-<i class=n>  34</i>     a = bs[b][<i class=num>0</i>]
-<i class=n>  35</i>     <i class=kw>if</i> v &lt; <i class=num>0</i> <i class=kw>and</i> (a <i class=kw>not</i> <i class=kw>in</i> best <i class=kw>or</i> v &lt; w[best[a]]): best[a] = b
-<i class=n>  36</i>   <i class=kw>return</i> ({bs[b]: w[b] <i class=kw>for</i> b <i class=kw>in</i> best.values()},
-<i class=n>  37</i>           <i class=kw>lambda</i> r: (bs[b] <i class=kw>for</i> b <i class=kw>in</i> idx[id(r)]))
-<i class=n>  38</i> 
-<i class=n>  39</i> <i class=kw>def</i> <i class=fun>vote</i>(rows, ys, w, matched):
-<i class=n>  40</i>   <i class=str>"""A row scores the summed weight of the pruned bins it matches;
-<i class=n>  41</i>   lower is better.  And the pruned weights ARE the plan: each
-<i class=n>  42</i>   surviving bin names an attribute and the range to set it to."""</i>
-<i class=n>  43</i>   w = dict(sorted(w.items(), key=<i class=kw>lambda</i> z: z[<i class=num>1</i>])[:the.most])
-<i class=n>  44</i>   <i class=kw>def</i> <i class=fun>f</i>(r): <i class=kw>return</i> sum(w.get(b, <i class=num>0</i>) <i class=kw>for</i> b <i class=kw>in</i> matched(r))
-<i class=n>  45</i>   f.plan = sorted(w.items(), key=<i class=kw>lambda</i> z: z[<i class=num>1</i>])
-<i class=n>  46</i>   <i class=kw>return</i> f
-<i class=n>  47</i> 
-<i class=n>  48</i> <i class=kw>def</i> <i class=fun>rules</i>(tbl, lab):
-<i class=n>  49</i>   <i class=str>"row -&gt; score (lower is better); .plan = the bins worth moving to."</i>
-<i class=n>  50</i>   <i class=kw>return</i> groups.rules(tbl, lab.rows, <i class=kw>lambda</i> r: disty(lab, r),
-<i class=n>  51</i>                       weigh, vote, the.bins, the.eps)
-<i class=n>  52</i> 
-<i class=n>  53</i> <i class=kw>def</i> <i class=fun>changes</i>(plan, tbl, row):
-<i class=n>  54</i>   <i class=str>"`row`, moved into any planned bin it is not already in."</i>
-<i class=n>  55</i>   new = row[:]
-<i class=n>  56</i>   <i class=kw>for</i> (at, lo, hi), _ <i class=kw>in</i> plan:
-<i class=n>  57</i>     <i class=kw>if</i> <i class=kw>not</i> within(new[at], lo, hi):
-<i class=n>  58</i>       vs = [r[at] <i class=kw>for</i> r <i class=kw>in</i> tbl.rows <i class=kw>if</i> within(r[at], lo, hi)]
-<i class=n>  59</i>       new[at] = lo <i class=kw>if</i> lo == hi <i class=kw>else</i> (med(vs) <i class=kw>if</i> vs <i class=kw>else</i> lo)
-<i class=n>  60</i>   <i class=kw>return</i> new
-<i class=n>  61</i> 
-<i class=n>  62</i> <i class=com># -- Main -----------------------------------------------------------------</i>
-<i class=n>  63</i> <i class=kw>def</i> <i class=fun>show</i>(tbl, plan):
-<i class=n>  64</i>   <i class=str>"Print each bin's weight, column name and range."</i>
-<i class=n>  65</i>   <i class=kw>for</i> (at, lo, hi), w <i class=kw>in</i> plan:
-<i class=n>  66</i>     what = lo <i class=kw>if</i> lo == hi <i class=kw>else</i> f<i class=str>"{lo} .. {hi}"</i>
-<i class=n>  67</i>     print(f<i class=str>"  {w:6.2f}  {tbl.cols.names[at]:&gt;10} : {what}"</i>)
-<i class=n>  68</i> </pre><pre><i class=n>  69</i> <i class=com># -- Tests ----------------------------------------------------------------</i>
-<i class=n>  70</i> <i class=kw>def</i> <i class=fun>test_xbins</i>():
-<i class=n>  71</i>   <i class=str>"Print each x bin; check every known value sits in just one of them."</i>
-<i class=n>  72</i>   tbl = Tbl(csv(the.file)); bins = list(xbins(tbl, the.bins))
-<i class=n>  73</i>   show(tbl, [(bin, <i class=num>0</i>) <i class=kw>for</i> bin <i class=kw>in</i> bins])
-<i class=n>  74</i>   <i class=kw>for</i> row <i class=kw>in</i> tbl.rows:
-<i class=n>  75</i>     <i class=kw>for</i> at <i class=kw>in</i> tbl.cols.x:
-<i class=n>  76</i>       n = sum(within(row[at], lo, hi) <i class=kw>for</i> a, lo, hi <i class=kw>in</i> bins <i class=kw>if</i> a == at)
-<i class=n>  77</i>       <i class=kw>assert</i> n == (row[at] != <i class=str>"?"</i>)
-<i class=n>  78</i> 
-<i class=n>  79</i> <i class=kw>def</i> <i class=fun>test_plan</i>():
-<i class=n>  80</i>   <i class=str>"The plan, if we could label every row: one bin per attribute, all good."</i>
-<i class=n>  81</i>   tbl = Tbl(csv(the.file))
-<i class=n>  82</i>   p = rules(tbl, tbl).plan
-<i class=n>  83</i>   show(tbl, p)
-<i class=n>  84</i>   <i class=kw>assert</i> p[<i class=num>0</i>][<i class=num>1</i>] &lt; <i class=num>0</i>                        <i class=com># the best bin beats the mean row</i>
-<i class=n>  85</i>   <i class=kw>assert</i> len({b[<i class=num>0</i>] <i class=kw>for</i> b, _ <i class=kw>in</i> p}) == len(p)    <i class=com># one bin per attribute</i>
-<i class=n>  86</i>   <i class=kw>assert</i> len(p) &lt;= the.most
-<i class=n>  87</i> 
-<i class=n>  88</i> <i class=kw>def</i> <i class=fun>test_changes</i>():
-<i class=n>  89</i>   <i class=str>"A planned row differs from the old one only in the planned columns."</i>
-<i class=n>  90</i>   tbl = Tbl(csv(the.file))
-<i class=n>  91</i>   p = rules(tbl, tbl).plan
-<i class=n>  92</i>   ats = {b[<i class=num>0</i>] <i class=kw>for</i> b, _ <i class=kw>in</i> p}
-<i class=n>  93</i>   <i class=kw>for</i> row <i class=kw>in</i> tbl.rows[:<i class=num>20</i>]:
-<i class=n>  94</i>     new = changes(p, tbl, row)
-<i class=n>  95</i>     <i class=kw>assert</i> all(a == b <i class=kw>for</i> i, (a, b) <i class=kw>in</i> enumerate(zip(row, new)) <i class=kw>if</i> i <i class=kw>not</i> <i class=kw>in</i> ats)
-<i class=n>  96</i> 
-<i class=n>  97</i> <i class=kw>if</i> __name__ == <i class=str>"__main__"</i>: cli(the, globals())</pre></div>
-<div class=col style="--c:var(--c4)"><h2>groups.py<span>112 lines</span></h2><pre class=code><i class=n>   1</i> <i class=com>#!/usr/bin/env -S python3 -B</i>
+<div class=col style="--c:var(--c3)"><h2>groups.py<span>112 lines</span></h2><pre class=code><i class=n>   1</i> <i class=com>#!/usr/bin/env -S python3 -B</i>
 <i class=n>   2</i> <i class=com># vim: set et ts=2 sw=2 sts=2 cc=75 :</i>
 <i class=n>   3</i> <i class=str>"""
 <i class=n>   4</i> groups : the shared verbs -- bin, group, weigh, prune, vote.
@@ -615,6 +519,102 @@ i{font-style:normal}
 <i class=n> 110</i> <i class=kw>if</i> __name__ == <i class=str>"__main__"</i>:
 <i class=n> 111</i>   <i class=kw>from</i> lib <i class=kw>import</i> cli, settings
 <i class=n> 112</i>   cli(settings(__doc__), globals())</pre></div>
+<div class=col style="--c:var(--c4)"><h2>optimize.py<span>97 lines</span></h2><pre class=code><i class=n>   1</i> <i class=com>#!/usr/bin/env -S python3 -B</i>
+<i class=n>   2</i> <i class=com># vim: set et ts=2 sw=2 sts=2 cc=75 :</i>
+<i class=n>   3</i> <i class=str>"""
+<i class=n>   4</i> optimize : label a few random rows, find the x ranges where good rows
+<i class=n>   5</i>            live, then say what to change to get there.
+<i class=n>   6</i> (c) 2027 Tim Menzies &lt;timm@ieee.org&gt;, MIT license
+<i class=n>   7</i> 
+<i class=n>   8</i> USAGE: python3 -B optimize.py [OPTIONS] [COMMANDS] (read left to right)
+<i class=n>   9</i> 
+<i class=n>  10</i> OPTIONS:
+<i class=n>  11</i>   -file    csv data  = ~/gits/moot/optimize/misc/auto93.csv
+<i class=n>  12</i>   -bins    bins per numeric column = 5
+<i class=n>  13</i>   -eps     keep bins this strong   = 0.1
+<i class=n>  14</i>   -most    bins in a model, at most = 12
+<i class=n>  15</i> 
+<i class=n>  16</i> COMMANDS:"""</i>
+<i class=n>  17</i> <i class=kw>import</i> groups
+<i class=n>  18</i> <i class=kw>from</i> data <i class=kw>import</i> disty, mean, med, Tbl, within, xbins
+<i class=n>  19</i> <i class=kw>from</i> lib <i class=kw>import</i> cli, csv, settings
+<i class=n>  20</i> 
+<i class=n>  21</i> the = settings(__doc__)
+<i class=n>  22</i> 
+<i class=n>  23</i> <i class=com># -- Learn ----------------------------------------------------------------</i>
+<i class=n>  24</i> <i class=kw>def</i> <i class=fun>weigh</i>(idx, rows, ys, bs):
+<i class=n>  25</i>   <i class=str>"""Per bin, the summed (disty - mean) of its rows; negative marks
+<i class=n>  26</i>   better than average.  Then two cuts the task forces: a plan can
+<i class=n>  27</i>   write only one value per attribute, so keep each attribute's best
+<i class=n>  28</i>   bin; and a plan only moves toward the good, so keep the negatives."""</i>
+<i class=n>  29</i>   mu = mean(ys); w = {}
+<i class=n>  30</i>   <i class=kw>for</i> r, d <i class=kw>in</i> zip(rows, ys):
+<i class=n>  31</i>     <i class=kw>for</i> b <i class=kw>in</i> idx[id(r)]: w[b] = w.get(b, <i class=num>0</i>) + d - mu
+<i class=n>  32</i>   best = {}
+<i class=n>  33</i>   <i class=kw>for</i> b, v <i class=kw>in</i> w.items():
+<i class=n>  34</i>     a = bs[b][<i class=num>0</i>]
+<i class=n>  35</i>     <i class=kw>if</i> v &lt; <i class=num>0</i> <i class=kw>and</i> (a <i class=kw>not</i> <i class=kw>in</i> best <i class=kw>or</i> v &lt; w[best[a]]): best[a] = b
+<i class=n>  36</i>   <i class=kw>return</i> ({bs[b]: w[b] <i class=kw>for</i> b <i class=kw>in</i> best.values()},
+<i class=n>  37</i>           <i class=kw>lambda</i> r: (bs[b] <i class=kw>for</i> b <i class=kw>in</i> idx[id(r)]))
+<i class=n>  38</i> 
+<i class=n>  39</i> <i class=kw>def</i> <i class=fun>vote</i>(rows, ys, w, matched):
+<i class=n>  40</i>   <i class=str>"""A row scores the summed weight of the pruned bins it matches;
+<i class=n>  41</i>   lower is better.  And the pruned weights ARE the plan: each
+<i class=n>  42</i>   surviving bin names an attribute and the range to set it to."""</i>
+<i class=n>  43</i>   w = dict(sorted(w.items(), key=<i class=kw>lambda</i> z: z[<i class=num>1</i>])[:the.most])
+<i class=n>  44</i>   <i class=kw>def</i> <i class=fun>f</i>(r): <i class=kw>return</i> sum(w.get(b, <i class=num>0</i>) <i class=kw>for</i> b <i class=kw>in</i> matched(r))
+<i class=n>  45</i>   f.plan = sorted(w.items(), key=<i class=kw>lambda</i> z: z[<i class=num>1</i>])
+<i class=n>  46</i>   <i class=kw>return</i> f
+<i class=n>  47</i> 
+<i class=n>  48</i> <i class=kw>def</i> <i class=fun>rules</i>(tbl, lab):
+<i class=n>  49</i>   <i class=str>"row -&gt; score (lower is better); .plan = the bins worth moving to."</i>
+<i class=n>  50</i>   <i class=kw>return</i> groups.rules(tbl, lab.rows, <i class=kw>lambda</i> r: disty(lab, r),
+<i class=n>  51</i>                       weigh, vote, the.bins, the.eps)
+<i class=n>  52</i> 
+<i class=n>  53</i> <i class=kw>def</i> <i class=fun>changes</i>(plan, tbl, row):
+<i class=n>  54</i>   <i class=str>"`row`, moved into any planned bin it is not already in."</i>
+<i class=n>  55</i>   new = row[:]
+<i class=n>  56</i>   <i class=kw>for</i> (at, lo, hi), _ <i class=kw>in</i> plan:
+<i class=n>  57</i>     <i class=kw>if</i> <i class=kw>not</i> within(new[at], lo, hi):
+<i class=n>  58</i>       vs = [r[at] <i class=kw>for</i> r <i class=kw>in</i> tbl.rows <i class=kw>if</i> within(r[at], lo, hi)]
+<i class=n>  59</i>       new[at] = lo <i class=kw>if</i> lo == hi <i class=kw>else</i> (med(vs) <i class=kw>if</i> vs <i class=kw>else</i> lo)
+<i class=n>  60</i>   <i class=kw>return</i> new
+<i class=n>  61</i> 
+<i class=n>  62</i> <i class=com># -- Main -----------------------------------------------------------------</i>
+<i class=n>  63</i> <i class=kw>def</i> <i class=fun>show</i>(tbl, plan):
+<i class=n>  64</i>   <i class=str>"Print each bin's weight, column name and range."</i>
+<i class=n>  65</i>   <i class=kw>for</i> (at, lo, hi), w <i class=kw>in</i> plan:
+<i class=n>  66</i>     what = lo <i class=kw>if</i> lo == hi <i class=kw>else</i> f<i class=str>"{lo} .. {hi}"</i>
+<i class=n>  67</i>     print(f<i class=str>"  {w:6.2f}  {tbl.cols.names[at]:&gt;10} : {what}"</i>)
+<i class=n>  68</i> </pre><pre><i class=n>  69</i> <i class=com># -- Tests ----------------------------------------------------------------</i>
+<i class=n>  70</i> <i class=kw>def</i> <i class=fun>test_xbins</i>():
+<i class=n>  71</i>   <i class=str>"Print each x bin; check every known value sits in just one of them."</i>
+<i class=n>  72</i>   tbl = Tbl(csv(the.file)); bins = list(xbins(tbl, the.bins))
+<i class=n>  73</i>   show(tbl, [(bin, <i class=num>0</i>) <i class=kw>for</i> bin <i class=kw>in</i> bins])
+<i class=n>  74</i>   <i class=kw>for</i> row <i class=kw>in</i> tbl.rows:
+<i class=n>  75</i>     <i class=kw>for</i> at <i class=kw>in</i> tbl.cols.x:
+<i class=n>  76</i>       n = sum(within(row[at], lo, hi) <i class=kw>for</i> a, lo, hi <i class=kw>in</i> bins <i class=kw>if</i> a == at)
+<i class=n>  77</i>       <i class=kw>assert</i> n == (row[at] != <i class=str>"?"</i>)
+<i class=n>  78</i> 
+<i class=n>  79</i> <i class=kw>def</i> <i class=fun>test_plan</i>():
+<i class=n>  80</i>   <i class=str>"The plan, if we could label every row: one bin per attribute, all good."</i>
+<i class=n>  81</i>   tbl = Tbl(csv(the.file))
+<i class=n>  82</i>   p = rules(tbl, tbl).plan
+<i class=n>  83</i>   show(tbl, p)
+<i class=n>  84</i>   <i class=kw>assert</i> p[<i class=num>0</i>][<i class=num>1</i>] &lt; <i class=num>0</i>                        <i class=com># the best bin beats the mean row</i>
+<i class=n>  85</i>   <i class=kw>assert</i> len({b[<i class=num>0</i>] <i class=kw>for</i> b, _ <i class=kw>in</i> p}) == len(p)    <i class=com># one bin per attribute</i>
+<i class=n>  86</i>   <i class=kw>assert</i> len(p) &lt;= the.most
+<i class=n>  87</i> 
+<i class=n>  88</i> <i class=kw>def</i> <i class=fun>test_changes</i>():
+<i class=n>  89</i>   <i class=str>"A planned row differs from the old one only in the planned columns."</i>
+<i class=n>  90</i>   tbl = Tbl(csv(the.file))
+<i class=n>  91</i>   p = rules(tbl, tbl).plan
+<i class=n>  92</i>   ats = {b[<i class=num>0</i>] <i class=kw>for</i> b, _ <i class=kw>in</i> p}
+<i class=n>  93</i>   <i class=kw>for</i> row <i class=kw>in</i> tbl.rows[:<i class=num>20</i>]:
+<i class=n>  94</i>     new = changes(p, tbl, row)
+<i class=n>  95</i>     <i class=kw>assert</i> all(a == b <i class=kw>for</i> i, (a, b) <i class=kw>in</i> enumerate(zip(row, new)) <i class=kw>if</i> i <i class=kw>not</i> <i class=kw>in</i> ats)
+<i class=n>  96</i> 
+<i class=n>  97</i> <i class=kw>if</i> __name__ == <i class=str>"__main__"</i>: cli(the, globals())</pre></div>
 <div class=col style="--c:var(--c5)"><h2>classify.py<span>134 lines</span></h2><pre class=code><i class=n>   1</i> <i class=com>#!/usr/bin/env -S python3 -B</i>
 <i class=n>   2</i> <i class=com># vim: set et ts=2 sw=2 sts=2 cc=75 :</i>
 <i class=n>   3</i> <i class=str>"""

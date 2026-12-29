@@ -88,7 +88,7 @@ def within(x, lo, hi):
   if x == "?": return False
   return x == lo if lo == hi else lo <= x < hi
 
-def index(tbl, bins=5):
+def bin(tbl, bins=5):
   """The bins, and a function: row -> which of those bins hold it.
   Asking every bin about every row is columns x bins per row, which a
   785-column table pays a billion times over.  So group the bins by

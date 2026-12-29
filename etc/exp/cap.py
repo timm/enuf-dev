@@ -6,7 +6,7 @@ import glob, json, os, sys, multiprocessing
 sys.path.insert(0, os.path.expanduser("~/gh/enuf-dev"))
 import groups
 from classify import perClass, weigh as cweigh, vote as cvote
-from data import adds, disty, index, mean, Sym, Tbl
+from data import adds, disty, bin, mean, Sym, Tbl
 from lib import csv, xval
 from regress import weigh as rweigh, vote as rvote
 from stats import auc
@@ -22,7 +22,7 @@ def capped(w, n):
           if v and isinstance(v[0], dict) else cut(w))
 
 def rules(tbl, rows, y, weigh, vote, cuts, n, grouped):
-  bs, at_ = index(tbl, cuts)
+  bs, at_ = bin(tbl, cuts)
   idx = {id(r): at_(r) for r in tbl.rows}
   ys = [y(r) for r in rows]
   def mk(rs, yy):
