@@ -1,3 +1,5 @@
+**Retired: see [github.com/timm/enuf](https://github.com/timm/enuf).**
+
 # enuf-dev, branch 26dec23
 
 Workshop for [enuf](https://github.com/timm/enuf): six small Python
